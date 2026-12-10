@@ -33,6 +33,12 @@
   color: var(--color-text-muted);
 }
 
+.login-layout__hint {
+  margin: calc(-1 * var(--space-2)) 0 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
 /* Nửa phải: vùng form */
 .login-layout__panel {
   display: grid;

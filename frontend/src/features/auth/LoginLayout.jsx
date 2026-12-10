@@ -12,6 +12,9 @@ export default function LoginLayout({ children }) {
           <WarehouseScene />
         </div>
         <p className="login-layout__caption">Quản lý tồn kho cho nhiều chi nhánh</p>
+        <p className="login-layout__hint" aria-hidden="true">
+          Kéo để xoay kho
+        </p>
       </aside>
 
       <main className="login-layout__panel">
