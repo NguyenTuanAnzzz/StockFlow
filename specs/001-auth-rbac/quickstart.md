@@ -17,6 +17,7 @@ Hướng dẫn chạy và kiểm tra tính năng hoạt động đúng. Không c
 | `JWT_SECRET` | chuỗi ngẫu nhiên ≥ 32 byte | Khóa ký access token |
 | `BOOTSTRAP_ADMIN_EMAIL` | `admin@stockflow.local` | Admin đầu tiên (research R10) |
 | `BOOTSTRAP_ADMIN_PASSWORD` | mật khẩu tạm đủ mạnh | Phải đổi ở lần đăng nhập đầu |
+| `BOOTSTRAP_ADMIN_RESET` | `false` | Đặt `true` một lần để đặt lại mật khẩu Admin khi Admin quên (FR-031) |
 | `COOKIE_SECURE` | `false` | `true` khi deploy HTTPS |
 | `COOKIE_SAME_SITE` | `Lax` | `None` khi frontend khác domain |
 | `CORS_ALLOWED_ORIGIN` | `http://localhost:5173` | |
@@ -48,11 +49,14 @@ Repo chỉ commit `backend/.env.example` với giá trị giả.
 | 7 | Nhân viên đăng nhập trên 2 trình duyệt, bấm "đăng xuất mọi thiết bị" ở trình duyệt 1 | Trình duyệt 2 bị đưa về đăng nhập trong ≤ 15 phút | US4, SC-003 |
 | 8 | Nhân viên gọi thẳng `POST /api/admin/users` (Swagger hoặc curl) | 403 `FORBIDDEN` | US6, FR-021 |
 | 9 | Admin khóa Nhân viên đang đăng nhập | Nhân viên bị đưa ra ngoài trong ≤ 15 phút, đăng nhập lại báo bị khóa | US5 |
-| 10 | Admin thử tự khóa mình | 409 `SELF_ACTION_FORBIDDEN` | FR-020 |
+| 10 | Admin thử khóa chính mình, hoặc tạo tài khoản vai trò `ADMIN` | 409 `ADMIN_PROTECTED` / 400 | FR-003a, FR-020 |
 | 11 | Đóng trình duyệt, mở lại sau vài phút | Vẫn đăng nhập (refresh từ cookie) | US1, SC-004 |
 | 12 | Admin mở Nhật ký bảo mật, lọc theo Nhân viên ở bước 5 | Thấy 5 `LOGIN_FAILED`, 1 `LOGIN_BLOCKED`, mới nhất trên cùng | FR-029, SC-006 |
 | 13 | Trong DevTools → Application → Local Storage | Không có token nào | Constitution V |
 | 14 | Trong DevTools → Cookies | `refresh_token` có cờ HttpOnly, Path `/api/auth` | Research R3 |
+| 15 | Gọi `POST /api/auth/refresh` bằng curl kèm cookie nhưng không có header `X-CSRF-Token` | 403 `CSRF_INVALID` | FR-032, research R15 |
+| 16 | Đặt `BOOTSTRAP_ADMIN_RESET=true`, khởi động lại | Admin đăng nhập bằng mật khẩu trong cấu hình, bị bắt đổi mật khẩu; nhật ký có `PASSWORD_RESET` (bootstrap) | FR-031 |
+| 17 | Tạo Nhân viên kho, sửa `temp_password_expires_at` trong database về quá khứ, đăng nhập bằng mật khẩu tạm | 403 `TEMP_PASSWORD_EXPIRED` | FR-005a |
 
 Chi tiết endpoint và mã lỗi: xem [contracts/auth-api.md](contracts/auth-api.md).
 Chi tiết bảng và trạng thái: xem [data-model.md](data-model.md).

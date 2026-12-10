@@ -32,8 +32,9 @@ Mọi đường dẫn bắt đầu bằng `/api`. Body là JSON. Endpoint có k�
 | 403 | `FORBIDDEN` | Vai trò không được phép (FR-021) |
 | 404 | `USER_NOT_FOUND` | Không có người dùng |
 | 409 | `EMAIL_TAKEN` | Email đã dùng, kể cả tài khoản bị khóa (FR-004, FR-027) |
-| 409 | `LAST_ADMIN` | Thao tác làm hệ thống mất Admin cuối cùng (FR-020) |
-| 409 | `SELF_ACTION_FORBIDDEN` | Admin tự khóa / tự đổi vai trò chính mình |
+| 403 | `TEMP_PASSWORD_EXPIRED` | Mật khẩu tạm quá 7 ngày chưa đổi; chỉ trả sau khi đúng mật khẩu (FR-005a) |
+| 403 | `CSRF_INVALID` | Thiếu hoặc sai header `X-CSRF-Token` ở endpoint `/api/auth/*` (FR-032) |
+| 409 | `ADMIN_PROTECTED` | Khóa, đổi vai trò, đặt lại mật khẩu tài khoản Admin (FR-020) |
 
 ## Cookie refresh token
 
@@ -61,25 +62,30 @@ Xem research R2, R3.
 
 ## Xác thực
 
+Mọi `POST /api/auth/*` cần header `X-CSRF-Token` lấy từ `GET /api/auth/csrf`; thiếu hoặc sai → 403
+`CSRF_INVALID` (research R15).
+
 | Method | Path | Body | Thành công | Lỗi thường gặp |
 |---|---|---|---|---|
+| GET | `/api/auth/csrf` | — | 200 `{ csrfToken }` + Set-Cookie `csrf_token` (HttpOnly, `Path=/api/auth`) | — |
 | POST | `/api/auth/login` | `{ email, password }` | 200 `TokenResponse` + Set-Cookie | 401 `INVALID_CREDENTIALS`, 403 `ACCOUNT_LOCKED`, 403 `LOGIN_BLOCKED` |
 | POST | `/api/auth/refresh` | (cookie) | 200 `TokenResponse` | 401 `REFRESH_INVALID`, 403 `ACCOUNT_LOCKED` |
 | POST | `/api/auth/logout` | (cookie) | 204, xóa token khỏi database, cookie hết hạn | luôn 204 kể cả không có cookie |
-| POST | `/api/auth/logout-all` 🔒 | — | 204, xóa mọi refresh token của mình, cookie hết hạn | 401 |
+| POST | `/api/auth/logout-all` 🔒 | — (cần cả Bearer và `X-CSRF-Token`) | 204, xóa mọi refresh token của mình, cookie hết hạn | 401 |
 
 Ghi chú:
 - Login so mật khẩu **cả khi email không tồn tại** (so với một hash giả) để thời gian phản hồi như nhau,
   tránh dò email qua độ trễ (FR-008).
-- Thứ tự kiểm tra khi login: đang bị tạm chặn → sai mật khẩu → bị khóa → thành công.
-  Kiểm tra bị khóa **sau** mật khẩu để người lạ không dò được tài khoản nào bị khóa.
+- Thứ tự kiểm tra khi login: đang bị tạm chặn → sai mật khẩu → bị khóa → mật khẩu tạm hết hạn → thành công.
+  Kiểm tra bị khóa và hết hạn **sau** mật khẩu để người lạ không dò được trạng thái tài khoản.
+- Không ghi mật khẩu, token, mã CSRF vào log (FR-033).
 
 ## Tài khoản của tôi
 
 | Method | Path | Body | Thành công | Lỗi |
 |---|---|---|---|---|
 | GET | `/api/me` 🔒 | — | 200 `UserView` | 401 |
-| POST | `/api/me/password` 🔒 | `{ currentPassword, newPassword }` | 200 `TokenResponse` + Set-Cookie mới; mọi refresh token cũ bị xóa (FR-014) | 400 `CURRENT_PASSWORD_WRONG`, `PASSWORD_POLICY`, `PASSWORD_REUSED` |
+| POST | `/api/me/password` 🔒 | `{ currentPassword, newPassword }` | 200 `TokenResponse` + Set-Cookie mới; mọi refresh token cũ bị xóa (FR-014) | 400 `CURRENT_PASSWORD_WRONG`, `PASSWORD_POLICY`, `PASSWORD_REUSED`; 403 `TEMP_PASSWORD_EXPIRED` |
 
 Khi `mustChangePassword = true`, chỉ 3 endpoint được phép: `GET /api/me`, `POST /api/me/password`,
 `POST /api/auth/logout`. Còn lại trả 403 `PASSWORD_CHANGE_REQUIRED`.
@@ -89,11 +95,11 @@ Khi `mustChangePassword = true`, chỉ 3 endpoint được phép: `GET /api/me`,
 | Method | Path | Body / Query | Thành công | Lỗi |
 |---|---|---|---|---|
 | GET | `/api/admin/users` 🔒 | `?q=&role=&status=&page=0&size=20` | 200 trang `UserView` | 403 |
-| POST | `/api/admin/users` 🔒 | `{ email, fullName, role, temporaryPassword }` | 201 `UserView` | 400, 409 `EMAIL_TAKEN` |
-| PATCH | `/api/admin/users/{id}/role` 🔒 | `{ role }` | 200 `UserView` | 404, 409 `LAST_ADMIN`, `SELF_ACTION_FORBIDDEN` |
-| POST | `/api/admin/users/{id}/lock` 🔒 | — | 200 `UserView`, xóa mọi refresh token người đó | 404, 409 `LAST_ADMIN`, `SELF_ACTION_FORBIDDEN` |
+| POST | `/api/admin/users` 🔒 | `{ email, fullName, role, temporaryPassword }` (`role`: `MANAGER` hoặc `STAFF`) | 201 `UserView` | 400, 409 `EMAIL_TAKEN` |
+| PATCH | `/api/admin/users/{id}/role` 🔒 | `{ role }` (`MANAGER` hoặc `STAFF`) | 200 `UserView` | 400, 404, 409 `ADMIN_PROTECTED` |
+| POST | `/api/admin/users/{id}/lock` 🔒 | — | 200 `UserView`, xóa mọi refresh token người đó | 404, 409 `ADMIN_PROTECTED` |
 | POST | `/api/admin/users/{id}/unlock` 🔒 | — | 200 `UserView` | 404 |
-| POST | `/api/admin/users/{id}/reset-password` 🔒 | `{ temporaryPassword }` | 200 `UserView`; xóa refresh token, bỏ tạm chặn, `mustChangePassword=true` (FR-016) | 400 `PASSWORD_POLICY`, 404 |
+| POST | `/api/admin/users/{id}/reset-password` 🔒 | `{ temporaryPassword }` | 200 `UserView`; xóa refresh token, bỏ tạm chặn, `mustChangePassword=true` (FR-016) | 400 `PASSWORD_POLICY`, 404, 409 `ADMIN_PROTECTED` |
 | GET | `/api/admin/security-events` 🔒 | `?userId=&type=&from=&to=&page=0&size=50` | 200 trang sự kiện, mới nhất trước (FR-029) | 403 |
 
 Không có `DELETE` cho người dùng (FR-027) và không có sửa/xóa sự kiện (FR-030).

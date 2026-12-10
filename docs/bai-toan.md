@@ -48,7 +48,7 @@ Một công ty có nhiều kho hàng (ví dụ kho Hà Nội, kho Đà Nẵng, k
 
 ### 5.1 Tài khoản
 
-- Không có đăng ký tự do. Admin đầu tiên được tạo sẵn khi cài hệ thống.
+- Không có đăng ký tự do. Hệ thống có **đúng một Admin**, được tạo sẵn khi cài hệ thống.
 - Admin tạo tài khoản Quản lý kho và Nhân viên kho với mật khẩu tạm; người dùng phải đổi ở lần đăng nhập đầu.
 - Quên mật khẩu: Admin đặt lại mật khẩu tạm mới (hệ thống không gửi email).
 

@@ -10,6 +10,9 @@
 quản lý tài khoản, bắt buộc đổi mật khẩu lần đầu, tạm chặn sau 5 lần sai, đăng xuất mọi thiết bị, khóa thay vì
 xóa, nhật ký bảo mật chỉ ghi thêm có màn hình xem.
 
+Sau duyệt checklist bảo mật: đúng một Admin (chỉ mục duy nhất ở database), mật khẩu 8–64 ký tự, CSRF token
+cho các endpoint dùng cookie (research R15).
+
 Cách làm: access token JWT 15 phút kiểm bằng Spring Security Resource Server (không tra database mỗi request);
 refresh token là chuỗi ngẫu nhiên trong httpOnly cookie, lưu SHA-256 trong database để thu hồi được (mức 2,
 không rotation). Mọi thao tác "cắt phiên" chỉ cần xóa refresh token; access token cũ tự hết hạn trong ≤ 15 phút.
@@ -46,7 +49,7 @@ dùng, tạo người dùng, chi tiết người dùng, nhật ký bảo mật)
 
 | Nguyên tắc | Kiểm tra | Kết quả |
 |---|---|---|
-| I. Kiến trúc phân tầng | Mỗi gói tính năng có `controller` → `service` → `repository`; controller không gọi repository; logic tạm chặn, Admin cuối cùng, đổi mật khẩu nằm ở service | ✅ Đạt |
+| I. Kiến trúc phân tầng | Mỗi gói tính năng có `controller` → `service` → `repository`; controller không gọi repository; logic tạm chặn, bảo vệ Admin, đổi mật khẩu, kiểm CSRF nằm ở service/security | ✅ Đạt |
 | II. Test trước | Kế hoạch test ở research R12; tasks sẽ đặt test trước implement; test phân quyền dạng bảng | ✅ Đạt |
 | III. Toàn vẹn dữ liệu | Không có chứng từ kho ở tính năng này. Áp dụng tinh thần: nhật ký chỉ ghi thêm (trigger), khóa dòng khi đếm Admin và đếm lần sai | ✅ Đạt (phần liên quan) |
 | IV. API nhất quán | REST, định dạng lỗi chung, validate mọi input, Swagger — [contracts/auth-api.md](contracts/auth-api.md) | ✅ Đạt |
