@@ -57,10 +57,10 @@ trước khi dùng) → US2 (Admin quản lý tài khoản) → US6 (phân quy�
 - [ ] T011 Viết migration `backend/src/main/resources/db/migration/V1__auth_schema.sql`: bảng `app_user`, `refresh_token`, `security_event` theo đúng data-model.md (mọi cột, CHECK, UNIQUE, chỉ mục `app_user.role` WHERE role='ADMIN', chỉ mục của `refresh_token.user_id` và `security_event`), trigger chặn UPDATE/DELETE trên `security_event`
 - [ ] T012 Cấu hình `backend/src/main/resources/application.yml`: datasource, Flyway, JPA `ddl-auto=validate`, đọc `JWT_SECRET`, `COOKIE_SECURE`, `COOKIE_SAME_SITE`, `CORS_ALLOWED_ORIGIN`, `BOOTSTRAP_ADMIN_*`
 - [ ] T013 [P] Định dạng lỗi chung: `BE/common/error/ErrorCode.java` (đủ mọi mã trong contracts/auth-api.md), `BE/common/error/ApiException.java`, `BE/common/error/ErrorResponse.java`, `BE/common/error/GlobalExceptionHandler.java`
-- [ ] T014 [P] Entity và repository người dùng: `BE/user/domain/AppUser.java`, `BE/user/domain/Role.java` (ADMIN, MANAGER, STAFF), `BE/user/domain/UserStatus.java` (ACTIVE, LOCKED), `BE/user/repository/AppUserRepository.java` (tìm theo email đã chuẩn hóa; truy vấn khóa dòng `PESSIMISTIC_WRITE` theo email). Ánh xạ đủ data-model.md `app_user.email`, `app_user.password_hash`, `app_user.full_name`, `app_user.role`, `app_user.status`, `app_user.must_change_password`, `app_user.temp_password_expires_at`, `app_user.failed_login_count`, `app_user.login_blocked_until`, `app_user.created_by`
+- [ ] T014 [P] Entity và repository người dùng: `BE/user/domain/AppUser.java`, `BE/user/domain/Role.java` (ADMIN, MANAGER, STAFF), `BE/user/domain/UserStatus.java` (ACTIVE, LOCKED), `BE/user/repository/AppUserRepository.java` (tìm theo email đã chuẩn hóa; truy vấn khóa dòng `PESSIMISTIC_WRITE` theo email). Ánh xạ đủ data-model.md `app_user.email`, `app_user.password_hash`, `app_user.full_name`, `app_user.role`, `app_user.status`, `app_user.must_change_password`, `app_user.temp_password_expires_at`, `app_user.failed_login_count`, `app_user.login_blocked_until`, `app_user.created_by`, `app_user.created_at`, `app_user.updated_at`
 - [ ] T015 [P] Tiện ích chuẩn hóa email `BE/user/domain/EmailNormalizer.java` (trim + chữ thường) cho data-model.md `app_user.email` (research R7)
 - [ ] T016 [P] Quy tắc mật khẩu `BE/user/domain/PasswordPolicy.java` cho FR-012 (8–64 ký tự, có chữ và số), ném `PASSWORD_POLICY`
-- [ ] T017 [P] Nhật ký bảo mật: `BE/audit/domain/SecurityEvent.java`, `BE/audit/domain/SecurityEventType.java` (đủ danh sách loại trong data-model.md `security_event.type`), `BE/audit/repository/SecurityEventRepository.java`, `BE/audit/service/SecurityEventService.java` (chỉ có hàm ghi; ghi `LOGIN_FAILED` bằng transaction riêng `REQUIRES_NEW`; không bao giờ nhận mật khẩu/token — FR-033)
+- [ ] T017 [P] Nhật ký bảo mật: `BE/audit/domain/SecurityEvent.java`, `BE/audit/domain/SecurityEventType.java` (đủ danh sách loại trong data-model.md `security_event.type`); ánh xạ data-model.md `security_event.actor_id`, `security_event.target_user_id`, `security_event.target_email`, `security_event.ip_address`, `security_event.detail`, `security_event.occurred_at`; `BE/audit/repository/SecurityEventRepository.java`, `BE/audit/service/SecurityEventService.java` (chỉ có hàm ghi; ghi `LOGIN_FAILED` bằng transaction riêng `REQUIRES_NEW`; không bao giờ nhận mật khẩu/token — FR-033)
 - [ ] T018 Phát và kiểm access token: `BE/security/JwtProperties.java`, `BE/security/AccessTokenService.java` (HS256, 15 phút, claim `sub`, `role`, `pwd_change` — research R1), cấu hình `JwtDecoder`/`JwtEncoder`
 - [ ] T019 Cấu hình Spring Security `BE/security/SecurityConfig.java`: stateless, resource server JWT, chuyển claim `role` thành authority, CORS chỉ `CORS_ALLOWED_ORIGIN` với credentials, `/api/auth/csrf|login|refresh|logout` mở, còn lại cần xác thực, trả lỗi 401/403 theo định dạng chung
 - [ ] T020 Cookie helper `BE/security/CookieFactory.java`: tạo và xóa cookie `refresh_token`, `csrf_token` với `HttpOnly`, `Path=/api/auth`, `Secure`/`SameSite` từ cấu hình (research R3)
@@ -157,12 +157,12 @@ trước khi dùng) → US2 (Admin quản lý tài khoản) → US6 (phân quy�
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T053 [P] [US6] Test ma trận quyền `BT/security/PermissionMatrixTest.java` (parameterized): **mọi** endpoint trong contracts/auth-api.md × {chưa đăng nhập, ADMIN, MANAGER, STAFF} → mã trả về mong đợi theo data-model.md mục "Quyền theo vai trò" (SC-002, FR-021, FR-023)
+- [ ] T053 [P] [US6] Test ma trận quyền `BT/security/PermissionMatrixTest.java` (parameterized, dữ liệu dạng bảng để story sau thêm dòng): mọi endpoint **đã có đến hết Phase 6** trong contracts/auth-api.md × {chưa đăng nhập, ADMIN, MANAGER, STAFF} → mã trả về mong đợi theo data-model.md mục "Quyền theo vai trò"; có dòng chứng minh không tồn tại endpoint tự đăng ký (SC-002, FR-001, FR-021, FR-023). Endpoint của US4, US5 do T059, T062 thêm vào
 - [ ] T054 [P] [US6] Test `BT/audit/SecurityEventApiTest.java`: Admin lọc theo `userId`, `type`, `from`/`to`, mới nhất trước; MANAGER/STAFF → 403; không có endpoint sửa/xóa (FR-029, FR-030, FR-035, US6.6, US6.7)
 
 ### Implementation for User Story 6
 
-- [ ] T055 [US6] Bật method security và gắn `@PreAuthorize("hasRole('ADMIN')")` cho `BE/user/controller/AdminUserController.java` — làm T053 xanh
+- [ ] T055 [US6] Bật method security và gắn `@PreAuthorize("hasRole('ADMIN')")` cho `BE/user/controller/AdminUserController.java` và `BE/audit/controller/AdminSecurityEventController.java` — làm T053 xanh
 - [ ] T056 [US6] `BE/audit/service/SecurityEventQueryService.java` + `BE/audit/dto/SecurityEventView.java` + `BE/audit/controller/AdminSecurityEventController.java` (`GET /api/admin/security-events`) — làm T054 xanh
 - [ ] T057 [P] [US6] Khung trang theo vai trò `FE/shared/components/AppLayout.jsx`: menu chỉ hiện chức năng của vai trò (FR-022); `FE/routes/RequireRole.jsx` chặn route sai vai trò
 - [ ] T058 [P] [US6] Trang `FE/features/users/SecurityLogPage.jsx`: bảng sự kiện, lọc người dùng / loại / khoảng ngày, phân trang
@@ -179,7 +179,7 @@ trước khi dùng) → US2 (Admin quản lý tài khoản) → US6 (phân quy�
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T059 [P] [US4] Test `BT/auth/LogoutApiTest.java`: `POST /api/auth/logout` xóa đúng token của cookie khỏi database, cookie hết hạn, không cookie vẫn 204; `POST /api/auth/logout-all` xóa mọi token của user kể cả thiết bị hiện tại, ghi `LOGOUT_ALL`; refresh bằng token đã thu hồi → 401 (US4, FR-017, research R3)
+- [ ] T059 [P] [US4] Test `BT/auth/LogoutApiTest.java`: `POST /api/auth/logout` xóa đúng token của cookie khỏi database, cookie hết hạn, không cookie vẫn 204; `POST /api/auth/logout-all` xóa mọi token của user kể cả thiết bị hiện tại, ghi `LOGOUT_ALL`; refresh bằng token đã thu hồi → 401 (US4, FR-017, research R3). Thêm dòng `logout`, `logout-all` vào bảng của `BT/security/PermissionMatrixTest.java`
 
 ### Implementation for User Story 4
 
@@ -196,7 +196,7 @@ trước khi dùng) → US2 (Admin quản lý tài khoản) → US6 (phân quy�
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T062 [P] [US5] Test `BT/user/AdminLockApiTest.java`: khóa → `status=LOCKED`, mọi refresh token bị xóa, ghi `USER_LOCKED`; refresh sau khi khóa → 401; mở khóa → `ACTIVE`, ghi `USER_UNLOCKED`, phiên cũ vẫn không dùng lại được; khóa Admin → 409 `ADMIN_PROTECTED`; đổi mật khẩu khi đã bị khóa → bị từ chối (US5, FR-018, FR-019, FR-020, data-model.md `app_user.status`)
+- [ ] T062 [P] [US5] Test `BT/user/AdminLockApiTest.java`: khóa → `status=LOCKED`, mọi refresh token bị xóa, ghi `USER_LOCKED`; refresh sau khi khóa → 401; mở khóa → `ACTIVE`, ghi `USER_UNLOCKED`, phiên cũ vẫn không dùng lại được; khóa Admin → 409 `ADMIN_PROTECTED`; đổi mật khẩu khi đã bị khóa → bị từ chối (US5, FR-018, FR-019, FR-020, data-model.md `app_user.status`). Thêm dòng `lock`, `unlock` vào bảng của `BT/security/PermissionMatrixTest.java`
 
 ### Implementation for User Story 5
 
@@ -210,7 +210,16 @@ trước khi dùng) → US2 (Admin quản lý tài khoản) → US6 (phân quy�
 - [ ] T065 [P] Test `BT/security/NoSecretsInLogsTest.java`: chạy luồng đăng nhập, đổi, đặt lại mật khẩu với log được bắt lại; không dòng log hay `security_event.detail` nào chứa mật khẩu, refresh token, access token, mã CSRF (FR-033)
 - [ ] T066 [P] Cấu hình Swagger `BE/common/config/OpenApiConfig.java` (bearer auth, mô tả mã lỗi); đối chiếu `/v3/api-docs` khớp contracts/auth-api.md (constitution IV)
 - [ ] T067 [P] Cập nhật `README.md` ở gốc repo: giới thiệu StockFlow, cách chạy theo quickstart.md, liên kết spec/plan
-- [ ] T068 Chạy toàn bộ `mvnw test` xanh và thực hiện 17 kịch bản trong quickstart.md; ghi kết quả vào `specs/001-auth-rbac/quickstart.md` (cột ghi chú)
+- [ ] T068 Triển khai qua HTTPS (sau T067, cùng sửa `README.md`) (FR-036): thêm mục "Triển khai" vào `README.md` (bắt buộc HTTPS, `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=None` khi khác domain) và bật header HSTS khi `COOKIE_SECURE=true` trong `BE/security/SecurityConfig.java`
+- [ ] T069 Chạy toàn bộ `mvnw test` xanh và thực hiện 17 kịch bản trong quickstart.md, đo thêm thời gian từ lúc bấm đăng nhập đến khi có phản hồi phải dưới 2 giây (SC-001); ghi kết quả vào `specs/001-auth-rbac/quickstart.md` (cột ghi chú)
+
+---
+
+## Hoãn sang tính năng sau
+
+- FR-026 và phần kho của FR-028 (quyền tạo/xác nhận/duyệt chứng từ kho, phân người vào kho) chưa có endpoint
+  trong tính năng 1. Các tính năng 2–6 MUST thêm dòng tương ứng vào `BT/security/PermissionMatrixTest.java`.
+- Frontend chưa có task test tự động; giao diện được kiểm bằng kịch bản thủ công trong quickstart.md.
 
 ---
 
