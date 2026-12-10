@@ -21,6 +21,14 @@ Admin, Quản lý kho, Nhân viên kho; mỗi vai trò chỉ dùng được ch�
   tạm mới; người dùng phải đổi ở lần đăng nhập sau.
 - Q: Mỗi đại lý có mấy tài khoản? → A: Không còn áp dụng; đề tài thu hẹp thành quản lý kho, vai trò đổi
   thành Admin / Quản lý kho / Nhân viên kho.
+- Q: Một người có được giữ nhiều vai trò, và Quản lý kho có được tạo, xác nhận phiếu không? → A: Mỗi người
+  đúng một vai trò; Quản lý kho không được tạo hay xác nhận phiếu (tách bạch người làm và người duyệt).
+- Q: Admin có được xóa hẳn tài khoản không? → A: Không xóa được, chỉ khóa; email của tài khoản bị khóa vẫn
+  bị giữ, không dùng lại cho người khác.
+- Q: Admin có được duyệt (đề xuất nhập hàng, kiểm kê) như Quản lý kho không? → A: Không; Admin chỉ quản trị
+  (tài khoản, kho, phân người vào kho) và xem dữ liệu mọi kho, không duyệt và không tạo phiếu.
+- Q: Nhật ký bảo mật có cần màn hình xem không? → A: Có; Admin xem trên màn hình, lọc theo người dùng, loại sự
+  kiện, khoảng thời gian; không ai sửa hay xóa được.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -144,6 +152,11 @@ mọi yêu cầu vượt quyền kể cả khi gửi thẳng không qua giao di�
 1. **Given** Nhân viên kho, **When** truy cập chức năng quản lý tài khoản, **Then** bị từ chối.
 2. **Given** chưa đăng nhập, **When** truy cập bất kỳ chức năng nào ngoài đăng nhập, **Then** bị từ chối.
 3. **Given** Quản lý kho, **When** mở ứng dụng, **Then** chỉ thấy menu của Quản lý kho.
+4. **Given** Quản lý kho, **When** gửi yêu cầu tạo hoặc xác nhận một phiếu kho, **Then** bị từ chối.
+5. **Given** Admin, **When** gửi yêu cầu duyệt một đề xuất nhập hàng hoặc tạo phiếu kho, **Then** bị từ chối.
+6. **Given** Admin, **When** mở nhật ký bảo mật và lọc theo một người dùng, **Then** chỉ thấy sự kiện của người
+   đó, mới nhất lên đầu.
+7. **Given** Quản lý kho hoặc Nhân viên kho, **When** truy cập nhật ký bảo mật, **Then** bị từ chối.
 
 ---
 
@@ -151,6 +164,7 @@ mọi yêu cầu vượt quyền kể cả khi gửi thẳng không qua giao di�
 
 - Hai lần tạo tài khoản cùng một email cùng lúc: chỉ một tài khoản được tạo.
 - Email nhập khác chữ hoa/thường (`An@Mail.com` và `an@mail.com`) được coi là cùng một email.
+- Tạo tài khoản mới với email của một tài khoản đang bị khóa: bị từ chối như email đã dùng.
 - Tài khoản bị khóa đúng lúc đang đổi mật khẩu: thao tác đổi mật khẩu bị từ chối.
 - Admin duy nhất: không được khóa hoặc đổi vai trò Admin cuối cùng đang hoạt động.
 - Đang bị tạm chặn do sai mật khẩu 5 lần, nhập đúng mật khẩu vẫn bị chặn tới hết 15 phút.
@@ -192,6 +206,8 @@ mọi yêu cầu vượt quyền kể cả khi gửi thẳng không qua giao di�
 
 - **FR-017**: Người dùng MUST đăng xuất được trên thiết bị hiện tại và đăng xuất khỏi mọi thiết bị.
 - **FR-018**: Admin MUST khóa và mở khóa được tài khoản khác.
+- **FR-027**: Hệ thống MUST NOT có chức năng xóa tài khoản; tài khoản không dùng nữa được khóa để lịch sử
+  vẫn hiển thị đúng người thực hiện. Email của tài khoản bị khóa vẫn tính là đã dùng (FR-004).
 - **FR-019**: Tài khoản bị khóa MUST NOT đăng nhập được; mọi phiên của nó MUST bị vô hiệu trong tối đa 15 phút.
 - **FR-020**: Hệ thống MUST NOT cho phép khóa hoặc đổi vai trò Admin cuối cùng đang hoạt động, và Admin không
   tự khóa chính mình.
@@ -201,17 +217,27 @@ mọi yêu cầu vượt quyền kể cả khi gửi thẳng không qua giao di�
 - **FR-021**: Mỗi chức năng MUST chỉ dùng được bởi vai trò được phép; kiểm tra MUST làm ở phía máy chủ.
 - **FR-022**: Giao diện MUST chỉ hiển thị chức năng thuộc vai trò của người dùng.
 - **FR-023**: Yêu cầu từ người chưa đăng nhập MUST bị từ chối, trừ chức năng đăng nhập.
+- **FR-025**: Mỗi người dùng MUST có đúng một vai trò tại một thời điểm.
+- **FR-026**: Vai trò MUST NOT kế thừa quyền của nhau: Quản lý kho MUST NOT tạo hoặc xác nhận chứng từ kho
+  (phiếu nhập, xuất, chuyển, số đếm kiểm kê); việc đó chỉ dành cho Nhân viên kho. Quản lý kho chỉ duyệt
+  và xem.
+- **FR-028**: Admin MUST chỉ có quyền quản trị (tài khoản, kho, phân người vào kho) và quyền xem dữ liệu mọi
+  kho; Admin MUST NOT duyệt đề xuất nhập hàng, duyệt kiểm kê, hay tạo/xác nhận chứng từ kho.
 
 **Ghi nhận**
 
 - **FR-024**: Hệ thống MUST ghi lại các sự kiện: đăng nhập thành công/thất bại, đổi mật khẩu, đặt lại mật khẩu,
   tạo tài khoản, đổi vai trò, khóa/mở khóa, đăng xuất khỏi mọi thiết bị (ai, lúc nào, tài khoản nào).
+- **FR-029**: Admin MUST xem được nhật ký bảo mật trên giao diện, lọc theo người dùng, loại sự kiện và khoảng
+  thời gian, mới nhất lên đầu. Vai trò khác MUST NOT xem được.
+- **FR-030**: Nhật ký bảo mật MUST NOT sửa hoặc xóa được bởi bất kỳ ai, kể cả Admin.
 
 ### Key Entities
 
 - **Người dùng**: email (duy nhất), mật khẩu đã mã hóa, họ tên, vai trò, trạng thái (đang hoạt động / bị khóa),
   cờ "phải đổi mật khẩu", số lần đăng nhập sai liên tiếp, thời điểm hết tạm chặn.
-- **Vai trò**: Admin, Quản lý kho, Nhân viên kho.
+- **Vai trò**: Admin, Quản lý kho, Nhân viên kho. Mỗi người dùng có đúng một vai trò; các vai trò không
+  kế thừa quyền của nhau.
 - **Phiên đăng nhập**: thuộc một người dùng, thời điểm tạo, thời điểm hết hạn (7 ngày), thiết bị/trình duyệt;
   bị xóa khi đăng xuất, đổi mật khẩu, đặt lại mật khẩu hoặc bị khóa.
 - **Nhật ký bảo mật**: loại sự kiện, người thực hiện, tài khoản bị tác động, thời điểm.
@@ -226,7 +252,8 @@ mọi yêu cầu vượt quyền kể cả khi gửi thẳng không qua giao di�
   dùng được quá 15 phút.
 - **SC-004**: Người dùng không phải đăng nhập lại trong 7 ngày nếu không đăng xuất.
 - **SC-005**: Admin tạo xong một tài khoản mới trong dưới 1 phút.
-- **SC-006**: Mọi sự kiện bảo mật ở FR-024 đều tra cứu được trong nhật ký.
+- **SC-006**: Mọi sự kiện bảo mật ở FR-024 đều tra cứu được trên màn hình nhật ký; Admin tìm ra mọi lần đăng
+  nhập thất bại của một người trong một ngày bất kỳ trong dưới 1 phút.
 
 ## Assumptions
 
