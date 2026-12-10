@@ -6,15 +6,15 @@ import { BoxGeometry } from 'three';
 // Chuyển động có mục đích, chạy một lần rồi dừng:
 //   1. Kho xoay vào khi mở trang.
 //   2. Thùng hàng trên pallet được đưa vào ô kệ đang thiếu hàng (đúng việc StockFlow làm).
-// Người dùng kéo chuột để xoay kho; thả ra thì kho trở về góc nhìn ban đầu.
+// Người dùng kéo chuột để xoay kho trọn 360 độ; thả ra thì kho quay chậm dần rồi dừng.
 // prefers-reduced-motion: không chạy hiệu ứng tự động, cảnh đứng yên.
 
 const INTRO_DURATION = 1.4; // giây
 const INTRO_FROM = -0.7; // radian, khoảng -40 độ
 const RESTOCK_DELAY = 1.5;
 const RESTOCK_DURATION = 1.8;
-const DRAG_LIMIT = 0.8; // radian mỗi phía
-const DRAG_SPEED = 0.006; // radian mỗi pixel
+const DRAG_SPEED = 0.008; // radian mỗi pixel
+const SPIN_FRICTION = 3.5; // quán tính tắt dần sau khi thả
 
 const RACK = '#8794ab';
 const SHELF = '#c3ccda';
@@ -90,7 +90,7 @@ function Warehouse() {
 
   const reduced = useRef(prefersReducedMotion());
   const startedAt = useRef(null);
-  const drag = useRef({ active: false, startX: 0, startTarget: 0, target: 0, current: 0 });
+  const drag = useRef({ active: false, lastX: 0, lastTime: 0, velocity: 0, target: 0, current: 0 });
 
   // Kéo chuột (hoặc ngón tay) ngang để xoay.
   useEffect(() => {
@@ -101,23 +101,29 @@ function Warehouse() {
     const onDown = (e) => {
       const d = drag.current;
       d.active = true;
-      d.startX = e.clientX;
-      d.startTarget = d.target;
+      d.lastX = e.clientX;
+      d.lastTime = e.timeStamp;
+      d.velocity = 0;
       el.setPointerCapture(e.pointerId);
       el.style.cursor = 'grabbing';
     };
     const onMove = (e) => {
       const d = drag.current;
       if (!d.active) return;
-      const next = d.startTarget + (e.clientX - d.startX) * DRAG_SPEED;
-      d.target = Math.min(Math.max(next, -DRAG_LIMIT), DRAG_LIMIT);
+      const step = (e.clientX - d.lastX) * DRAG_SPEED;
+      const dt = Math.max((e.timeStamp - d.lastTime) / 1000, 1 / 120);
+      d.target += step;
+      d.velocity = step / dt; // radian mỗi giây, dùng cho quán tính khi thả
+      d.lastX = e.clientX;
+      d.lastTime = e.timeStamp;
       invalidate();
     };
     const onUp = (e) => {
       const d = drag.current;
       if (!d.active) return;
       d.active = false;
-      d.target = 0; // trở về góc nhìn ban đầu
+      // Dừng tay một lúc rồi mới thả thì không văng tiếp
+      if (e.timeStamp - d.lastTime > 80) d.velocity = 0;
       if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
       el.style.cursor = 'grab';
       invalidate();
@@ -150,8 +156,13 @@ function Warehouse() {
       animating = restock < 1;
     }
 
-    // Kéo: tiến dần về góc đích, mượt theo thời gian khung hình
+    // Kéo: tiến dần về góc đích, mượt theo thời gian khung hình; sau khi thả thì quay tiếp theo quán tính
     const d = drag.current;
+    if (!d.active && Math.abs(d.velocity) > 0.01) {
+      d.target += d.velocity * delta;
+      d.velocity *= Math.exp(-delta * SPIN_FRICTION);
+      animating = true;
+    }
     d.current += (d.target - d.current) * (1 - Math.exp(-delta * 10));
     if (Math.abs(d.target - d.current) > 0.0005) animating = true;
     else d.current = d.target;
