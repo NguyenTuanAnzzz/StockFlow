@@ -54,8 +54,9 @@ Mô tả nghiệp vụ chi tiết nằm ở `docs/bai-toan.md`.
 
 ### V. Bảo mật xác thực
 
-- Xác thực bằng JWT gồm access token (~15 phút) và refresh token (~7 ngày).
-- Refresh token MUST gửi qua httpOnly cookie, cookie chỉ gửi tới đường dẫn `/api/auth/refresh`.
+- Xác thực bằng access token là JWT (~15 phút) và refresh token là chuỗi ngẫu nhiên ≥ 256 bit (~7 ngày).
+- Refresh token MUST gửi qua httpOnly cookie, cookie chỉ gửi tới các đường dẫn dưới `/api/auth`
+  (login, refresh, logout) để đăng xuất thu hồi được đúng token.
 - Thuộc tính `Secure` và `SameSite` của cookie MUST cấu hình qua biến môi trường
   (local: `Lax`; deploy khác domain: `None` + `Secure`).
 - Refresh token MUST được lưu trong database dưới dạng mã băm (SHA-256), MUST NOT lưu nguyên token.
@@ -122,4 +123,4 @@ Mô tả nghiệp vụ chi tiết nằm ở `docs/bai-toan.md`.
   PATCH: sửa câu chữ).
 - Mỗi lần review code MUST kiểm tra tuân thủ các nguyên tắc trên; mọi ngoại lệ MUST được giải thích.
 
-**Version**: 3.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
+**Version**: 3.0.1 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
