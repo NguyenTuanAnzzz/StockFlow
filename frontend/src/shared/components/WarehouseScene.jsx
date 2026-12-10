@@ -1,7 +1,50 @@
-import { Canvas } from '@react-three/fiber';
+import { useRef } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { BoxGeometry } from 'three';
 
-// Cảnh kho tĩnh, chỉ để trang trí (aria-hidden). Màu lấy theo DESIGN.md.
+// Cảnh kho trang trí (aria-hidden). Màu lấy theo DESIGN.md.
+// Chuyển động: xoay vào một lần khi mở trang rồi đứng yên (MOTION 1).
+
+const INTRO_DURATION = 0.9; // giây
+const INTRO_FROM = -0.35; // radian, khoảng -20 độ
+const INTRO_TO = 0;
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const easeOutCubic = (t) => 1 - (1 - t) ** 3;
+
+// Bọc cả cảnh, quay từ INTRO_FROM về INTRO_TO rồi dừng hẳn.
+// Canvas dùng frameloop="demand": chỉ xin vẽ khung tiếp theo khi còn đang quay,
+// nên khi xong hiệu ứng GPU không phải vẽ lại liên tục.
+function IntroRig({ children }) {
+  const group = useRef();
+  const startedAt = useRef(null);
+  const reduced = useRef(prefersReducedMotion());
+
+  useFrame((state) => {
+    if (!group.current) return;
+
+    if (reduced.current) {
+      group.current.rotation.y = INTRO_TO;
+      return;
+    }
+
+    if (startedAt.current === null) startedAt.current = state.clock.elapsedTime;
+
+    const t = Math.min((state.clock.elapsedTime - startedAt.current) / INTRO_DURATION, 1);
+    group.current.rotation.y = INTRO_FROM + (INTRO_TO - INTRO_FROM) * easeOutCubic(t);
+
+    if (t < 1) state.invalidate();
+  });
+
+  return (
+    <group ref={group} rotation={[0, reduced.current ? INTRO_TO : INTRO_FROM, 0]}>
+      {children}
+    </group>
+  );
+}
 const RACK = '#9aa6ba';
 const SHELF = '#c3ccda';
 const BOX = '#ffffff';
@@ -73,28 +116,30 @@ export default function WarehouseScene() {
       <ambientLight intensity={0.9} />
       <directionalLight position={[6, 10, 4]} intensity={1.4} />
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
-        <planeGeometry args={[7, 7]} />
-        <meshBasicMaterial color={FLOOR} />
-      </mesh>
-
-      <Rack x={-1.4} z={-1.6} fill={[[0, 1, 2], [0, 2], [1]]} />
-      <Rack x={1.4} z={-1.6} fill={[[0, 1, 2], [0, 2], [0, 1]]} />
-      <LowStockMarker position={[1.4, 1.48, -1.6]} />
-
-      {/* Pallet hàng đang nhập kho: điểm nhấn màu duy nhất */}
-      <group position={[0.6, 0, 1.4]}>
-        <mesh position={[0, 0.08, 0]}>
-          <boxGeometry args={[1.8, 0.16, 1.3]} />
-          <meshStandardMaterial color={SHELF} />
+      <IntroRig>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
+          <planeGeometry args={[7, 7]} />
+          <meshBasicMaterial color={FLOOR} />
         </mesh>
-        <Box position={[-0.45, 0.46, -0.3]} color={ACCENT} />
-        <Box position={[0.45, 0.46, -0.3]} color={ACCENT} />
-        <Box position={[-0.45, 0.46, 0.35]} color={BOX} />
-        <Box position={[0, 1.06, -0.3]} color={ACCENT} />
-      </group>
 
-      <Box position={[-2.2, 0.3, 1.6]} color={BOX} />
+        <Rack x={-1.4} z={-1.6} fill={[[0, 1, 2], [0, 2], [1]]} />
+        <Rack x={1.4} z={-1.6} fill={[[0, 1, 2], [0, 2], [0, 1]]} />
+        <LowStockMarker position={[1.4, 1.48, -1.6]} />
+
+        {/* Pallet hàng đang nhập kho: điểm nhấn màu duy nhất */}
+        <group position={[0.6, 0, 1.4]}>
+          <mesh position={[0, 0.08, 0]}>
+            <boxGeometry args={[1.8, 0.16, 1.3]} />
+            <meshStandardMaterial color={SHELF} />
+          </mesh>
+          <Box position={[-0.45, 0.46, -0.3]} color={ACCENT} />
+          <Box position={[0.45, 0.46, -0.3]} color={ACCENT} />
+          <Box position={[-0.45, 0.46, 0.35]} color={BOX} />
+          <Box position={[0, 1.06, -0.3]} color={ACCENT} />
+        </group>
+
+        <Box position={[-2.2, 0.3, 1.6]} color={BOX} />
+      </IntroRig>
     </Canvas>
   );
 }
