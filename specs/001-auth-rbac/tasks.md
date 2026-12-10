@@ -81,21 +81,21 @@ trước khi dùng) → US2 (Admin quản lý tài khoản) → US6 (phân quy�
 
 ### Tests for User Story 1 ⚠️ (viết trước, phải đỏ)
 
-- [ ] T025 [P] [US1] Test API đăng nhập trong `BT/auth/LoginApiTest.java`: đúng → 200 `TokenResponse` + cookie `refresh_token` HttpOnly Path `/api/auth`; sai mật khẩu và email không tồn tại → cùng 401 `INVALID_CREDENTIALS` cùng message; tài khoản `LOCKED` đúng mật khẩu → 403 `ACCOUNT_LOCKED`; mật khẩu tạm quá hạn → 403 `TEMP_PASSWORD_EXPIRED` (US1.1, US1.2, FR-005a, FR-008)
-- [ ] T026 [P] [US1] Test tạm chặn trong `BT/auth/LoginThrottleTest.java`: sai 5 lần → lần 6 đúng mật khẩu vẫn 403 `LOGIN_BLOCKED` kèm `retryAfterSeconds`; hết 15 phút đăng nhập được; đúng mật khẩu ở giữa thì bộ đếm về 0; thử lúc bị chặn không tăng bộ đếm; 2 request sai song song đếm đúng (FR-010, research R6, data-model.md `app_user.failed_login_count`, `app_user.login_blocked_until`)
-- [ ] T027 [P] [US1] Test refresh trong `BT/auth/RefreshApiTest.java`: cookie hợp lệ → access token mới; token không có trong database, hết hạn 7 ngày, hoặc sai → 401 `REFRESH_INVALID`; database chỉ lưu SHA-256 (data-model.md `refresh_token.token_hash`, `refresh_token.expires_at`; US1.3, US1.4)
-- [ ] T028 [P] [US1] Unit test `BT/auth/LoginServiceTest.java` (Mockito): email không tồn tại vẫn chạy so mật khẩu với hash giả (FR-008); thứ tự kiểm tra đúng contract (chặn → mật khẩu → khóa → hết hạn); ghi đúng sự kiện `LOGIN_SUCCESS`, `LOGIN_FAILED`, `LOGIN_BLOCKED`, `LOGIN_REJECTED_LOCKED`
+- [x] T025 [P] [US1] Test API đăng nhập trong `BT/auth/LoginApiTest.java`: đúng → 200 `TokenResponse` + cookie `refresh_token` HttpOnly Path `/api/auth`; sai mật khẩu và email không tồn tại → cùng 401 `INVALID_CREDENTIALS` cùng message; tài khoản `LOCKED` đúng mật khẩu → 403 `ACCOUNT_LOCKED`; mật khẩu tạm quá hạn → 403 `TEMP_PASSWORD_EXPIRED` (US1.1, US1.2, FR-005a, FR-008)
+- [x] T026 [P] [US1] Test tạm chặn trong `BT/auth/LoginThrottleTest.java`: sai 5 lần → lần 6 đúng mật khẩu vẫn 403 `LOGIN_BLOCKED` kèm `retryAfterSeconds`; hết 15 phút đăng nhập được; đúng mật khẩu ở giữa thì bộ đếm về 0; thử lúc bị chặn không tăng bộ đếm; 2 request sai song song đếm đúng (FR-010, research R6, data-model.md `app_user.failed_login_count`, `app_user.login_blocked_until`)
+- [x] T027 [P] [US1] Test refresh trong `BT/auth/RefreshApiTest.java`: cookie hợp lệ → access token mới; token không có trong database, hết hạn 7 ngày, hoặc sai → 401 `REFRESH_INVALID`; database chỉ lưu SHA-256 (data-model.md `refresh_token.token_hash`, `refresh_token.expires_at`; US1.3, US1.4)
+- [x] T028 [P] [US1] Unit test `BT/auth/LoginServiceTest.java` (Mockito): email không tồn tại vẫn chạy so mật khẩu với hash giả (FR-008); thứ tự kiểm tra đúng contract (chặn → mật khẩu → khóa → hết hạn); ghi đúng sự kiện `LOGIN_SUCCESS`, `LOGIN_FAILED`, `LOGIN_BLOCKED`, `LOGIN_REJECTED_LOCKED`
 
 ### Implementation for User Story 1
 
-- [ ] T029 [P] [US1] Entity refresh token `BE/auth/domain/RefreshToken.java` và `BE/auth/repository/RefreshTokenRepository.java` (tìm theo hash, xóa theo user) cho data-model.md `refresh_token.user_id`, `refresh_token.token_hash`, `refresh_token.created_at`, `refresh_token.expires_at`, `refresh_token.user_agent`
-- [ ] T030 [P] [US1] `BE/auth/service/RefreshTokenService.java`: sinh chuỗi ngẫu nhiên 256 bit (SecureRandom, Base64URL), băm SHA-256, lưu, kiểm tra, xóa một / xóa tất cả của user (research R2)
-- [ ] T031 [US1] `BE/auth/service/LoginService.java`: chuẩn hóa email, khóa dòng user, kiểm theo thứ tự contract, cập nhật bộ đếm và tạm chặn, so BCrypt (kể cả hash giả), cấp access + refresh token, ghi sự kiện — làm T025, T026, T028 xanh
-- [ ] T032 [US1] `BE/auth/service/SessionRefreshService.java`: kiểm refresh token trong database, kiểm user còn `ACTIVE`, đọc vai trò hiện tại từ database, cấp access token mới — làm T027 xanh
-- [ ] T033 [US1] DTO `BE/auth/dto/LoginRequest.java` (validate email, mật khẩu không rỗng), `BE/auth/dto/TokenResponse.java`, `BE/user/dto/UserView.java` theo contracts/auth-api.md
-- [ ] T034 [US1] `BE/auth/controller/AuthController.java`: `POST /api/auth/login`, `POST /api/auth/refresh` (đặt cookie qua `CookieFactory`)
-- [ ] T035 [P] [US1] Trang đăng nhập `FE/features/auth/LoginPage.jsx` + `FE/features/auth/authApi.js`: hiển thị đúng thông báo cho `INVALID_CREDENTIALS`, `LOGIN_BLOCKED` (kèm thời gian còn lại), `ACCOUNT_LOCKED`, `TEMP_PASSWORD_EXPIRED`
-- [ ] T036 [US1] Định tuyến `FE/routes/AppRoutes.jsx` + `FE/routes/RequireAuth.jsx`: chưa đăng nhập → `/login`; đăng nhập xong vào trang chính theo vai trò
+- [x] T029 [P] [US1] Entity refresh token `BE/auth/domain/RefreshToken.java` và `BE/auth/repository/RefreshTokenRepository.java` (tìm theo hash, xóa theo user) cho data-model.md `refresh_token.user_id`, `refresh_token.token_hash`, `refresh_token.created_at`, `refresh_token.expires_at`, `refresh_token.user_agent`
+- [x] T030 [P] [US1] `BE/auth/service/RefreshTokenService.java`: sinh chuỗi ngẫu nhiên 256 bit (SecureRandom, Base64URL), băm SHA-256, lưu, kiểm tra, xóa một / xóa tất cả của user (research R2)
+- [x] T031 [US1] `BE/auth/service/LoginService.java`: chuẩn hóa email, khóa dòng user, kiểm theo thứ tự contract, cập nhật bộ đếm và tạm chặn, so BCrypt (kể cả hash giả), cấp access + refresh token, ghi sự kiện — làm T025, T026, T028 xanh
+- [x] T032 [US1] `BE/auth/service/SessionRefreshService.java`: kiểm refresh token trong database, kiểm user còn `ACTIVE`, đọc vai trò hiện tại từ database, cấp access token mới — làm T027 xanh
+- [x] T033 [US1] DTO `BE/auth/dto/LoginRequest.java` (validate email, mật khẩu không rỗng), `BE/auth/dto/TokenResponse.java`, `BE/user/dto/UserView.java` theo contracts/auth-api.md
+- [x] T034 [US1] `BE/auth/controller/AuthController.java`: `POST /api/auth/login`, `POST /api/auth/refresh` (đặt cookie qua `CookieFactory`)
+- [x] T035 [P] [US1] Trang đăng nhập `FE/features/auth/LoginPage.jsx` + `FE/features/auth/authApi.js`: hiển thị đúng thông báo cho `INVALID_CREDENTIALS`, `LOGIN_BLOCKED` (kèm thời gian còn lại), `ACCOUNT_LOCKED`, `TEMP_PASSWORD_EXPIRED`
+- [x] T036 [US1] Định tuyến `FE/routes/AppRoutes.jsx` + `FE/routes/RequireAuth.jsx`: chưa đăng nhập → `/login`; đăng nhập xong vào trang chính theo vai trò
 
 **Checkpoint**: US1 chạy độc lập; quickstart #11, #13, #14 đạt
 

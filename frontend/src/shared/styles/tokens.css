@@ -7,6 +7,13 @@
   --color-accent: #1d4ed8;
   --color-accent-soft: #e8eefb;
   --color-line: #d7dde8;
+  /* Viền ô nhập: 4.83:1 trên nền trắng, đạt 3:1 cho thành phần không phải chữ */
+  --color-line-strong: #6b7280;
+  --color-accent-strong: #1e40af;
+  /* Lỗi: chữ #b42318 trên #fef3f2 đạt 6.05:1 */
+  --color-danger: #b42318;
+  --color-danger-soft: #fef3f2;
+  --color-danger-line: #fecdca;
 
   --radius-card: 12px;
   --radius-control: 8px;

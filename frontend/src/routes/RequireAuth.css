@@ -1,0 +1,6 @@
+.session-check {
+  margin: 0;
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+  color: var(--color-text-muted);
+}

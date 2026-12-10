@@ -1,0 +1,111 @@
+.login-form__title {
+  margin: 0 0 var(--space-2);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.login-form__intro {
+  margin: 0 0 var(--space-6);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.login-form__alert {
+  padding: var(--space-3) var(--space-4);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger-line);
+  border-radius: var(--radius-control);
+}
+
+.login-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.login-form__field label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.login-form__field input {
+  /* 16px để Safari trên iPhone không tự phóng to khi chạm vào ô */
+  font: inherit;
+  font-size: 1rem;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+}
+
+.login-form__field input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  border-color: var(--color-accent);
+}
+
+.login-form__field input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.login-form__field input:disabled {
+  background: var(--color-bg);
+}
+
+.login-form__field-error {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-danger);
+}
+
+.login-form__submit {
+  margin-top: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--color-accent);
+  border: none;
+  border-radius: var(--radius-control);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.login-form__submit:hover:not(:disabled) {
+  background: var(--color-accent-strong);
+}
+
+.login-form__submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.login-form__submit:disabled {
+  opacity: 0.7;
+}
+
+.login-form__help {
+  margin: var(--space-6) 0 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-form__submit {
+    transition: none;
+  }
+
+  .login-form__submit:active:not(:disabled) {
+    transform: none;
+  }
+}

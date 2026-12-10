@@ -1,11 +1,13 @@
-import LoginLayout from './features/auth/LoginLayout.jsx';
+import { BrowserRouter } from 'react-router-dom';
+import { AuthProvider } from './features/auth/AuthContext.jsx';
+import AppRoutes from './routes/AppRoutes.jsx';
 
-// Khung tạm. Định tuyến thật làm ở T036 (FE/routes/AppRoutes.jsx).
 export default function App() {
   return (
-    <LoginLayout>
-      <h1 className="placeholder-title">Đăng nhập</h1>
-      <p className="placeholder-note">[Form đăng nhập: bạn viết ở T035]</p>
-    </LoginLayout>
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </BrowserRouter>
   );
 }

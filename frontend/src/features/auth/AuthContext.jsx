@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, refreshSession, setAccessToken, SESSION_EXPIRED_EVENT } from '../../shared/api/client.js';
+import { loginRequest } from './authApi.js';
 
 // Trạng thái đăng nhập dùng chung cho cả ứng dụng (research R13).
 // status: 'loading' khi đang khôi phục phiên lúc tải trang, sau đó 'authenticated' hoặc 'anonymous'.
@@ -45,7 +46,7 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(
     async (email, password) => {
-      const data = await api('/api/auth/login', { method: 'POST', body: { email, password } });
+      const data = await loginRequest(email, password);
       return applyTokenResponse(data);
     },
     [applyTokenResponse],
