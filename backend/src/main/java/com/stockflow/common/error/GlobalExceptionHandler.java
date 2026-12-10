@@ -25,7 +25,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ErrorResponse> handleApi(ApiException ex, HttpServletRequest request) {
         ErrorCode code = ex.getCode();
-        ErrorResponse body = new ErrorResponse(code.name(), ex.getMessage(), null, ex.getRetryAfterSeconds(),
+        ErrorResponse body = new ErrorResponse(code.name(), ex.getMessage(), ex.getFieldErrors(),
+                ex.getRetryAfterSeconds(),
                 Instant.now(), request.getRequestURI());
         return ResponseEntity.status(code.status()).body(body);
     }

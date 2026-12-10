@@ -5,6 +5,7 @@ import HomePage from '../features/home/HomePage.jsx';
 import CreateUserPage from '../features/users/CreateUserPage.jsx';
 import UserDetailPage from '../features/users/UserDetailPage.jsx';
 import UserListPage from '../features/users/UserListPage.jsx';
+import SecurityLogPage from '../features/users/SecurityLogPage.jsx';
 import RequireAuth, { CHANGE_PASSWORD_PATH } from './RequireAuth.jsx';
 import RequireRole from './RequireRole.jsx';
 
@@ -16,7 +17,7 @@ function adminOnly(page) {
   );
 }
 
-// T036, T043, T050–T052: chưa đăng nhập → /login; phải đổi mật khẩu → /change-password;
+// T036, T043, T050–T052, T058: chưa đăng nhập → /login; phải đổi mật khẩu → /change-password;
 // trang quản trị tài khoản chỉ dành cho Admin.
 export default function AppRoutes() {
   return (
@@ -41,6 +42,7 @@ export default function AppRoutes() {
       <Route path="/admin/users" element={adminOnly(<UserListPage />)} />
       <Route path="/admin/users/new" element={adminOnly(<CreateUserPage />)} />
       <Route path="/admin/users/:id" element={adminOnly(<UserDetailPage />)} />
+      <Route path="/admin/security-events" element={adminOnly(<SecurityLogPage />)} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

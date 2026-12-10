@@ -5,10 +5,11 @@ import { ROLE_LABELS } from '../roles.js';
 import './AppLayout.css';
 
 // Khung chung các trang sau đăng nhập. Menu chỉ hiện chức năng của vai trò hiện tại (FR-022);
-// quyền thật vẫn do server kiểm. Phase 6 (T057) mở rộng thêm mục cho từng vai trò.
+// quyền thật vẫn do server kiểm (FR-021). Tính năng sau thêm mục cho Quản lý kho và Nhân viên kho.
 const NAV = [
   { to: '/', label: 'Trang chính', end: true, roles: ['ADMIN', 'MANAGER', 'STAFF'] },
   { to: '/admin/users', label: 'Tài khoản', roles: ['ADMIN'] },
+  { to: '/admin/security-events', label: 'Nhật ký bảo mật', roles: ['ADMIN'] },
 ];
 
 export default function AppLayout({ children }) {

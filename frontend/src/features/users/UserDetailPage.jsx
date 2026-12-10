@@ -58,6 +58,9 @@ export default function UserDetailPage() {
               <h1 className="users__title">{user.fullName}</h1>
               <p className="users__lead">{user.email}</p>
             </div>
+            <Link className="btn btn--secondary" to={`/admin/security-events?userId=${user.id}`}>
+              Xem nhật ký bảo mật
+            </Link>
           </div>
 
           {notice && (

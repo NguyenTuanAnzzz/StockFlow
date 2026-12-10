@@ -157,15 +157,15 @@ trước khi dùng) → US2 (Admin quản lý tài khoản) → US6 (phân quy�
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T053 [P] [US6] Test ma trận quyền `BT/security/PermissionMatrixTest.java` (parameterized, dữ liệu dạng bảng để story sau thêm dòng): mọi endpoint **đã có đến hết Phase 6** trong contracts/auth-api.md × {chưa đăng nhập, ADMIN, MANAGER, STAFF} → mã trả về mong đợi theo data-model.md mục "Quyền theo vai trò"; có dòng chứng minh không tồn tại endpoint tự đăng ký (SC-002, FR-001, FR-021, FR-023). Endpoint của US4, US5 do T059, T062 thêm vào
-- [ ] T054 [P] [US6] Test `BT/audit/SecurityEventApiTest.java`: Admin lọc theo `userId`, `type`, `from`/`to`, mới nhất trước; MANAGER/STAFF → 403; không có endpoint sửa/xóa (FR-029, FR-030, FR-035, US6.6, US6.7)
+- [x] T053 [P] [US6] Test ma trận quyền `BT/security/PermissionMatrixTest.java` (parameterized, dữ liệu dạng bảng để story sau thêm dòng): mọi endpoint **đã có đến hết Phase 6** trong contracts/auth-api.md × {chưa đăng nhập, ADMIN, MANAGER, STAFF} → mã trả về mong đợi theo data-model.md mục "Quyền theo vai trò"; có dòng chứng minh không tồn tại endpoint tự đăng ký (SC-002, FR-001, FR-021, FR-023). Endpoint của US4, US5 do T059, T062 thêm vào
+- [x] T054 [P] [US6] Test `BT/audit/SecurityEventApiTest.java`: Admin lọc theo `userId`, `type`, `from`/`to`, mới nhất trước; MANAGER/STAFF → 403; không có endpoint sửa/xóa (FR-029, FR-030, FR-035, US6.6, US6.7)
 
 ### Implementation for User Story 6
 
-- [ ] T055 [US6] Bật method security và gắn `@PreAuthorize("hasRole('ADMIN')")` cho `BE/user/controller/AdminUserController.java` và `BE/audit/controller/AdminSecurityEventController.java` — làm T053 xanh
-- [ ] T056 [US6] `BE/audit/service/SecurityEventQueryService.java` + `BE/audit/dto/SecurityEventView.java` + `BE/audit/controller/AdminSecurityEventController.java` (`GET /api/admin/security-events`) — làm T054 xanh
-- [ ] T057 [P] [US6] Khung trang theo vai trò `FE/shared/components/AppLayout.jsx`: menu chỉ hiện chức năng của vai trò (FR-022); `FE/routes/RequireRole.jsx` chặn route sai vai trò
-- [ ] T058 [P] [US6] Trang `FE/features/users/SecurityLogPage.jsx`: bảng sự kiện, lọc người dùng / loại / khoảng ngày, phân trang
+- [x] T055 [US6] Bật method security và gắn `@PreAuthorize("hasRole('ADMIN')")` cho `BE/user/controller/AdminUserController.java` và `BE/audit/controller/AdminSecurityEventController.java` — làm T053 xanh
+- [x] T056 [US6] `BE/audit/service/SecurityEventQueryService.java` + `BE/audit/dto/SecurityEventView.java` + `BE/audit/controller/AdminSecurityEventController.java` (`GET /api/admin/security-events`) — làm T054 xanh
+- [x] T057 [P] [US6] Khung trang theo vai trò `FE/shared/components/AppLayout.jsx`: menu chỉ hiện chức năng của vai trò (FR-022); `FE/routes/RequireRole.jsx` chặn route sai vai trò
+- [x] T058 [P] [US6] Trang `FE/features/users/SecurityLogPage.jsx`: bảng sự kiện, lọc người dùng / loại / khoảng ngày, phân trang
 
 **Checkpoint**: Mọi tính năng P1 hoàn tất (MVP)
 

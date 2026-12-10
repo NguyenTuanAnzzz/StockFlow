@@ -101,7 +101,7 @@ Khi `mustChangePassword = true`, chỉ 3 endpoint được phép: `GET /api/me`,
 | POST | `/api/admin/users/{id}/lock` 🔒 | — | 200 `UserView`, xóa mọi refresh token người đó | 404, 409 `ADMIN_PROTECTED` |
 | POST | `/api/admin/users/{id}/unlock` 🔒 | — | 200 `UserView` | 404 |
 | POST | `/api/admin/users/{id}/reset-password` 🔒 | `{ temporaryPassword }` | 200 `UserView`; xóa refresh token, bỏ tạm chặn, `mustChangePassword=true` (FR-016) | 400 `PASSWORD_POLICY`, 404, 409 `ADMIN_PROTECTED` |
-| GET | `/api/admin/security-events` 🔒 | `?userId=&type=&from=&to=&page=0&size=50` | 200 trang sự kiện, mới nhất trước (FR-029) | 403 |
+| GET | `/api/admin/security-events` 🔒 | `?userId=&type=&from=&to=&page=0&size=50` | 200 trang `SecurityEventView`, mới nhất trước (FR-029) | 400 `VALIDATION_FAILED` (`type` lạ, `from`/`to` sai định dạng, `to` không sau `from`), 403 |
 
 **Trang kết quả** (`size` tối đa 100, sắp xếp mới tạo trước):
 
@@ -110,6 +110,10 @@ Khi `mustChangePassword = true`, chỉ 3 endpoint được phép: `GET /api/me`,
 ```
 Không có `DELETE` cho người dùng (FR-027) và không có sửa/xóa sự kiện (FR-030).
 
+Lọc nhật ký: `userId` khớp cả người thực hiện (`actor`) lẫn người bị tác động (`targetUser`); `from`, `to` là thời
+điểm ISO-8601, lấy sự kiện trong khoảng `[from, to)`; `size` mặc định 50, tối đa 100. `actor` là `null` khi không có
+người thực hiện (ví dụ đăng nhập sai). Mọi `/api/admin/**` bị chặn ở tầng filter cho người không phải ADMIN, nên
+họ luôn nhận 403 trước khi body được kiểm.
 **SecurityEventView**
 
 ```json

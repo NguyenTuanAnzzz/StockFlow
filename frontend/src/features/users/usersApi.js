@@ -54,3 +54,15 @@ export function describeUserError(error) {
       return { fieldErrors: {}, message: 'Không kết nối được tới máy chủ. Vui lòng thử lại sau ít phút.' };
   }
 }
+
+/** Nhật ký bảo mật (FR-029). from/to là Date; lấy sự kiện trong [from, to). */
+export function listSecurityEvents({ userId = '', type = '', from = null, to = null, page = 0, size = 50 }, signal) {
+  const params = new URLSearchParams();
+  if (userId) params.set('userId', String(userId));
+  if (type) params.set('type', type);
+  if (from) params.set('from', from.toISOString());
+  if (to) params.set('to', to.toISOString());
+  params.set('page', String(page));
+  params.set('size', String(size));
+  return api(`/api/admin/security-events?${params}`, { signal });
+}

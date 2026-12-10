@@ -320,3 +320,15 @@
 .users__back + .users__alert {
   margin-top: var(--space-6);
 }
+
+.users__muted {
+  color: var(--color-text-muted);
+}
+
+.users__nowrap {
+  white-space: nowrap;
+}
+
+.users__table--log {
+  min-width: 860px;
+}

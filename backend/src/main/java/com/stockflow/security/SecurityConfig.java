@@ -42,6 +42,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, PublicAuthEndpoints.CSRF_PATH).permitAll()
                         .requestMatchers(HttpMethod.POST, PublicAuthEndpoints.POST_PATHS).permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error").permitAll()
+                        // Chặn ở tầng filter, trước khi body được đọc và kiểm: người không đủ quyền luôn nhận 403,
+                        // không dò được endpoint quản trị qua lỗi 400. @PreAuthorize trên controller là lớp thứ hai.
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs
                         .bearerTokenResolver(bearerTokenResolver())
