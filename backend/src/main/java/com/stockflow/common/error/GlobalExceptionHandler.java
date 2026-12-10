@@ -1,5 +1,6 @@
 package com.stockflow.common.error;
 
+import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import java.util.List;
@@ -12,6 +13,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /** Chuyển mọi lỗi thành ErrorResponse; không bao giờ trả stack trace hay dữ liệu nhạy cảm. */
@@ -39,9 +41,31 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(code.status()).body(body);
     }
 
+    /** JSON hỏng hoặc sai kiểu (ví dụ role không nằm trong danh sách cho phép): chỉ ra trường nếu biết. */
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    ResponseEntity<ErrorResponse> handleUnreadable(HttpServletRequest request) {
+    ResponseEntity<ErrorResponse> handleUnreadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
+        if (ex.getCause() instanceof MismatchedInputException mismatch && !mismatch.getPath().isEmpty()) {
+            String field = mismatch.getPath().get(mismatch.getPath().size() - 1).getFieldName();
+            if (field != null) {
+                return validationFailed(field, request);
+            }
+        }
         return respond(ErrorCode.VALIDATION_FAILED, request);
+    }
+
+    /** Tham số trên URL sai kiểu, ví dụ ?role=OWNER. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
+            HttpServletRequest request) {
+        return validationFailed(ex.getName(), request);
+    }
+
+    private ResponseEntity<ErrorResponse> validationFailed(String field, HttpServletRequest request) {
+        ErrorCode code = ErrorCode.VALIDATION_FAILED;
+        ErrorResponse body = new ErrorResponse(code.name(), code.defaultMessage(),
+                List.of(new ErrorResponse.FieldError(field, "Giá trị không hợp lệ")), null, Instant.now(),
+                request.getRequestURI());
+        return ResponseEntity.status(code.status()).body(body);
     }
 
     @ExceptionHandler(AccessDeniedException.class)

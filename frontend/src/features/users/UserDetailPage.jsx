@@ -1,0 +1,251 @@
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import AppLayout from '../../shared/components/AppLayout.jsx';
+import { ASSIGNABLE_ROLES, ROLE_LABELS, STATUS_LABELS } from '../../shared/roles.js';
+import { meetsPasswordPolicy, PASSWORD_RULE_TEXT } from '../auth/authApi.js';
+import { changeRole, describeUserError, getUser, resetPassword } from './usersApi.js';
+import './Users.css';
+
+// T052: xem một tài khoản, đổi vai trò, đặt lại mật khẩu tạm. Tài khoản Admin không có thao tác nào (FR-020).
+const dateTimeFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short' });
+
+export default function UserDetailPage() {
+  const { id } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const [user, setUser] = useState(null);
+  const [loadError, setLoadError] = useState('');
+  const [notice, setNotice] = useState(location.state?.notice ?? '');
+
+  useEffect(() => {
+    if (location.state?.notice) navigate(location.pathname, { replace: true, state: null });
+  }, [location, navigate]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoadError('');
+    getUser(id, controller.signal)
+      .then(setUser)
+      .catch((err) => {
+        if (err.name !== 'AbortError') setLoadError(describeUserError(err).message);
+      });
+    return () => controller.abort();
+  }, [id]);
+
+  function handleUpdated(updated, message) {
+    setUser(updated);
+    setNotice(message);
+  }
+
+  return (
+    <AppLayout>
+      <Link className="users__back" to="/admin/users">
+        Quay lại danh sách
+      </Link>
+
+      {loadError && (
+        <p className="users__alert" role="alert">
+          {loadError}
+        </p>
+      )}
+      {!user && !loadError && <p className="users__message">Đang tải thông tin tài khoản…</p>}
+
+      {user && (
+        <>
+          <div className="users__head">
+            <div>
+              <h1 className="users__title">{user.fullName}</h1>
+              <p className="users__lead">{user.email}</p>
+            </div>
+          </div>
+
+          {notice && (
+            <p className="users__success" role="status">
+              {notice}
+            </p>
+          )}
+
+          <section className="panel" aria-labelledby="facts-title">
+            <h2 id="facts-title" className="panel__title">
+              Thông tin
+            </h2>
+            <dl className="facts">
+              <dt>Vai trò</dt>
+              <dd>{ROLE_LABELS[user.role] ?? user.role}</dd>
+              <dt>Trạng thái</dt>
+              <dd>
+                <span className={`status${user.status === 'LOCKED' ? ' status--locked' : ''}`}>
+                  {STATUS_LABELS[user.status] ?? user.status}
+                </span>
+              </dd>
+              <dt>Mật khẩu</dt>
+              <dd>{user.mustChangePassword ? 'Đang dùng mật khẩu tạm, chưa đổi' : 'Người dùng đã tự đặt'}</dd>
+              <dt>Ngày tạo</dt>
+              <dd>{user.createdAt ? dateTimeFormat.format(new Date(user.createdAt)) : ''}</dd>
+            </dl>
+          </section>
+
+          {user.role === 'ADMIN' ? (
+            <section className="panel">
+              <p className="panel__text panel__text--flush">
+                Đây là tài khoản Admin duy nhất của hệ thống. Không thể đổi vai trò, khóa hay đặt lại mật khẩu qua giao
+                diện.
+              </p>
+            </section>
+          ) : (
+            <>
+              <RoleForm user={user} onUpdated={handleUpdated} />
+              <ResetPasswordForm user={user} onUpdated={handleUpdated} />
+            </>
+          )}
+        </>
+      )}
+    </AppLayout>
+  );
+}
+
+function RoleForm({ user, onUpdated }) {
+  const [role, setRole] = useState(user.role);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setRole(user.role);
+  }, [user.role]);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (saving || role === user.role) return;
+    setSaving(true);
+    setError('');
+    try {
+      const updated = await changeRole(user.id, role);
+      onUpdated(
+        updated,
+        `Đã đổi vai trò thành ${ROLE_LABELS[updated.role]}. Quyền mới có hiệu lực trong tối đa 15 phút.`,
+      );
+    } catch (err) {
+      const { fieldErrors, message } = describeUserError(err);
+      setError(fieldErrors.role ?? message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="panel" aria-labelledby="role-title">
+      <h2 id="role-title" className="panel__title">
+        Đổi vai trò
+      </h2>
+      <p className="panel__text">Người dùng nhận quyền mới ở lần làm mới phiên kế tiếp, tối đa 15 phút.</p>
+      <form className="form" onSubmit={handleSubmit}>
+        <div className="field">
+          <label htmlFor="detail-role">Vai trò</label>
+          <select
+            id="detail-role"
+            value={role}
+            onChange={(event) => setRole(event.target.value)}
+            aria-invalid={error ? 'true' : undefined}
+            aria-describedby={error ? 'detail-role-error' : undefined}
+          >
+            {ASSIGNABLE_ROLES.map((r) => (
+              <option key={r} value={r}>
+                {ROLE_LABELS[r]}
+              </option>
+            ))}
+          </select>
+          {error && (
+            <p id="detail-role-error" className="field__error" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+        <div className="form__actions">
+          <button type="submit" className="btn btn--primary" disabled={saving || role === user.role}>
+            {saving ? 'Đang lưu…' : 'Lưu vai trò'}
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+function ResetPasswordForm({ user, onUpdated }) {
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (saving) return;
+    if (!password) {
+      setError('Vui lòng nhập mật khẩu tạm mới.');
+      return;
+    }
+    if (!meetsPasswordPolicy(password)) {
+      setError(`Mật khẩu tạm chưa đạt yêu cầu. ${PASSWORD_RULE_TEXT}`);
+      return;
+    }
+    const confirmed = window.confirm(
+      `Đặt lại mật khẩu cho ${user.email}? Người này sẽ bị đăng xuất khỏi mọi thiết bị.`,
+    );
+    if (!confirmed) return;
+
+    const value = password;
+    setPassword(''); // FR-034: không giữ mật khẩu tạm sau khi gửi
+    setSaving(true);
+    setError('');
+    try {
+      const updated = await resetPassword(user.id, value);
+      onUpdated(
+        updated,
+        'Đã đặt lại mật khẩu tạm. Mọi phiên của người dùng đã bị đăng xuất; mật khẩu tạm hết hạn sau 7 ngày.',
+      );
+    } catch (err) {
+      const { fieldErrors, message } = describeUserError(err);
+      setError(fieldErrors.temporaryPassword ?? message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="panel" aria-labelledby="reset-title">
+      <h2 id="reset-title" className="panel__title">
+        Đặt lại mật khẩu
+      </h2>
+      <p className="panel__text">
+        Dùng khi người dùng quên mật khẩu. Họ bị đăng xuất khỏi mọi thiết bị và phải đổi mật khẩu ở lần đăng nhập kế
+        tiếp.
+      </p>
+      <form className="form" noValidate onSubmit={handleSubmit}>
+        <div className="field">
+          <label htmlFor="detail-temp">Mật khẩu tạm mới</label>
+          <input
+            id="detail-temp"
+            type="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            aria-invalid={error ? 'true' : undefined}
+            aria-describedby={error ? 'detail-temp-hint detail-temp-error' : 'detail-temp-hint'}
+          />
+          <p id="detail-temp-hint" className="field__hint">
+            {PASSWORD_RULE_TEXT}
+          </p>
+          {error && (
+            <p id="detail-temp-error" className="field__error" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+        <div className="form__actions">
+          <button type="submit" className="btn btn--secondary" disabled={saving}>
+            {saving ? 'Đang đặt lại…' : 'Đặt lại mật khẩu'}
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}

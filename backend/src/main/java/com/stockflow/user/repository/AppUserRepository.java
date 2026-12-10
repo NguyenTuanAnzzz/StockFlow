@@ -5,11 +5,14 @@ import com.stockflow.user.domain.Role;
 import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface AppUserRepository extends JpaRepository<AppUser, Long> {
+public interface AppUserRepository extends JpaRepository<AppUser, Long>, JpaSpecificationExecutor<AppUser> {
+
+    boolean existsByEmail(String normalizedEmail);
 
     /** @param normalizedEmail email đã qua EmailNormalizer */
     Optional<AppUser> findByEmail(String normalizedEmail);

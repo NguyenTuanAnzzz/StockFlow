@@ -7,6 +7,7 @@ import com.stockflow.common.error.ApiException;
 import com.stockflow.common.error.ErrorCode;
 import com.stockflow.security.AccessTokenService;
 import com.stockflow.security.CookieFactory;
+import com.stockflow.security.CurrentUser;
 import com.stockflow.user.dto.UserView;
 import com.stockflow.user.repository.AppUserRepository;
 import jakarta.servlet.http.HttpServletRequest;
@@ -41,7 +42,7 @@ public class MeController {
 
     @GetMapping
     public UserView me(@AuthenticationPrincipal Jwt jwt) {
-        return users.findById(userId(jwt))
+        return users.findById(CurrentUser.id(jwt))
                 .map(UserView::from)
                 .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHENTICATED));
     }
@@ -50,18 +51,11 @@ public class MeController {
     public TokenResponse changePassword(@AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody ChangePasswordRequest request, HttpServletRequest http,
             HttpServletResponse response) {
-        PasswordChangeService.ChangeResult result = passwordChangeService.change(userId(jwt),
+        PasswordChangeService.ChangeResult result = passwordChangeService.change(CurrentUser.id(jwt),
                 request.currentPassword(), request.newPassword(), http.getRemoteAddr(),
                 http.getHeader(HttpHeaders.USER_AGENT));
         cookieFactory.setRefreshToken(response, result.refreshToken());
         return new TokenResponse(result.accessToken(), accessTokens.ttlSeconds(), UserView.from(result.user()));
     }
 
-    private static Long userId(Jwt jwt) {
-        try {
-            return Long.valueOf(jwt.getSubject());
-        } catch (NumberFormatException | NullPointerException e) {
-            throw new ApiException(ErrorCode.UNAUTHENTICATED);
-        }
-    }
 }

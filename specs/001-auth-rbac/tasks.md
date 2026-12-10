@@ -132,18 +132,18 @@ trước khi dùng) → US2 (Admin quản lý tài khoản) → US6 (phân quy�
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T044 [P] [US2] Test `BT/user/AdminCreateUserApiTest.java`: tạo `MANAGER`/`STAFF` → 201, `mustChangePassword=true`, hạn mật khẩu tạm = +7 ngày; `role=ADMIN` → 400; email trùng khác hoa thường, kể cả của tài khoản `LOCKED` → 409 `EMAIL_TAKEN`; 2 request tạo cùng email song song → đúng 1 thành công; ghi `USER_CREATED`; response và log không chứa mật khẩu tạm (US2.1, US2.2, US2.6, FR-003, FR-003a, FR-004, FR-005a, FR-027, FR-033, FR-034)
-- [ ] T045 [P] [US2] Test `BT/user/AdminRoleAndResetApiTest.java`: đổi vai trò MANAGER ⇄ STAFF → 200, ghi `ROLE_CHANGED` detail "STAFF → MANAGER"; đổi sang ADMIN → 400; nhắm vào Admin → 409 `ADMIN_PROTECTED`; đặt lại mật khẩu → xóa refresh token, bỏ tạm chặn, `mustChangePassword=true`, hạn mới +7 ngày, ghi `PASSWORD_RESET` (US2.3, US2.5, FR-006, FR-016, FR-020)
-- [ ] T046 [P] [US2] Test `BT/user/AdminListUsersApiTest.java`: lọc `q`, `role`, `status`, phân trang
+- [x] T044 [P] [US2] Test `BT/user/AdminCreateUserApiTest.java`: tạo `MANAGER`/`STAFF` → 201, `mustChangePassword=true`, hạn mật khẩu tạm = +7 ngày; `role=ADMIN` → 400; email trùng khác hoa thường, kể cả của tài khoản `LOCKED` → 409 `EMAIL_TAKEN`; 2 request tạo cùng email song song → đúng 1 thành công; ghi `USER_CREATED`; response và log không chứa mật khẩu tạm (US2.1, US2.2, US2.6, FR-003, FR-003a, FR-004, FR-005a, FR-027, FR-033, FR-034)
+- [x] T045 [P] [US2] Test `BT/user/AdminRoleAndResetApiTest.java`: đổi vai trò MANAGER ⇄ STAFF → 200, ghi `ROLE_CHANGED` detail "STAFF → MANAGER"; đổi sang ADMIN → 400; nhắm vào Admin → 409 `ADMIN_PROTECTED`; đặt lại mật khẩu → xóa refresh token, bỏ tạm chặn, `mustChangePassword=true`, hạn mới +7 ngày, ghi `PASSWORD_RESET` (US2.3, US2.5, FR-006, FR-016, FR-020)
+- [x] T046 [P] [US2] Test `BT/user/AdminListUsersApiTest.java`: lọc `q`, `role`, `status`, phân trang
 
 ### Implementation for User Story 2
 
-- [ ] T047 [US2] DTO `BE/user/dto/CreateUserRequest.java` (email, fullName ≤ 100, role chỉ MANAGER/STAFF, temporaryPassword), `BE/user/dto/ChangeRoleRequest.java`, `BE/user/dto/ResetPasswordRequest.java` theo data-model.md `app_user.full_name`, `app_user.role`
-- [ ] T048 [US2] `BE/user/service/UserAdminService.java`: tạo (chuẩn hóa email, bắt vi phạm UNIQUE → `EMAIL_TAKEN`), đổi vai trò, đặt lại mật khẩu, liệt kê; chặn mọi thao tác lên Admin (`ADMIN_PROTECTED`, research R8); ghi sự kiện — làm T044–T046 xanh
-- [ ] T049 [US2] `BE/user/controller/AdminUserController.java`: `GET/POST /api/admin/users`, `PATCH /{id}/role`, `POST /{id}/reset-password`
-- [ ] T050 [P] [US2] Trang `FE/features/users/UserListPage.jsx` + `FE/features/users/usersApi.js`: bảng người dùng, ô tìm, lọc vai trò/trạng thái
-- [ ] T051 [P] [US2] Trang `FE/features/users/CreateUserPage.jsx`: chọn vai trò chỉ Quản lý kho / Nhân viên kho; xóa mật khẩu tạm khỏi state ngay sau khi gửi (FR-034)
-- [ ] T052 [US2] Trang `FE/features/users/UserDetailPage.jsx`: đổi vai trò, đặt lại mật khẩu; ẩn các thao tác với tài khoản Admin
+- [x] T047 [US2] DTO `BE/user/dto/CreateUserRequest.java` (email, fullName ≤ 100, role chỉ MANAGER/STAFF, temporaryPassword), `BE/user/dto/ChangeRoleRequest.java`, `BE/user/dto/ResetPasswordRequest.java` theo data-model.md `app_user.full_name`, `app_user.role`
+- [x] T048 [US2] `BE/user/service/UserAdminService.java`: tạo (chuẩn hóa email, bắt vi phạm UNIQUE → `EMAIL_TAKEN`), đổi vai trò, đặt lại mật khẩu, liệt kê; chặn mọi thao tác lên Admin (`ADMIN_PROTECTED`, research R8); ghi sự kiện — làm T044–T046 xanh
+- [x] T049 [US2] `BE/user/controller/AdminUserController.java`: `GET/POST /api/admin/users`, `PATCH /{id}/role`, `POST /{id}/reset-password`
+- [x] T050 [P] [US2] Trang `FE/features/users/UserListPage.jsx` + `FE/features/users/usersApi.js`: bảng người dùng, ô tìm, lọc vai trò/trạng thái
+- [x] T051 [P] [US2] Trang `FE/features/users/CreateUserPage.jsx`: chọn vai trò chỉ Quản lý kho / Nhân viên kho; xóa mật khẩu tạm khỏi state ngay sau khi gửi (FR-034)
+- [x] T052 [US2] Trang `FE/features/users/UserDetailPage.jsx`: đổi vai trò, đặt lại mật khẩu; ẩn các thao tác với tài khoản Admin
 
 **Checkpoint**: Admin tạo được người dùng, người dùng mới đăng nhập và đổi mật khẩu được
 

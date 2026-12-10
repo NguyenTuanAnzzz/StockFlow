@@ -1,0 +1,88 @@
+.app {
+  min-height: 100vh;
+  background: var(--color-bg);
+}
+
+.app__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-3) var(--space-8);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.app__brand {
+  font-weight: 700;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.app__nav {
+  display: flex;
+  gap: var(--space-1);
+  flex: 1;
+}
+
+.app__nav-link {
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  border-radius: var(--radius-control);
+}
+
+.app__nav-link:hover {
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+/* Trang đang xem: nền nhạt + chữ đậm màu nhấn, không chỉ dựa vào màu nhờ aria-current của NavLink */
+.app__nav-link.active {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.app__account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.app__who {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.app__account-link {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  text-underline-offset: 3px;
+}
+
+.app__account-link:hover {
+  color: var(--color-accent-strong);
+}
+
+.app__main {
+  max-width: 1120px;
+  padding: var(--space-8);
+}
+
+@media (max-width: 599px) {
+  .app__header,
+  .app__main {
+    padding-inline: var(--space-4);
+  }
+
+  .app__nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+}

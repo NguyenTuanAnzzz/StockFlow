@@ -95,6 +95,7 @@ Khi `mustChangePassword = true`, chỉ 3 endpoint được phép: `GET /api/me`,
 | Method | Path | Body / Query | Thành công | Lỗi |
 |---|---|---|---|---|
 | GET | `/api/admin/users` 🔒 | `?q=&role=&status=&page=0&size=20` | 200 trang `UserView` | 403 |
+| GET | `/api/admin/users/{id}` 🔒 | — | 200 `UserView` | 403, 404 `USER_NOT_FOUND` |
 | POST | `/api/admin/users` 🔒 | `{ email, fullName, role, temporaryPassword }` (`role`: `MANAGER` hoặc `STAFF`) | 201 `UserView` | 400, 409 `EMAIL_TAKEN` |
 | PATCH | `/api/admin/users/{id}/role` 🔒 | `{ role }` (`MANAGER` hoặc `STAFF`) | 200 `UserView` | 400, 404, 409 `ADMIN_PROTECTED` |
 | POST | `/api/admin/users/{id}/lock` 🔒 | — | 200 `UserView`, xóa mọi refresh token người đó | 404, 409 `ADMIN_PROTECTED` |
@@ -102,6 +103,11 @@ Khi `mustChangePassword = true`, chỉ 3 endpoint được phép: `GET /api/me`,
 | POST | `/api/admin/users/{id}/reset-password` 🔒 | `{ temporaryPassword }` | 200 `UserView`; xóa refresh token, bỏ tạm chặn, `mustChangePassword=true` (FR-016) | 400 `PASSWORD_POLICY`, 404, 409 `ADMIN_PROTECTED` |
 | GET | `/api/admin/security-events` 🔒 | `?userId=&type=&from=&to=&page=0&size=50` | 200 trang sự kiện, mới nhất trước (FR-029) | 403 |
 
+**Trang kết quả** (`size` tối đa 100, sắp xếp mới tạo trước):
+
+```json
+{ "content": [ { "...": "UserView" } ], "page": 0, "size": 20, "totalElements": 42, "totalPages": 3 }
+```
 Không có `DELETE` cho người dùng (FR-027) và không có sửa/xóa sự kiện (FR-030).
 
 **SecurityEventView**

@@ -2,9 +2,22 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import ChangePasswordPage from '../features/auth/ChangePasswordPage.jsx';
 import LoginPage from '../features/auth/LoginPage.jsx';
 import HomePage from '../features/home/HomePage.jsx';
+import CreateUserPage from '../features/users/CreateUserPage.jsx';
+import UserDetailPage from '../features/users/UserDetailPage.jsx';
+import UserListPage from '../features/users/UserListPage.jsx';
 import RequireAuth, { CHANGE_PASSWORD_PATH } from './RequireAuth.jsx';
+import RequireRole from './RequireRole.jsx';
 
-// T036, T043: chưa đăng nhập → /login; phải đổi mật khẩu → /change-password; còn lại vào trang chính.
+function adminOnly(page) {
+  return (
+    <RequireAuth>
+      <RequireRole roles={['ADMIN']}>{page}</RequireRole>
+    </RequireAuth>
+  );
+}
+
+// T036, T043, T050–T052: chưa đăng nhập → /login; phải đổi mật khẩu → /change-password;
+// trang quản trị tài khoản chỉ dành cho Admin.
 export default function AppRoutes() {
   return (
     <Routes>
@@ -25,6 +38,9 @@ export default function AppRoutes() {
           </RequireAuth>
         }
       />
+      <Route path="/admin/users" element={adminOnly(<UserListPage />)} />
+      <Route path="/admin/users/new" element={adminOnly(<CreateUserPage />)} />
+      <Route path="/admin/users/:id" element={adminOnly(<UserDetailPage />)} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

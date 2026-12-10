@@ -1,0 +1,322 @@
+/* Trang quản trị tài khoản (T050–T052). Dùng chung token trong tokens.css. */
+
+.users__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: var(--space-4) 0 var(--space-6);
+}
+
+.users__title {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.users__lead {
+  margin: var(--space-2) 0 0;
+  max-width: 60ch;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.users__back {
+  display: inline-block;
+  margin-top: var(--space-4);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  text-underline-offset: 3px;
+}
+
+.users__back:hover {
+  color: var(--color-accent-strong);
+}
+
+/* Nút: chính (nền nhấn) và phụ (viền) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.btn--primary {
+  color: #ffffff;
+  background: var(--color-accent);
+  border: none;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--color-accent-strong);
+}
+
+.btn--secondary {
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background: var(--color-bg);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Bộ lọc */
+.users__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.field--grow {
+  flex: 1 1 260px;
+}
+
+.field label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  font: inherit;
+  font-size: 1rem;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+}
+
+.field select {
+  cursor: pointer;
+}
+
+.field input:focus-visible,
+.field select:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  border-color: var(--color-accent);
+}
+
+.field input[aria-invalid='true'],
+.field select[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.field__hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.field__error {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-danger);
+}
+
+/* Bảng người dùng: cuộn ngang trên màn hẹp thay vì vỡ cột */
+.users__table-wrap {
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+.users__table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.users__table th,
+.users__table td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.users__table th {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.users__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.users__name {
+  font-weight: 600;
+  color: var(--color-accent);
+  text-underline-offset: 3px;
+}
+
+.users__name:hover {
+  color: var(--color-accent-strong);
+}
+
+.users__email {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Trạng thái: luôn có chữ, màu chỉ để nhìn nhanh */
+.status {
+  font-weight: 600;
+}
+
+.status--locked {
+  color: var(--color-danger);
+}
+
+.users__note {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.users__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.users__pager p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* Thông báo: trống / đang tải / lỗi / thành công */
+.users__message {
+  max-width: 60ch;
+  margin: 0;
+  padding: var(--space-4);
+  line-height: 1.5;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+.users__alert {
+  max-width: 60ch;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  line-height: 1.5;
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger-line);
+  border-radius: var(--radius-control);
+}
+
+.users__success {
+  max-width: 60ch;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  line-height: 1.5;
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-control);
+}
+
+/* Biểu mẫu và khối thao tác */
+.panel {
+  max-width: 560px;
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+.panel + .panel {
+  margin-top: var(--space-6);
+}
+
+.panel__title {
+  margin: 0 0 var(--space-2);
+  font-size: 1.125rem;
+}
+
+.panel__text {
+  margin: 0 0 var(--space-4);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+/* Thông tin người dùng ở trang chi tiết */
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}
+
+.panel__text--flush {
+  margin: 0;
+}
+
+.users__back + .users__alert {
+  margin-top: var(--space-6);
+}

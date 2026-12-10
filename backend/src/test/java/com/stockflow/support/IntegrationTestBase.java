@@ -83,6 +83,23 @@ public abstract class IntegrationTestBase {
                 tempPasswordExpiresAt == null ? null : Timestamp.from(tempPasswordExpiresAt));
     }
 
+    /** Access token giả lập của Admin đầu tiên (đã đổi mật khẩu), đi qua đủ chuỗi phân quyền. */
+    protected org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+            .JwtRequestPostProcessor asAdmin() {
+        return asRole(adminId(), "ADMIN");
+    }
+
+    protected static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+            .JwtRequestPostProcessor asRole(long userId, String role) {
+        return org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt()
+                .jwt(j -> j.subject(String.valueOf(userId)).claim("role", role).claim("pwd_change", false))
+                .authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_" + role));
+    }
+
+    protected long adminId() {
+        return jdbc.queryForObject("select id from app_user where role = 'ADMIN'", Long.class);
+    }
+
     protected static String loginJson(String email, String password) {
         return "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}";
     }
