@@ -1,0 +1,82 @@
+.login-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* Nửa trái: cảnh 3D là điểm nhấn duy nhất của trang */
+.login-layout__visual {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-12);
+  background: var(--color-accent-soft);
+}
+
+.login-layout__brand {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.login-layout__scene {
+  flex: 1;
+  min-height: 320px;
+}
+
+.login-layout__caption {
+  margin: 0;
+  max-width: 32ch;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+/* Nửa phải: vùng form */
+.login-layout__panel {
+  display: grid;
+  place-items: center;
+  padding: var(--space-8) var(--space-6);
+  background: var(--color-bg);
+}
+
+.login-layout__card {
+  width: 100%;
+  max-width: 400px;
+  padding: var(--space-8);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+/* Nội dung tạm cho tới khi có form thật (T035) */
+.placeholder-title {
+  margin: 0 0 var(--space-2);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.placeholder-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* Màn hình hẹp: ẩn cảnh 3D để form lên trước và trang nhẹ hơn */
+@media (max-width: 899px) {
+  .login-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .login-layout__visual {
+    display: none;
+  }
+
+  .login-layout__panel {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .login-layout__card {
+    padding: var(--space-6);
+  }
+}
