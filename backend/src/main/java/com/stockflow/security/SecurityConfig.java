@@ -11,6 +11,8 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
@@ -37,20 +39,30 @@ public class SecurityConfig {
                 .formLogin(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh", "/api/auth/logout")
-                        .permitAll()
+                        .requestMatchers(HttpMethod.GET, PublicAuthEndpoints.CSRF_PATH).permitAll()
+                        .requestMatchers(HttpMethod.POST, PublicAuthEndpoints.POST_PATHS).permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs
+                        .bearerTokenResolver(bearerTokenResolver())
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
                         .authenticationEntryPoint(errorHandlers)
                         .accessDeniedHandler(errorHandlers))
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(errorHandlers)
                         .accessDeniedHandler(errorHandlers))
-                .addFilterBefore(new CsrfTokenFilter(errorWriter), BearerTokenAuthenticationFilter.class);
+                .addFilterBefore(new CsrfTokenFilter(errorWriter), BearerTokenAuthenticationFilter.class)
+                .addFilterAfter(new PasswordChangeRequiredFilter(errorWriter), BearerTokenAuthenticationFilter.class);
         return http.build();
+    }
+
+    /**
+     * Bỏ qua header Authorization ở các endpoint /api/auth/* dùng cookie: access token đã hết hạn mà trình duyệt
+     * còn gửi kèm không được làm hỏng lời gọi refresh (lỗi 401 thay vì cấp token mới).
+     */
+    private static BearerTokenResolver bearerTokenResolver() {
+        DefaultBearerTokenResolver delegate = new DefaultBearerTokenResolver();
+        return request -> PublicAuthEndpoints.matches(request) ? null : delegate.resolve(request);
     }
 
     /** Claim role → quyền ROLE_ADMIN / ROLE_MANAGER / ROLE_STAFF; tên principal là user id (claim sub). */

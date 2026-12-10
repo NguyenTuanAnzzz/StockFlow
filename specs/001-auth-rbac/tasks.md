@@ -109,16 +109,16 @@ trước khi dùng) → US2 (Admin quản lý tài khoản) → US6 (phân quy�
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T037 [P] [US3] Test `BT/auth/PasswordChangeRequiredTest.java`: token có `pwd_change=true` chỉ gọi được `GET /api/me`, `POST /api/me/password`, `POST /api/auth/logout`; endpoint khác → 403 `PASSWORD_CHANGE_REQUIRED` (FR-011, research R5, data-model.md `app_user.must_change_password`)
-- [ ] T038 [P] [US3] Test `BT/auth/ChangePasswordApiTest.java`: sai mật khẩu hiện tại → `CURRENT_PASSWORD_WRONG`; trùng cũ → `PASSWORD_REUSED`; yếu hoặc > 64 ký tự → `PASSWORD_POLICY`; thành công → `TokenResponse` mới `mustChangePassword=false`, mọi refresh token cũ bị xóa, ghi `PASSWORD_CHANGED`, `temp_password_expires_at` về NULL; mật khẩu tạm hết hạn → 403 `TEMP_PASSWORD_EXPIRED` (US3, FR-013, FR-014, data-model.md `app_user.temp_password_expires_at`)
+- [x] T037 [P] [US3] Test `BT/auth/PasswordChangeRequiredTest.java`: token có `pwd_change=true` chỉ gọi được `GET /api/me`, `POST /api/me/password`, `POST /api/auth/logout`; endpoint khác → 403 `PASSWORD_CHANGE_REQUIRED` (FR-011, research R5, data-model.md `app_user.must_change_password`)
+- [x] T038 [P] [US3] Test `BT/auth/ChangePasswordApiTest.java`: sai mật khẩu hiện tại → `CURRENT_PASSWORD_WRONG`; trùng cũ → `PASSWORD_REUSED`; yếu hoặc > 64 ký tự → `PASSWORD_POLICY`; thành công → `TokenResponse` mới `mustChangePassword=false`, mọi refresh token cũ bị xóa, ghi `PASSWORD_CHANGED`, `temp_password_expires_at` về NULL; mật khẩu tạm hết hạn → 403 `TEMP_PASSWORD_EXPIRED` (US3, FR-013, FR-014, data-model.md `app_user.temp_password_expires_at`)
 
 ### Implementation for User Story 3
 
-- [ ] T039 [US3] Bộ lọc `BE/security/PasswordChangeRequiredFilter.java` đọc claim `pwd_change` — làm T037 xanh
-- [ ] T040 [US3] `BE/auth/service/PasswordChangeService.java`: kiểm mật khẩu hiện tại, `PasswordPolicy`, khác cũ, BCrypt, bỏ cờ và hạn mật khẩu tạm, xóa mọi refresh token, cấp phiên mới, ghi sự kiện — làm T038 xanh
-- [ ] T041 [US3] `BE/auth/controller/MeController.java` + `BE/auth/dto/ChangePasswordRequest.java`: `GET /api/me`, `POST /api/me/password`
-- [ ] T042 [P] [US3] Trang `FE/features/auth/ChangePasswordPage.jsx`: nhập mật khẩu hiện tại và mới (2 lần), hiển thị lỗi theo mã
-- [ ] T043 [US3] `FE/routes/RequireAuth.jsx`: `mustChangePassword=true` hoặc gặp `PASSWORD_CHANGE_REQUIRED` → chuyển `/change-password`
+- [x] T039 [US3] Bộ lọc `BE/security/PasswordChangeRequiredFilter.java` đọc claim `pwd_change` — làm T037 xanh
+- [x] T040 [US3] `BE/auth/service/PasswordChangeService.java`: kiểm mật khẩu hiện tại, `PasswordPolicy`, khác cũ, BCrypt, bỏ cờ và hạn mật khẩu tạm, xóa mọi refresh token, cấp phiên mới, ghi sự kiện — làm T038 xanh
+- [x] T041 [US3] `BE/auth/controller/MeController.java` + `BE/auth/dto/ChangePasswordRequest.java`: `GET /api/me`, `POST /api/me/password`
+- [x] T042 [P] [US3] Trang `FE/features/auth/ChangePasswordPage.jsx`: nhập mật khẩu hiện tại và mới (2 lần), hiển thị lỗi theo mã
+- [x] T043 [US3] `FE/routes/RequireAuth.jsx`: `mustChangePassword=true` hoặc gặp `PASSWORD_CHANGE_REQUIRED` → chuyển `/change-password`
 
 **Checkpoint**: US1 + US3: Admin đầu tiên vào được hệ thống
 

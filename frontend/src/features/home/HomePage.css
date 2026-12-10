@@ -20,6 +20,24 @@
   color: var(--color-accent);
 }
 
+.home__account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.home__link {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  text-underline-offset: 3px;
+}
+
+.home__link:hover {
+  color: var(--color-accent-strong);
+}
+
 .home__who {
   margin: 0;
   font-size: 0.9375rem;

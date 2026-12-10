@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import LoginLayout from './LoginLayout.jsx';
 import { useAuth } from './AuthContext.jsx';
 import { loginErrorMessage } from './authApi.js';
-import './LoginPage.css';
+import './AuthForm.css';
 
 // T035: trang đăng nhập. Lỗi hiển thị bằng chữ, không chỉ bằng màu.
 export default function LoginPage() {
@@ -56,17 +56,17 @@ export default function LoginPage() {
 
   return (
     <LoginLayout>
-      <h1 className="login-form__title">Đăng nhập</h1>
-      <p className="login-form__intro">Dùng tài khoản Admin cấp cho bạn.</p>
+      <h1 className="auth-form__title">Đăng nhập</h1>
+      <p className="auth-form__intro">Dùng tài khoản Admin cấp cho bạn.</p>
 
-      <form className="login-form" onSubmit={handleSubmit} noValidate>
+      <form className="auth-form" onSubmit={handleSubmit} noValidate>
         {formError && (
-          <div className="login-form__alert" role="alert">
+          <div className="auth-form__alert" role="alert">
             {formError}
           </div>
         )}
 
-        <div className="login-form__field">
+        <div className="auth-form__field">
           <label htmlFor="login-email">Email</label>
           <input
             id="login-email"
@@ -81,13 +81,13 @@ export default function LoginPage() {
             disabled={submitting}
           />
           {fieldErrors.email && (
-            <p id="login-email-error" className="login-form__field-error">
+            <p id="login-email-error" className="auth-form__field-error">
               {fieldErrors.email}
             </p>
           )}
         </div>
 
-        <div className="login-form__field">
+        <div className="auth-form__field">
           <label htmlFor="login-password">Mật khẩu</label>
           <input
             id="login-password"
@@ -101,18 +101,18 @@ export default function LoginPage() {
             disabled={submitting}
           />
           {fieldErrors.password && (
-            <p id="login-password-error" className="login-form__field-error">
+            <p id="login-password-error" className="auth-form__field-error">
               {fieldErrors.password}
             </p>
           )}
         </div>
 
-        <button type="submit" className="login-form__submit" disabled={submitting}>
+        <button type="submit" className="auth-form__submit" disabled={submitting}>
           {submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
         </button>
       </form>
 
-      <p className="login-form__help">Quên mật khẩu? Hãy liên hệ Admin để được đặt lại.</p>
+      <p className="auth-form__help">Quên mật khẩu? Hãy liên hệ Admin để được đặt lại.</p>
     </LoginLayout>
   );
 }

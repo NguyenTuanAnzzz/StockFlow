@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
+import { CHANGE_PASSWORD_PATH } from '../../routes/RequireAuth.jsx';
 import './HomePage.css';
 
 // Trang chính sau đăng nhập. Mỗi vai trò thấy phần việc của mình;
@@ -20,24 +23,37 @@ const ROLE_INFO = {
 
 export default function HomePage() {
   const { user } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const role = ROLE_INFO[user.role] ?? { label: user.role, work: '' };
+
+  // Thông báo chỉ hiện một lần: giữ trong state của trang rồi xóa khỏi lịch sử để tải lại không hiện nữa.
+  const [notice] = useState(location.state?.notice ?? '');
+  useEffect(() => {
+    if (location.state?.notice) navigate(location.pathname, { replace: true, state: null });
+  }, [location, navigate]);
 
   return (
     <main className="home">
       <header className="home__header">
         <p className="home__brand">StockFlow</p>
-        <p className="home__who">
-          {user.email} · {role.label}
-        </p>
+        <div className="home__account">
+          <p className="home__who">
+            {user.email} · {role.label}
+          </p>
+          <Link className="home__link" to={CHANGE_PASSWORD_PATH}>
+            Đổi mật khẩu
+          </Link>
+        </div>
       </header>
 
       <section className="home__body">
         <h1 className="home__title">Xin chào, {user.fullName}</h1>
         <p className="home__work">{role.work}</p>
 
-        {user.mustChangePassword && (
+        {notice && (
           <p className="home__notice" role="status">
-            Bạn đang dùng mật khẩu tạm. Màn hình đổi mật khẩu sẽ có ở bước tiếp theo.
+            {notice}
           </p>
         )}
       </section>

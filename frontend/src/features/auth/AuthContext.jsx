@@ -1,5 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { api, refreshSession, setAccessToken, SESSION_EXPIRED_EVENT } from '../../shared/api/client.js';
+import {
+  api,
+  PASSWORD_CHANGE_REQUIRED_EVENT,
+  refreshSession,
+  SESSION_EXPIRED_EVENT,
+  setAccessToken,
+} from '../../shared/api/client.js';
 import { loginRequest } from './authApi.js';
 
 // Trạng thái đăng nhập dùng chung cho cả ứng dụng (research R13).
@@ -40,8 +46,13 @@ export function AuthProvider({ children }) {
   }, [applyTokenResponse, clearSession]);
 
   useEffect(() => {
+    const markMustChange = () => setUser((current) => (current ? { ...current, mustChangePassword: true } : current));
     window.addEventListener(SESSION_EXPIRED_EVENT, clearSession);
-    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, clearSession);
+    window.addEventListener(PASSWORD_CHANGE_REQUIRED_EVENT, markMustChange);
+    return () => {
+      window.removeEventListener(SESSION_EXPIRED_EVENT, clearSession);
+      window.removeEventListener(PASSWORD_CHANGE_REQUIRED_EVENT, markMustChange);
+    };
   }, [clearSession]);
 
   const login = useCallback(

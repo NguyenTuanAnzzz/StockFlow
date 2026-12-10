@@ -8,6 +8,10 @@ const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
 const AUTH_PREFIX = '/api/auth/';
 
 export const SESSION_EXPIRED_EVENT = 'stockflow:session-expired';
+export const PASSWORD_CHANGE_REQUIRED_EVENT = 'stockflow:password-change-required';
+
+// Các endpoint này xác thực bằng cookie; không gửi Bearer để token hết hạn không làm hỏng refresh.
+const COOKIE_AUTH_PATHS = new Set(['/api/auth/login', '/api/auth/refresh', '/api/auth/logout']);
 
 let accessToken = null;
 let csrfToken = null;
@@ -66,7 +70,7 @@ async function send(path, { method = 'GET', body, headers = {}, signal } = {}) {
   const finalHeaders = { Accept: 'application/json', ...headers };
 
   if (body !== undefined) finalHeaders['Content-Type'] = 'application/json';
-  if (accessToken) finalHeaders.Authorization = `Bearer ${accessToken}`;
+  if (accessToken && !COOKIE_AUTH_PATHS.has(path)) finalHeaders.Authorization = `Bearer ${accessToken}`;
   if (isAuthPost) finalHeaders['X-CSRF-Token'] = await ensureCsrf();
 
   const response = await fetch(`${BASE_URL}${path}`, {
@@ -132,6 +136,11 @@ export async function api(path, options = {}) {
     if (response.status === 401) {
       notifySessionExpired();
     }
+  }
+
+  // Server bắt đổi mật khẩu trước (FR-011): báo để giao diện chuyển sang trang đổi mật khẩu.
+  if (response.status === 403 && data?.code === 'PASSWORD_CHANGE_REQUIRED') {
+    window.dispatchEvent(new CustomEvent(PASSWORD_CHANGE_REQUIRED_EVENT));
   }
 
   if (!response.ok) throw new ApiError(response.status, data);
