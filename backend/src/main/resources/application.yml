@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: stockflow
+  # Đọc backend/.env khi chạy local (file này không commit). Biến môi trường thật vẫn được ưu tiên.
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/stockflow}
+    username: ${DB_USER:stockflow}
+    password: ${DB_PASSWORD:stockflow}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+
+stockflow:
+  jwt:
+    # Bắt buộc, >= 32 byte. Không có giá trị mặc định để không lỡ chạy với khóa yếu.
+    secret: ${JWT_SECRET}
+    access-token-ttl: 15m
+  refresh-token:
+    ttl: 7d
+  cookie:
+    secure: ${COOKIE_SECURE:false}
+    same-site: ${COOKIE_SAME_SITE:Lax}
+  cors:
+    allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:5173}
+  bootstrap-admin:
+    email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+    reset: ${BOOTSTRAP_ADMIN_RESET:false}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

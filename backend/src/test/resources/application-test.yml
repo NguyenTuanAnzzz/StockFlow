@@ -1,0 +1,8 @@
+# Cấu hình chỉ dùng cho test. Giá trị giả, không phải secret thật.
+stockflow:
+  jwt:
+    secret: test-secret-for-integration-tests-only-0123456789
+  bootstrap-admin:
+    email: Admin@Test.Local
+    password: Admin12345
+    reset: false
