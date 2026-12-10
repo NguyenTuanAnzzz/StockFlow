@@ -9,7 +9,8 @@ services:
       POSTGRES_USER: ${DB_USER:-stockflow}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-stockflow}
     ports:
-      - "5432:5432"
+      # 5433 trên máy -> 5432 trong container, tránh đụng PostgreSQL cài sẵn trên máy (thường chiếm 5432)
+      - "5433:5432"
     volumes:
       - stockflow-pgdata:/var/lib/postgresql/data
     healthcheck:

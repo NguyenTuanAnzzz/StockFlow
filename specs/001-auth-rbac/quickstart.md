@@ -12,7 +12,7 @@ Hướng dẫn chạy và kiểm tra tính năng hoạt động đúng. Không c
 
 | Biến | Ví dụ local | Ghi chú |
 |---|---|---|
-| `DB_URL` | `jdbc:postgresql://localhost:5432/stockflow` | |
+| `DB_URL` | `jdbc:postgresql://localhost:5433/stockflow` | Cổng 5433 để không đụng PostgreSQL cài sẵn trên máy |
 | `DB_USER` / `DB_PASSWORD` | `stockflow` / `stockflow` | |
 | `JWT_SECRET` | chuỗi ngẫu nhiên ≥ 32 byte | Khóa ký access token |
 | `BOOTSTRAP_ADMIN_EMAIL` | `admin@stockflow.local` | Admin đầu tiên (research R10) |
@@ -26,7 +26,7 @@ Repo chỉ commit `backend/.env.example` với giá trị giả.
 
 ## Chạy
 
-1. `docker compose up -d` (PostgreSQL 16)
+1. `docker compose up -d` (PostgreSQL 16, cổng 5433 trên máy). Xem bằng pgAdmin/DBeaver: host `localhost`, port `5433`.
 2. Backend: trong `backend/`, chạy `mvnw spring-boot:run` → Flyway tạo bảng, tạo Admin đầu tiên.
 3. Frontend: trong `frontend/`, chạy `npm install` rồi `npm run dev` → mở `http://localhost:5173`.
 4. Swagger: `http://localhost:8080/swagger-ui.html`.
