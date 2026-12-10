@@ -1,0 +1,22 @@
+# Database cho môi trường phát triển. Giá trị mặc định chỉ dùng trên máy local;
+# đặt DB_USER / DB_PASSWORD trong môi trường hoặc file .env ở gốc repo để ghi đè.
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: stockflow-postgres
+    environment:
+      POSTGRES_DB: stockflow
+      POSTGRES_USER: ${DB_USER:-stockflow}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-stockflow}
+    ports:
+      - "5432:5432"
+    volumes:
+      - stockflow-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d stockflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  stockflow-pgdata:

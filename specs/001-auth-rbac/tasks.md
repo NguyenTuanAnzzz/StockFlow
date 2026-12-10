@@ -30,11 +30,11 @@ trước khi dùng) → US2 (Admin quản lý tài khoản) → US6 (phân quy�
 
 **Purpose**: Khởi tạo dự án
 
-- [ ] T001 Tạo `docker-compose.yml` ở gốc repo chạy PostgreSQL 16 (database `stockflow`, user/password lấy từ biến môi trường, volume dữ liệu)
-- [ ] T002 Khởi tạo Maven project Spring Boot 3.5.x, Java 17 trong `backend/pom.xml` với: web, security, oauth2-resource-server, data-jpa, validation, flyway-core, flyway-database-postgresql, postgresql, springdoc-openapi-starter-webmvc-ui; test: spring-boot-starter-test, spring-security-test, testcontainers (junit-jupiter, postgresql)
-- [ ] T003 [P] Tạo `backend/.env.example` với mọi biến trong quickstart.md (giá trị giả) và thêm `backend/.env` vào `.gitignore`
-- [ ] T004 [P] Khởi tạo frontend React 18 + Vite + React Router trong `frontend/` (`package.json`, `vite.config.js` proxy `/api` → `http://localhost:8080`)
-- [ ] T005 [P] Tạo cấu trúc thư mục frontend theo constitution: `FE/features/auth/`, `FE/features/users/`, `FE/shared/api/`, `FE/shared/components/`, `FE/routes/`
+- [x] T001 Tạo `docker-compose.yml` ở gốc repo chạy PostgreSQL 16 (database `stockflow`, user/password lấy từ biến môi trường, volume dữ liệu)
+- [x] T002 Khởi tạo Maven project Spring Boot 3.5.x, Java 17 trong `backend/pom.xml` với: web, security, oauth2-resource-server, data-jpa, validation, flyway-core, flyway-database-postgresql, postgresql, springdoc-openapi-starter-webmvc-ui; test: spring-boot-starter-test, spring-security-test, testcontainers (junit-jupiter, postgresql)
+- [x] T003 [P] Tạo `backend/.env.example` với mọi biến trong quickstart.md (giá trị giả) và thêm `backend/.env` vào `.gitignore`
+- [x] T004 [P] Khởi tạo frontend React 18 + Vite + React Router trong `frontend/` (`package.json`, `vite.config.js` proxy `/api` → `http://localhost:8080`)
+- [x] T005 [P] Tạo cấu trúc thư mục frontend theo constitution: `FE/features/auth/`, `FE/features/users/`, `FE/shared/api/`, `FE/shared/components/`, `FE/routes/`
 
 ---
 
