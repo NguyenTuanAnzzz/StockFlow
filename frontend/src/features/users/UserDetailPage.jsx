@@ -4,7 +4,6 @@ import AppLayout from '../../shared/components/AppLayout.jsx';
 import { ASSIGNABLE_ROLES, ROLE_LABELS, STATUS_LABELS } from '../../shared/roles.js';
 import { meetsPasswordPolicy, PASSWORD_RULE_TEXT } from '../auth/authApi.js';
 import { changeRole, describeUserError, getUser, lockUser, resetPassword, unlockUser } from './usersApi.js';
-import './Users.css';
 
 // T052: xem một tài khoản, đổi vai trò, đặt lại mật khẩu tạm. Tài khoản Admin không có thao tác nào (FR-020).
 const dateTimeFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short' });
@@ -40,23 +39,23 @@ export default function UserDetailPage() {
 
   return (
     <AppLayout>
-      <Link className="users__back" to="/admin/users">
+      <Link className="back-link" to="/admin/users">
         Quay lại danh sách
       </Link>
 
       {loadError && (
-        <p className="users__alert" role="alert">
+        <p className="alert" role="alert">
           {loadError}
         </p>
       )}
-      {!user && !loadError && <p className="users__message">Đang tải thông tin tài khoản…</p>}
+      {!user && !loadError && <p className="message">Đang tải thông tin tài khoản…</p>}
 
       {user && (
         <>
-          <div className="users__head">
+          <div className="page-head">
             <div>
-              <h1 className="users__title">{user.fullName}</h1>
-              <p className="users__lead">{user.email}</p>
+              <h1 className="page-head__title">{user.fullName}</h1>
+              <p className="page-head__lead">{user.email}</p>
             </div>
             <Link className="btn btn--secondary" to={`/admin/security-events?userId=${user.id}`}>
               Xem nhật ký bảo mật
@@ -64,7 +63,7 @@ export default function UserDetailPage() {
           </div>
 
           {notice && (
-            <p className="users__success" role="status">
+            <p className="success" role="status">
               {notice}
             </p>
           )}
@@ -295,7 +294,7 @@ function LockPanel({ user, onUpdated }) {
           : 'Dùng khi nhân viên nghỉ việc. Tài khoản không bị xóa để lịch sử vẫn hiện đúng người thực hiện.'}
       </p>
       {error && (
-        <p className="users__alert" role="alert">
+        <p className="alert" role="alert">
           {error}
         </p>
       )}

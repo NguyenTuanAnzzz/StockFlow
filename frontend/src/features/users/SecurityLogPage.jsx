@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import AppLayout from '../../shared/components/AppLayout.jsx';
 import { EVENT_LABELS, ROLE_LABELS } from '../../shared/roles.js';
 import { describeUserError, listSecurityEvents, listUsers } from './usersApi.js';
-import './Users.css';
 
 // T058: nhật ký bảo mật cho Admin (FR-029). Chỉ đọc. Bộ lọc nằm trên URL để giữ khi tải lại hoặc mở từ trang
 // chi tiết người dùng (?userId=).
@@ -18,9 +17,9 @@ function localDay(value, dayOffset = 0) {
 }
 
 function UserCell({ user, fallbackEmail }) {
-  if (!user) return fallbackEmail ? <span>{fallbackEmail}</span> : <span className="users__muted">Không có</span>;
+  if (!user) return fallbackEmail ? <span>{fallbackEmail}</span> : <span className="muted">Không có</span>;
   return (
-    <Link className="users__name" to={`/admin/users/${user.id}`}>
+    <Link className="row-link" to={`/admin/users/${user.id}`}>
       {user.email ?? `#${user.id}`}
     </Link>
   );
@@ -86,16 +85,16 @@ export default function SecurityLogPage() {
 
   return (
     <AppLayout>
-      <div className="users__head">
+      <div className="page-head">
         <div>
-          <h1 className="users__title">Nhật ký bảo mật</h1>
-          <p className="users__lead">
+          <h1 className="page-head__title">Nhật ký bảo mật</h1>
+          <p className="page-head__lead">
             Mọi lần đăng nhập, đổi mật khẩu và thao tác quản trị, mới nhất ở trên. Nhật ký không sửa hay xóa được.
           </p>
         </div>
       </div>
 
-      <div className="users__filters">
+      <div className="filters">
         <div className="field field--grow">
           <label htmlFor="log-user">Người dùng</label>
           <select id="log-user" value={userId} onChange={(e) => updateParams({ userId: e.target.value, page: 0 })}>
@@ -152,15 +151,15 @@ export default function SecurityLogPage() {
       </div>
 
       {error && (
-        <p className="users__alert" role="alert">
+        <p className="alert" role="alert">
           {error}
         </p>
       )}
 
-      {loading && !result && <p className="users__message">Đang tải nhật ký…</p>}
+      {loading && !result && <p className="message">Đang tải nhật ký…</p>}
 
       {result && !rangeInvalid && events.length === 0 && (
-        <p className="users__message">
+        <p className="message">
           {filtered
             ? 'Không có sự kiện nào khớp bộ lọc. Thử mở rộng khoảng ngày hoặc bỏ bớt điều kiện.'
             : 'Chưa có sự kiện nào được ghi.'}
@@ -169,8 +168,8 @@ export default function SecurityLogPage() {
 
       {events.length > 0 && !rangeInvalid && (
         <>
-          <div className="users__table-wrap" aria-busy={loading}>
-            <table className="users__table users__table--log">
+          <div className="table-wrap" aria-busy={loading}>
+            <table className="data-table data-table--wide">
               <caption className="sr-only">Nhật ký bảo mật, mới nhất trước</caption>
               <thead>
                 <tr>
@@ -184,10 +183,10 @@ export default function SecurityLogPage() {
               <tbody>
                 {events.map((e) => (
                   <tr key={e.id}>
-                    <td className="users__nowrap">{timeFormat.format(new Date(e.occurredAt))}</td>
+                    <td className="nowrap">{timeFormat.format(new Date(e.occurredAt))}</td>
                     <td>
                       {EVENT_LABELS[e.type] ?? e.type}
-                      {e.detail && <span className="users__note">{e.detail}</span>}
+                      {e.detail && <span className="cell-note">{e.detail}</span>}
                     </td>
                     <td>
                       <UserCell user={e.actor} />
@@ -195,7 +194,7 @@ export default function SecurityLogPage() {
                     <td>
                       <UserCell user={e.targetUser} fallbackEmail={e.targetEmail} />
                     </td>
-                    <td className="users__nowrap">{e.ipAddress ?? ''}</td>
+                    <td className="nowrap">{e.ipAddress ?? ''}</td>
                   </tr>
                 ))}
               </tbody>
@@ -203,7 +202,7 @@ export default function SecurityLogPage() {
           </div>
 
           {result.totalPages > 1 && (
-            <nav className="users__pager" aria-label="Phân trang">
+            <nav className="pager" aria-label="Phân trang">
               <button
                 type="button"
                 className="btn btn--secondary"

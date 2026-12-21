@@ -4,7 +4,6 @@ import AppLayout from '../../shared/components/AppLayout.jsx';
 import { ASSIGNABLE_ROLES, ROLE_LABELS } from '../../shared/roles.js';
 import { meetsPasswordPolicy, PASSWORD_RULE_TEXT } from '../auth/authApi.js';
 import { createUser, describeUserError } from './usersApi.js';
-import './Users.css';
 
 // T051: Admin tạo Quản lý kho / Nhân viên kho. Mật khẩu tạm bị xóa khỏi state ngay khi gửi (FR-034).
 const EMPTY = { email: '', fullName: '', role: '', temporaryPassword: '' };
@@ -84,13 +83,13 @@ export default function CreateUserPage() {
 
   return (
     <AppLayout>
-      <Link className="users__back" to="/admin/users">
+      <Link className="back-link" to="/admin/users">
         Quay lại danh sách
       </Link>
-      <div className="users__head">
+      <div className="page-head">
         <div>
-          <h1 className="users__title">Tạo tài khoản</h1>
-          <p className="users__lead">
+          <h1 className="page-head__title">Tạo tài khoản</h1>
+          <p className="page-head__lead">
             Người dùng sẽ phải đổi mật khẩu tạm ở lần đăng nhập đầu. Mật khẩu tạm không hiện lại sau khi tạo.
           </p>
         </div>
@@ -98,7 +97,7 @@ export default function CreateUserPage() {
 
       <section className="panel">
         {formError && (
-          <p className="users__alert" role="alert">
+          <p className="alert" role="alert">
             {formError}
           </p>
         )}

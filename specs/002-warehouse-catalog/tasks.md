@@ -31,8 +31,8 @@ cấp) → US5 (kho của tôi, cần phân công). US3 và US4 không phụ thu
 
 **Purpose**: Chuẩn bị thư mục và kiểu dùng chung
 
-- [ ] T001 Tạo thư mục gói backend `BE/warehouse/{controller,service,repository,domain,dto}`, `BE/catalog/{controller,service,repository,domain,dto}`, `BE/common/persistence/` và frontend `FE/features/warehouses/`, `FE/features/catalog/`, `FE/shared/styles/`
-- [ ] T002 [P] Chuyển kiểu bảng, form, nút (`btn`, `btn--secondary`, `btn--danger`), nhãn trạng thái, thông báo (`users__alert`, `users__success`), khối `panel` từ `FE/features/users/Users.css` sang `FE/shared/styles/ui.css` (đổi tiền tố `users__` thành tên trung tính, cập nhật mọi chỗ dùng trong `FE/features/users/`); import một lần trong `FE/main.jsx`. Giao diện trang người dùng không đổi (research R11)
+- [X] T001 Tạo thư mục (gói backend được tạo cùng file đầu tiên ở Phase 2 vì git không lưu thư mục rỗng) gói backend `BE/warehouse/{controller,service,repository,domain,dto}`, `BE/catalog/{controller,service,repository,domain,dto}`, `BE/common/persistence/` và frontend `FE/features/warehouses/`, `FE/features/catalog/`, `FE/shared/styles/`
+- [X] T002 [P] Chuyển kiểu bảng, form, nút (`btn`, `btn--secondary`, `btn--danger`), nhãn trạng thái, thông báo (`users__alert`, `users__success`), khối `panel` từ `FE/features/users/Users.css` sang `FE/shared/styles/ui.css` (đổi tiền tố `users__` thành tên trung tính, cập nhật mọi chỗ dùng trong `FE/features/users/`); import một lần trong `FE/main.jsx`. Giao diện trang người dùng không đổi (research R11)
 
 ---
 

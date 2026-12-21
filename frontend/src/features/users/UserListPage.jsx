@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import AppLayout from '../../shared/components/AppLayout.jsx';
 import { ROLE_LABELS, STATUS_LABELS } from '../../shared/roles.js';
 import { describeUserError, listUsers } from './usersApi.js';
-import './Users.css';
 
 // T050: danh sách tài khoản cho Admin. Bộ lọc nằm trên URL để tải lại hoặc quay lại vẫn giữ.
 const PAGE_SIZE = 20;
@@ -59,17 +58,17 @@ export default function UserListPage() {
 
   return (
     <AppLayout>
-      <div className="users__head">
+      <div className="page-head">
         <div>
-          <h1 className="users__title">Tài khoản</h1>
-          <p className="users__lead">Tạo tài khoản cho Quản lý kho và Nhân viên kho, đổi vai trò, đặt lại mật khẩu.</p>
+          <h1 className="page-head__title">Tài khoản</h1>
+          <p className="page-head__lead">Tạo tài khoản cho Quản lý kho và Nhân viên kho, đổi vai trò, đặt lại mật khẩu.</p>
         </div>
         <Link className="btn btn--primary" to="/admin/users/new">
           Tạo tài khoản
         </Link>
       </div>
 
-      <form className="users__filters" role="search" onSubmit={handleSearch}>
+      <form className="filters" role="search" onSubmit={handleSearch}>
         <div className="field field--grow">
           <label htmlFor="user-search">Tìm theo tên hoặc email</label>
           <input
@@ -112,15 +111,15 @@ export default function UserListPage() {
       </form>
 
       {error && (
-        <p className="users__alert" role="alert">
+        <p className="alert" role="alert">
           {error}
         </p>
       )}
 
-      {loading && !result && <p className="users__message">Đang tải danh sách tài khoản…</p>}
+      {loading && !result && <p className="message">Đang tải danh sách tài khoản…</p>}
 
       {result && users.length === 0 && (
-        <p className="users__message">
+        <p className="message">
           {filtered
             ? 'Không có tài khoản nào khớp bộ lọc. Thử bỏ bớt điều kiện tìm.'
             : 'Chưa có tài khoản nào ngoài Admin. Bấm "Tạo tài khoản" để thêm người đầu tiên.'}
@@ -129,8 +128,8 @@ export default function UserListPage() {
 
       {users.length > 0 && (
         <>
-          <div className="users__table-wrap" aria-busy={loading}>
-            <table className="users__table">
+          <div className="table-wrap" aria-busy={loading}>
+            <table className="data-table">
               <caption className="sr-only">Danh sách tài khoản, mới tạo trước</caption>
               <thead>
                 <tr>
@@ -144,17 +143,17 @@ export default function UserListPage() {
                 {users.map((u) => (
                   <tr key={u.id}>
                     <td>
-                      <Link className="users__name" to={`/admin/users/${u.id}`}>
+                      <Link className="row-link" to={`/admin/users/${u.id}`}>
                         {u.fullName}
                       </Link>
-                      <span className="users__email">{u.email}</span>
+                      <span className="cell-sub">{u.email}</span>
                     </td>
                     <td>{ROLE_LABELS[u.role] ?? u.role}</td>
                     <td>
                       <span className={`status${u.status === 'LOCKED' ? ' status--locked' : ''}`}>
                         {STATUS_LABELS[u.status] ?? u.status}
                       </span>
-                      {u.mustChangePassword && <span className="users__note">Chưa đổi mật khẩu tạm</span>}
+                      {u.mustChangePassword && <span className="cell-note">Chưa đổi mật khẩu tạm</span>}
                     </td>
                     <td>{u.createdAt ? dateFormat.format(new Date(u.createdAt)) : ''}</td>
                   </tr>
@@ -164,7 +163,7 @@ export default function UserListPage() {
           </div>
 
           {result.totalPages > 1 && (
-            <nav className="users__pager" aria-label="Phân trang">
+            <nav className="pager" aria-label="Phân trang">
               <button
                 type="button"
                 className="btn btn--secondary"
