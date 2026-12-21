@@ -98,8 +98,8 @@ Khi `mustChangePassword = true`, chỉ 3 endpoint được phép: `GET /api/me`,
 | GET | `/api/admin/users/{id}` 🔒 | — | 200 `UserView` | 403, 404 `USER_NOT_FOUND` |
 | POST | `/api/admin/users` 🔒 | `{ email, fullName, role, temporaryPassword }` (`role`: `MANAGER` hoặc `STAFF`) | 201 `UserView` | 400, 409 `EMAIL_TAKEN` |
 | PATCH | `/api/admin/users/{id}/role` 🔒 | `{ role }` (`MANAGER` hoặc `STAFF`) | 200 `UserView` | 400, 404, 409 `ADMIN_PROTECTED` |
-| POST | `/api/admin/users/{id}/lock` 🔒 | — | 200 `UserView`, xóa mọi refresh token người đó | 404, 409 `ADMIN_PROTECTED` |
-| POST | `/api/admin/users/{id}/unlock` 🔒 | — | 200 `UserView` | 404 |
+| POST | `/api/admin/users/{id}/lock` 🔒 | — | 200 `UserView`, xóa mọi refresh token người đó; khóa lại tài khoản đã khóa không ghi thêm sự kiện | 404, 409 `ADMIN_PROTECTED` |
+| POST | `/api/admin/users/{id}/unlock` 🔒 | — | 200 `UserView`; phiên cũ không dùng lại được | 404, 409 `ADMIN_PROTECTED` |
 | POST | `/api/admin/users/{id}/reset-password` 🔒 | `{ temporaryPassword }` | 200 `UserView`; xóa refresh token, bỏ tạm chặn, `mustChangePassword=true` (FR-016) | 400 `PASSWORD_POLICY`, 404, 409 `ADMIN_PROTECTED` |
 | GET | `/api/admin/security-events` 🔒 | `?userId=&type=&from=&to=&page=0&size=50` | 200 trang `SecurityEventView`, mới nhất trước (FR-029) | 400 `VALIDATION_FAILED` (`type` lạ, `from`/`to` sai định dạng, `to` không sau `from`), 403 |
 

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import AppLayout from '../../shared/components/AppLayout.jsx';
 import { ASSIGNABLE_ROLES, ROLE_LABELS, STATUS_LABELS } from '../../shared/roles.js';
 import { meetsPasswordPolicy, PASSWORD_RULE_TEXT } from '../auth/authApi.js';
-import { changeRole, describeUserError, getUser, resetPassword } from './usersApi.js';
+import { changeRole, describeUserError, getUser, lockUser, resetPassword, unlockUser } from './usersApi.js';
 import './Users.css';
 
 // T052: xem một tài khoản, đổi vai trò, đặt lại mật khẩu tạm. Tài khoản Admin không có thao tác nào (FR-020).
@@ -100,6 +100,7 @@ export default function UserDetailPage() {
             <>
               <RoleForm user={user} onUpdated={handleUpdated} />
               <ResetPasswordForm user={user} onUpdated={handleUpdated} />
+              <LockPanel user={user} onUpdated={handleUpdated} />
             </>
           )}
         </>
@@ -249,6 +250,63 @@ function ResetPasswordForm({ user, onUpdated }) {
           </button>
         </div>
       </form>
+    </section>
+  );
+}
+
+// T064: khóa khi nhân viên nghỉ việc, mở khóa khi quay lại (FR-018). Có xác nhận vì khóa cắt mọi phiên đang mở.
+function LockPanel({ user, onUpdated }) {
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const locked = user.status === 'LOCKED';
+
+  async function handleClick() {
+    if (saving) return;
+    const question = locked
+      ? `Mở khóa ${user.email}? Người này đăng nhập lại được bằng mật khẩu hiện có.`
+      : `Khóa ${user.email}? Người này không đăng nhập được nữa và bị đưa ra khỏi mọi thiết bị trong tối đa 15 phút.`;
+    if (!window.confirm(question)) return;
+
+    setSaving(true);
+    setError('');
+    try {
+      const updated = locked ? await unlockUser(user.id) : await lockUser(user.id);
+      onUpdated(
+        updated,
+        locked
+          ? 'Đã mở khóa tài khoản. Người dùng cần đăng nhập lại.'
+          : 'Đã khóa tài khoản. Mọi phiên của người dùng sẽ hết hiệu lực trong tối đa 15 phút.',
+      );
+    } catch (err) {
+      setError(describeUserError(err).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="panel" aria-labelledby="lock-title">
+      <h2 id="lock-title" className="panel__title">
+        {locked ? 'Mở khóa tài khoản' : 'Khóa tài khoản'}
+      </h2>
+      <p className="panel__text">
+        {locked
+          ? 'Tài khoản đang bị khóa và không đăng nhập được. Lịch sử thao tác của người này vẫn được giữ nguyên.'
+          : 'Dùng khi nhân viên nghỉ việc. Tài khoản không bị xóa để lịch sử vẫn hiện đúng người thực hiện.'}
+      </p>
+      {error && (
+        <p className="users__alert" role="alert">
+          {error}
+        </p>
+      )}
+      <button
+        type="button"
+        className={locked ? 'btn btn--secondary' : 'btn btn--danger'}
+        onClick={handleClick}
+        disabled={saving}
+      >
+        {saving ? 'Đang lưu…' : locked ? 'Mở khóa tài khoản' : 'Khóa tài khoản'}
+      </button>
     </section>
   );
 }

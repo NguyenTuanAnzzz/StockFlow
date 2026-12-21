@@ -73,4 +73,14 @@ public class AdminUserController {
         return UserView.from(service.resetPassword(CurrentUser.id(jwt), id, request.temporaryPassword(),
                 http.getRemoteAddr()));
     }
+
+    @PostMapping("/{id}/lock")
+    public UserView lock(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, HttpServletRequest http) {
+        return UserView.from(service.lock(CurrentUser.id(jwt), id, http.getRemoteAddr()));
+    }
+
+    @PostMapping("/{id}/unlock")
+    public UserView unlock(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, HttpServletRequest http) {
+        return UserView.from(service.unlock(CurrentUser.id(jwt), id, http.getRemoteAddr()));
+    }
 }

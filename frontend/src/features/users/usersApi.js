@@ -66,3 +66,11 @@ export function listSecurityEvents({ userId = '', type = '', from = null, to = n
   params.set('size', String(size));
   return api(`/api/admin/security-events?${params}`, { signal });
 }
+
+export function lockUser(id) {
+  return api(`/api/admin/users/${encodeURIComponent(id)}/lock`, { method: 'POST' });
+}
+
+export function unlockUser(id) {
+  return api(`/api/admin/users/${encodeURIComponent(id)}/unlock`, { method: 'POST' });
+}

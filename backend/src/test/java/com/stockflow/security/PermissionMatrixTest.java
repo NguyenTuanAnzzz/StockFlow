@@ -56,6 +56,10 @@ class PermissionMatrixTest extends IntegrationTestBase {
                         UNAUTHENTICATED, BAD_REQUEST, FORBIDDEN, FORBIDDEN),
                 row(HttpMethod.POST, "/api/admin/users/{target}/reset-password", "{}",
                         UNAUTHENTICATED, BAD_REQUEST, FORBIDDEN, FORBIDDEN),
+                // US5 (T062): khóa / mở khóa chỉ Admin
+                row(HttpMethod.POST, "/api/admin/users/{target}/lock", null, UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN),
+                row(HttpMethod.POST, "/api/admin/users/{target}/unlock", null,
+                        UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN),
                 row(HttpMethod.GET, "/api/admin/security-events", null, UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN),
                 // US4 (T059): đăng xuất mở cho mọi người; đăng xuất mọi thiết bị cần đăng nhập
                 row(HttpMethod.POST, "/api/auth/logout", null, NO_CONTENT, NO_CONTENT, NO_CONTENT, NO_CONTENT),

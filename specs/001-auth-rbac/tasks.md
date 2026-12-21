@@ -196,12 +196,12 @@ trước khi dùng) → US2 (Admin quản lý tài khoản) → US6 (phân quy�
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T062 [P] [US5] Test `BT/user/AdminLockApiTest.java`: khóa → `status=LOCKED`, mọi refresh token bị xóa, ghi `USER_LOCKED`; refresh sau khi khóa → 401; mở khóa → `ACTIVE`, ghi `USER_UNLOCKED`, phiên cũ vẫn không dùng lại được; khóa Admin → 409 `ADMIN_PROTECTED`; đổi mật khẩu khi đã bị khóa → bị từ chối (US5, FR-018, FR-019, FR-020, data-model.md `app_user.status`). Thêm dòng `lock`, `unlock` vào bảng của `BT/security/PermissionMatrixTest.java`
+- [x] T062 [P] [US5] Test `BT/user/AdminLockApiTest.java`: khóa → `status=LOCKED`, mọi refresh token bị xóa, ghi `USER_LOCKED`; refresh sau khi khóa → 401; mở khóa → `ACTIVE`, ghi `USER_UNLOCKED`, phiên cũ vẫn không dùng lại được; khóa Admin → 409 `ADMIN_PROTECTED`; đổi mật khẩu khi đã bị khóa → bị từ chối (US5, FR-018, FR-019, FR-020, data-model.md `app_user.status`). Thêm dòng `lock`, `unlock` vào bảng của `BT/security/PermissionMatrixTest.java`
 
 ### Implementation for User Story 5
 
-- [ ] T063 [US5] Thêm khóa/mở khóa vào `BE/user/service/UserAdminService.java` và `POST /{id}/lock`, `POST /{id}/unlock` vào `BE/user/controller/AdminUserController.java` — làm T062 xanh
-- [ ] T064 [P] [US5] Nút khóa / mở khóa (có xác nhận) và nhãn trạng thái trong `FE/features/users/UserDetailPage.jsx` và `FE/features/users/UserListPage.jsx`
+- [x] T063 [US5] Thêm khóa/mở khóa vào `BE/user/service/UserAdminService.java` và `POST /{id}/lock`, `POST /{id}/unlock` vào `BE/user/controller/AdminUserController.java` — làm T062 xanh
+- [x] T064 [P] [US5] Nút khóa / mở khóa (có xác nhận) và nhãn trạng thái trong `FE/features/users/UserDetailPage.jsx` và `FE/features/users/UserListPage.jsx`
 
 ---
 

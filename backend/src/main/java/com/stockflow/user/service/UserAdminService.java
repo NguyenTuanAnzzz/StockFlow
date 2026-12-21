@@ -124,6 +124,38 @@ public class UserAdminService {
         return user;
     }
 
+    /**
+     * Khóa tài khoản (FR-018, FR-019): không đăng nhập được, mọi refresh token bị xóa nên phiên đang mở mất trong
+     * tối đa 15 phút (hết hạn access token). Khóa lại tài khoản đã khóa thì không làm gì và không ghi thêm sự kiện.
+     */
+    @Transactional
+    public AppUser lock(Long actorId, Long userId, String ipAddress) {
+        AppUser user = loadNonAdmin(userId);
+        if (user.isLocked()) {
+            return user;
+        }
+        user.lock();
+        users.save(user);
+        refreshTokens.revokeAll(user.getId());
+        securityEvents.record(Entry.of(SecurityEventType.USER_LOCKED)
+                .actor(actorId).target(user.getId()).targetEmail(user.getEmail()).ip(ipAddress));
+        return user;
+    }
+
+    /** Mở khóa: đăng nhập lại được; phiên cũ đã bị xóa lúc khóa nên không dùng lại được. */
+    @Transactional
+    public AppUser unlock(Long actorId, Long userId, String ipAddress) {
+        AppUser user = loadNonAdmin(userId);
+        if (!user.isLocked()) {
+            return user;
+        }
+        user.unlock();
+        users.save(user);
+        securityEvents.record(Entry.of(SecurityEventType.USER_UNLOCKED)
+                .actor(actorId).target(user.getId()).targetEmail(user.getEmail()).ip(ipAddress));
+        return user;
+    }
+
     private AppUser loadNonAdmin(Long userId) {
         AppUser user = get(userId);
         if (user.isAdmin()) {
