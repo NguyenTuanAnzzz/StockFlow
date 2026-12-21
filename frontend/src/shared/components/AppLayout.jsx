@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { CHANGE_PASSWORD_PATH } from '../../routes/RequireAuth.jsx';
@@ -13,8 +14,34 @@ const NAV = [
 ];
 
 export default function AppLayout({ children }) {
-  const { user } = useAuth();
+  const { user, logout, logoutAll } = useAuth();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
   const items = NAV.filter((item) => item.roles.includes(user.role));
+
+  // T061: đăng xuất thiết bị này. Xóa phiên xong, RequireAuth tự đưa về /login kèm thông báo.
+  async function handleLogout() {
+    if (pending) return;
+    setPending(true);
+    await logout();
+  }
+
+  // T061: đăng xuất mọi thiết bị, có xác nhận vì thao tác ảnh hưởng tới các máy khác (FR-017).
+  async function handleLogoutAll() {
+    if (pending) return;
+    const confirmed = window.confirm(
+      'Đăng xuất khỏi mọi thiết bị? Mọi nơi đang đăng nhập tài khoản này, kể cả máy này, sẽ phải đăng nhập lại.',
+    );
+    if (!confirmed) return;
+    setPending(true);
+    setError('');
+    try {
+      await logoutAll();
+    } catch {
+      setError('Chưa đăng xuất được khỏi mọi thiết bị. Kiểm tra kết nối rồi thử lại.');
+      setPending(false);
+    }
+  }
 
   return (
     <div className="app">
@@ -38,8 +65,20 @@ export default function AppLayout({ children }) {
           <Link className="app__account-link" to={CHANGE_PASSWORD_PATH}>
             Đổi mật khẩu
           </Link>
+          <button type="button" className="app__account-link" onClick={handleLogoutAll} disabled={pending}>
+            Đăng xuất mọi thiết bị
+          </button>
+          <button type="button" className="app__logout" onClick={handleLogout} disabled={pending}>
+            Đăng xuất
+          </button>
         </div>
       </header>
+
+      {error && (
+        <p className="app__error" role="alert">
+          {error}
+        </p>
+      )}
 
       <main className="app__main">{children}</main>
     </div>

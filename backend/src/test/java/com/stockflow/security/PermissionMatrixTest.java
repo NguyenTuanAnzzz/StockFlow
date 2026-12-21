@@ -28,6 +28,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 class PermissionMatrixTest extends IntegrationTestBase {
 
     private static final int OK = 200;
+    private static final int NO_CONTENT = 204;
     private static final int BAD_REQUEST = 400;
     private static final int UNAUTHENTICATED = 401;
     private static final int FORBIDDEN = 403;
@@ -55,7 +56,10 @@ class PermissionMatrixTest extends IntegrationTestBase {
                         UNAUTHENTICATED, BAD_REQUEST, FORBIDDEN, FORBIDDEN),
                 row(HttpMethod.POST, "/api/admin/users/{target}/reset-password", "{}",
                         UNAUTHENTICATED, BAD_REQUEST, FORBIDDEN, FORBIDDEN),
-                row(HttpMethod.GET, "/api/admin/security-events", null, UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN));
+                row(HttpMethod.GET, "/api/admin/security-events", null, UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN),
+                // US4 (T059): đăng xuất mở cho mọi người; đăng xuất mọi thiết bị cần đăng nhập
+                row(HttpMethod.POST, "/api/auth/logout", null, NO_CONTENT, NO_CONTENT, NO_CONTENT, NO_CONTENT),
+                row(HttpMethod.POST, "/api/auth/logout-all", null, UNAUTHENTICATED, NO_CONTENT, NO_CONTENT, NO_CONTENT));
     }
 
     private static Arguments row(HttpMethod method, String path, String body, int anonymous, int admin, int manager,
@@ -78,6 +82,9 @@ class PermissionMatrixTest extends IntegrationTestBase {
         MockHttpServletRequestBuilder req = request(method, path.replace("{target}", String.valueOf(targetId)));
         if (body != null) {
             req.contentType(MediaType.APPLICATION_JSON).content(body);
+        }
+        if (path.startsWith("/api/auth/")) {
+            req.with(csrf());
         }
         if (who != null) {
             req.with(who);

@@ -7,7 +7,7 @@ import './AuthForm.css';
 
 // T035: trang đăng nhập. Lỗi hiển thị bằng chữ, không chỉ bằng màu.
 export default function LoginPage() {
-  const { status, login } = useAuth();
+  const { status, login, signOutNotice } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -58,6 +58,12 @@ export default function LoginPage() {
     <LoginLayout>
       <h1 className="auth-form__title">Đăng nhập</h1>
       <p className="auth-form__intro">Dùng tài khoản Admin cấp cho bạn.</p>
+
+      {signOutNotice && (
+        <p className="auth-form__notice" role="status">
+          {signOutNotice}
+        </p>
+      )}
 
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         {formError && (

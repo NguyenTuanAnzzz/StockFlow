@@ -179,12 +179,12 @@ trước khi dùng) → US2 (Admin quản lý tài khoản) → US6 (phân quy�
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T059 [P] [US4] Test `BT/auth/LogoutApiTest.java`: `POST /api/auth/logout` xóa đúng token của cookie khỏi database, cookie hết hạn, không cookie vẫn 204; `POST /api/auth/logout-all` xóa mọi token của user kể cả thiết bị hiện tại, ghi `LOGOUT_ALL`; refresh bằng token đã thu hồi → 401 (US4, FR-017, research R3). Thêm dòng `logout`, `logout-all` vào bảng của `BT/security/PermissionMatrixTest.java`
+- [x] T059 [P] [US4] Test `BT/auth/LogoutApiTest.java`: `POST /api/auth/logout` xóa đúng token của cookie khỏi database, cookie hết hạn, không cookie vẫn 204; `POST /api/auth/logout-all` xóa mọi token của user kể cả thiết bị hiện tại, ghi `LOGOUT_ALL`; refresh bằng token đã thu hồi → 401 (US4, FR-017, research R3). Thêm dòng `logout`, `logout-all` vào bảng của `BT/security/PermissionMatrixTest.java`
 
 ### Implementation for User Story 4
 
-- [ ] T060 [US4] Thêm `logout`, `logout-all` vào `BE/auth/controller/AuthController.java` dùng `RefreshTokenService` — làm T059 xanh
-- [ ] T061 [P] [US4] Nút "Đăng xuất" và "Đăng xuất khỏi mọi thiết bị" (có hộp xác nhận) trong `FE/shared/components/AppLayout.jsx`; xóa token trong bộ nhớ và về `/login`
+- [x] T060 [US4] Thêm `logout`, `logout-all` vào `BE/auth/controller/AuthController.java` dùng `RefreshTokenService` — làm T059 xanh
+- [x] T061 [P] [US4] Nút "Đăng xuất" và "Đăng xuất khỏi mọi thiết bị" (có hộp xác nhận) trong `FE/shared/components/AppLayout.jsx`; xóa token trong bộ nhớ và về `/login`
 
 ---
 
