@@ -67,6 +67,11 @@ export function listSecurityEvents({ userId = '', type = '', from = null, to = n
   return api(`/api/admin/security-events?${params}`, { signal });
 }
 
+/** Các kho một người được phân (FR-012). */
+export function getUserWarehouses(id, signal) {
+  return api(`/api/admin/users/${encodeURIComponent(id)}/warehouses`, { signal });
+}
+
 export function lockUser(id) {
   return api(`/api/admin/users/${encodeURIComponent(id)}/lock`, { method: 'POST' });
 }

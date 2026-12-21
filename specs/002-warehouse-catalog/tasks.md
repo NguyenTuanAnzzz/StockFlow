@@ -135,7 +135,7 @@ cấp) → US5 (kho của tôi, cần phân công). US3 và US4 không phụ thu
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T022 [P] [US2] Test `BT/warehouse/WarehouseAssignmentApiTest.java`:
+- [X] T022 [P] [US2] Test `BT/warehouse/WarehouseAssignmentApiTest.java`:
   - **Phân:** 204; phân lại vẫn 204 và nhật ký chỉ có 1 `WAREHOUSE_ASSIGNED` với `detail` là mã kho, `actor` là Admin, `target` là người được phân (FR-006, FR-008, FR-013).
   - **Gỡ:** 204; gỡ người không được phân vẫn 204 và không ghi nhật ký.
   - **Phân Admin:** 409 `ADMIN_PROTECTED` (FR-007).
@@ -143,39 +143,39 @@ cấp) → US5 (kho của tôi, cần phân công). US3 và US4 không phụ thu
   - **Không tồn tại:** người dùng → 404 `USER_NOT_FOUND`; kho → 404 `WAREHOUSE_NOT_FOUND`.
   - **Kho của một người:** `GET /api/admin/users/{id}/warehouses` trả đúng các kho (FR-012).
   - **Đổi vai trò:** đổi vai trò người đó (tính năng 1) thì phân công giữ nguyên.
-- [ ] T023 [P] [US2] Test dạng bảng `BT/warehouse/WarehouseScopeTest.java` (research R10), cho STAFF và cho MANAGER:
+- [X] T023 [P] [US2] Test dạng bảng `BT/warehouse/WarehouseScopeTest.java` (research R10), cho STAFF và cho MANAGER:
   - **Danh sách:** `GET /api/warehouses` chỉ chứa kho được phân; chưa được phân thì danh sách rỗng.
   - **Chi tiết và thành viên:** `GET /api/warehouses/{id}` và `GET /api/warehouses/{id}/members` cho kho được phân → 200; kho không được phân và kho không tồn tại → 403 `FORBIDDEN` với **body giống hệt nhau** (bỏ qua `timestamp`, `path`) (FR-009, FR-010, research R2).
   - **Vừa bị gỡ:** request ngay sau đó → 403, dùng chính access token cũ (FR-011, SC-002).
   - Mọi endpoint nhận `{id}` kho trong contract đều có trong bảng (SC-001).
   - **Admin:** thấy mọi kho; `members` của Admin có `email`, của MANAGER/STAFF không có `email` (FR-014).
-- [ ] T024 [P] [US2] Unit test `BT/warehouse/WarehouseAccessServiceTest.java` (Mockito, mock repository):
+- [X] T024 [P] [US2] Unit test `BT/warehouse/WarehouseAccessServiceTest.java` (Mockito, mock repository):
   - Admin đọc được mọi kho;
   - MANAGER, STAFF chỉ đọc được khi có dòng phân công;
   - khi không có dòng phân công thì không tra bảng `warehouse`, để không lộ kho tồn tại (research R1, R2).
-- [ ] T025 [P] [US2] Thêm dòng vào `BT/security/PermissionMatrixTest.java` cho `PUT`, `DELETE /api/admin/warehouses/{id}/members/{userId}`, `GET /api/admin/users/{id}/warehouses` (khách 401, Admin 2xx, MANAGER và STAFF 403) và `GET /api/warehouses/{id}/members` (khách 401, Admin 200, người được phân 200, người không được phân 403)
+- [X] T025 [P] [US2] Thêm dòng vào `BT/security/PermissionMatrixTest.java` cho `PUT`, `DELETE /api/admin/warehouses/{id}/members/{userId}`, `GET /api/admin/users/{id}/warehouses` (khách 401, Admin 2xx, MANAGER và STAFF 403) và `GET /api/warehouses/{id}/members` (khách 401, Admin 200, người được phân 200, người không được phân 403)
 
 ### Implementation for User Story 2
 
-- [ ] T026 [P] [US2] Entity `BE/warehouse/domain/WarehouseAssignment.java` (khóa ghép `@EmbeddedId`), `BE/warehouse/repository/WarehouseAssignmentRepository.java` (kiểm tồn tại theo cặp; lấy kho của một người; lấy thành viên của một kho). Ánh xạ data-model.md `warehouse_assignment.warehouse_id`, `warehouse_assignment.user_id`, `warehouse_assignment.assigned_by`, `warehouse_assignment.assigned_at`
-- [ ] T027 [US2] `BE/warehouse/service/WarehouseAccessService.java`:
+- [X] T026 [P] [US2] Entity `BE/warehouse/domain/WarehouseAssignment.java` (khóa ghép `@EmbeddedId`), `BE/warehouse/repository/WarehouseAssignmentRepository.java` (kiểm tồn tại theo cặp; lấy kho của một người; lấy thành viên của một kho). Ánh xạ data-model.md `warehouse_assignment.warehouse_id`, `warehouse_assignment.user_id`, `warehouse_assignment.assigned_by`, `warehouse_assignment.assigned_at`
+- [X] T027 [US2] `BE/warehouse/service/WarehouseAccessService.java`:
   - `requireReadable(currentUser, warehouseId)` theo research R1, R2; ném 403 `FORBIDDEN` cho MANAGER/STAFF không được phân, kể cả khi kho không tồn tại;
   - `accessibleWarehouseIds(currentUser)`;
   - để sẵn chữ ký `requireOperable(...)` cho tính năng 3, chưa dùng; nó sẽ từ chối kho `INACTIVE` (FR-004).
 
   Làm T024 xanh.
-- [ ] T028 [US2] `BE/warehouse/service/WarehouseAssignmentService.java`:
+- [X] T028 [US2] `BE/warehouse/service/WarehouseAssignmentService.java`:
   - `assign`, `unassign` idempotent;
   - chặn Admin (`ADMIN_PROTECTED`); chỉ nhận vai trò MANAGER/STAFF;
   - chỉ ghi `security_event` khi thật sự có thay đổi;
   - `warehousesOf(userId)`; `members(warehouseId, currentUser)`, chỉ Admin thấy `email`, `status`, `assignedAt`.
-- [ ] T029 [US2] Gắn phạm vi kho vào `BE/warehouse/service/WarehouseService.java`: danh sách lọc trong câu truy vấn theo `accessibleWarehouseIds`, chi tiết gọi `requireReadable`. Thêm endpoint `GET /api/warehouses/{id}/members` vào `WarehouseController.java`; `PUT`, `DELETE .../members/{userId}` vào `AdminWarehouseController.java`; `GET /api/admin/users/{id}/warehouses` vào `BE/warehouse/controller/AdminUserWarehouseController.java`. Làm T022, T023, T025 xanh
-- [ ] T030 [US2] Frontend: khối "Người được phân" trong `FE/features/warehouses/WarehouseDetailPage.jsx`:
+- [X] T029 [US2] Gắn phạm vi kho vào `BE/warehouse/service/WarehouseService.java`: danh sách lọc trong câu truy vấn theo `accessibleWarehouseIds`, chi tiết gọi `requireReadable`. Thêm endpoint `GET /api/warehouses/{id}/members` vào `WarehouseController.java`; `PUT`, `DELETE .../members/{userId}` vào `AdminWarehouseController.java`; `GET /api/admin/users/{id}/warehouses` vào `BE/warehouse/controller/AdminUserWarehouseController.java`. Làm T022, T023, T025 xanh
+- [X] T030 [US2] Frontend: khối "Người được phân" trong `FE/features/warehouses/WarehouseDetailPage.jsx`:
   - danh sách họ tên, email, vai trò, trạng thái;
   - chọn tài khoản MANAGER/STAFF chưa được phân để thêm;
   - nút gỡ có xác nhận.
-- [ ] T031 [P] [US2] Frontend: khối "Kho được phân" trong `FE/features/users/UserDetailPage.jsx`, gọi `GET /api/admin/users/{id}/warehouses` qua hàm mới trong `FE/features/users/usersApi.js` (không import từ `features/warehouses`, constitution); có liên kết sang trang chi tiết kho
-- [ ] T032 [P] [US2] Frontend: ô lọc loại sự kiện trong `FE/features/users/SecurityLogPage.jsx` có thêm 2 loại mới; `detail` (mã kho) hiện trong cột chi tiết
+- [X] T031 [P] [US2] Frontend: khối "Kho được phân" trong `FE/features/users/UserDetailPage.jsx`, gọi `GET /api/admin/users/{id}/warehouses` qua hàm mới trong `FE/features/users/usersApi.js` (không import từ `features/warehouses`, constitution); có liên kết sang trang chi tiết kho
+- [X] T032 [P] [US2] (Đã có sẵn từ Phase 2: ô lọc đọc `EVENT_LABELS`, cột chi tiết hiện `detail`.) Frontend: ô lọc loại sự kiện trong `FE/features/users/SecurityLogPage.jsx` có thêm 2 loại mới; `detail` (mã kho) hiện trong cột chi tiết
 
 **Checkpoint**: phạm vi kho hoạt động; quickstart #5–#10, #20 chạy được.
 

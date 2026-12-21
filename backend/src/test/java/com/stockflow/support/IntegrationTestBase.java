@@ -96,6 +96,24 @@ public abstract class IntegrationTestBase {
                 .authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_" + role));
     }
 
+    /** Tạo nhanh một kho bằng SQL; mã được cắt còn tối đa 20 ký tự và viết hoa. Trả về id. */
+    protected long createWarehouse(String codePrefix) {
+        String suffix = Long.toString(System.nanoTime(), 36).toUpperCase();
+        String code = (codePrefix + "-" + suffix.substring(Math.max(0, suffix.length() - 8))).toUpperCase();
+        return jdbc.queryForObject("""
+                insert into warehouse (code, name, address, created_by, created_at, updated_by, updated_at)
+                values (?, ?, 'Địa chỉ test', ?, now(), ?, now()) returning id
+                """, Long.class, code.substring(0, Math.min(code.length(), 20)), "Kho " + code, adminId(), adminId());
+    }
+
+    /** Phân nhanh một người vào kho bằng SQL, bỏ qua API và nhật ký. */
+    protected void assignToWarehouse(long warehouseId, long userId) {
+        jdbc.update("""
+                insert into warehouse_assignment (warehouse_id, user_id, assigned_by, assigned_at)
+                values (?, ?, ?, now()) on conflict do nothing
+                """, warehouseId, userId, adminId());
+    }
+
     protected long adminId() {
         return jdbc.queryForObject("select id from app_user where role = 'ADMIN'", Long.class);
     }

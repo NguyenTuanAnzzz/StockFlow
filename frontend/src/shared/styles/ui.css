@@ -372,3 +372,64 @@
 .alert--action p {
   margin: 0;
 }
+
+/* Form một dòng: ô chọn giãn ra, nút đứng cạnh ở màn rộng; màn hẹp tự xuống dòng */
+.form--inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin-top: var(--space-4);
+}
+
+.form--inline .form__actions {
+  margin-top: 0;
+}
+
+/* Ô chọn có lựa chọn dài (họ tên · vai trò · email) phải co theo khung, không đẩy tràn sang phải */
+.form--inline .field {
+  min-width: 0;
+}
+
+.form--inline .field select {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Danh sách người trong một khối hẹp: thông tin bên trái, nút bên phải; thiếu chỗ thì nút xuống dòng */
+.member-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.member-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.member-list__info {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+/* Danh sách liên kết ngắn trong một khối (ví dụ các kho của một người): mỗi mục cách nhau, có đường kẻ */
+.link-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.link-list li {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.link-list li:last-child {
+  border-bottom: 0;
+}

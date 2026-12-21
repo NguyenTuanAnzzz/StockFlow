@@ -3,7 +3,15 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import AppLayout from '../../shared/components/AppLayout.jsx';
 import { ASSIGNABLE_ROLES, ROLE_LABELS, STATUS_LABELS } from '../../shared/roles.js';
 import { meetsPasswordPolicy, PASSWORD_RULE_TEXT } from '../auth/authApi.js';
-import { changeRole, describeUserError, getUser, lockUser, resetPassword, unlockUser } from './usersApi.js';
+import {
+  changeRole,
+  describeUserError,
+  getUser,
+  getUserWarehouses,
+  lockUser,
+  resetPassword,
+  unlockUser,
+} from './usersApi.js';
 
 // T052: xem một tài khoản, đổi vai trò, đặt lại mật khẩu tạm. Tài khoản Admin không có thao tác nào (FR-020).
 const dateTimeFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short' });
@@ -97,6 +105,7 @@ export default function UserDetailPage() {
             </section>
           ) : (
             <>
+              <WarehousesPanel userId={user.id} />
               <RoleForm user={user} onUpdated={handleUpdated} />
               <ResetPasswordForm user={user} onUpdated={handleUpdated} />
               <LockPanel user={user} onUpdated={handleUpdated} />
@@ -306,6 +315,61 @@ function LockPanel({ user, onUpdated }) {
       >
         {saving ? 'Đang lưu…' : locked ? 'Mở khóa tài khoản' : 'Khóa tài khoản'}
       </button>
+    </section>
+  );
+}
+
+// Tên trạng thái kho, giữ ở đây vì feature users không import từ feature warehouses (constitution)
+const WAREHOUSE_STATUS = { ACTIVE: 'Đang hoạt động', INACTIVE: 'Ngừng hoạt động' };
+
+// T031: người này được phân vào những kho nào (FR-012). Phân, gỡ làm ở trang chi tiết kho.
+function WarehousesPanel({ userId }) {
+  const [warehouses, setWarehouses] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setError('');
+    getUserWarehouses(userId, controller.signal)
+      .then(setWarehouses)
+      .catch((err) => {
+        if (err.name !== 'AbortError') setError(describeUserError(err).message);
+      });
+    return () => controller.abort();
+  }, [userId]);
+
+  return (
+    <section className="panel" aria-labelledby="warehouses-title">
+      <h2 id="warehouses-title" className="panel__title">
+        Kho được phân
+      </h2>
+      {error && (
+        <p className="alert" role="alert">
+          {error}
+        </p>
+      )}
+      {!warehouses && !error && <p className="message">Đang tải các kho được phân…</p>}
+      {warehouses && warehouses.length === 0 && (
+        <p className="panel__text panel__text--flush">
+          Chưa được phân vào kho nào, nên người này chưa thấy kho nào. Mở <Link to="/admin/warehouses">trang Kho</Link>{' '}
+          và chọn kho để phân.
+        </p>
+      )}
+      {warehouses && warehouses.length > 0 && (
+        <ul className="link-list">
+          {warehouses.map((w) => (
+            <li key={w.id}>
+              <Link className="row-link" to={`/admin/warehouses/${w.id}`}>
+                {w.name}
+              </Link>{' '}
+              <span className="cell-sub code">{w.code}</span>
+              {w.status === 'INACTIVE' && (
+                <span className="status status--inactive">{WAREHOUSE_STATUS[w.status]}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

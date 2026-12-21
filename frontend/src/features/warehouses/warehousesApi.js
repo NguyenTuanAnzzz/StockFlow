@@ -39,6 +39,37 @@ export function activateWarehouse(id) {
   return api(`/api/admin/warehouses/${encodeURIComponent(id)}/activate`, { method: 'POST' });
 }
 
+export function listMembers(id, signal) {
+  return api(`/api/warehouses/${encodeURIComponent(id)}/members`, { signal });
+}
+
+export function assignMember(id, userId) {
+  return api(`/api/admin/warehouses/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}`, {
+    method: 'PUT',
+  });
+}
+
+export function unassignMember(id, userId) {
+  return api(`/api/admin/warehouses/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}`, {
+    method: 'DELETE',
+  });
+}
+
+/**
+ * Tài khoản Quản lý kho và Nhân viên kho để chọn phân vào kho. Gọi thẳng API tài khoản thay vì import
+ * từ features/users (constitution: các feature không import lẫn nhau). Lấy tối đa 100 tài khoản mỗi vai trò.
+ */
+export async function listAssignableUsers(signal) {
+  const pages = await Promise.all(
+    ['MANAGER', 'STAFF'].map((role) =>
+      api(`/api/admin/users?${new URLSearchParams({ role, page: '0', size: '100' })}`, { signal }),
+    ),
+  );
+  return pages
+    .flatMap((p) => p.content)
+    .sort((a, b) => a.fullName.localeCompare(b.fullName, 'vi'));
+}
+
 /**
  * Chuyển lỗi của server thành { fieldErrors, message, stale } để hiện đúng chỗ.
  * stale = true khi người khác vừa sửa: giao diện hiện nút "Tải lại" (FR-028).
@@ -59,6 +90,10 @@ export function describeWarehouseError(error) {
       return { fieldErrors: {}, message: error.message, stale: false };
     case 'WAREHOUSE_NOT_FOUND':
       return { fieldErrors: {}, message: 'Không tìm thấy kho này.', stale: false };
+    case 'USER_NOT_FOUND':
+      return { fieldErrors: {}, message: 'Không tìm thấy tài khoản này, có thể danh sách đã cũ.', stale: false };
+    case 'ADMIN_PROTECTED':
+      return { fieldErrors: {}, message: 'Không phân được tài khoản Admin vào kho.', stale: false };
     case 'FORBIDDEN':
       return { fieldErrors: {}, message: 'Bạn không có quyền xem hoặc thao tác với kho này.', stale: false };
     case 'VALIDATION_FAILED':

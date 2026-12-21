@@ -78,7 +78,18 @@ class PermissionMatrixTest extends IntegrationTestBase {
                         UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN),
                 row(HttpMethod.POST, "/api/admin/warehouses/{warehouse}/activate", null,
                         UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN),
-                row(HttpMethod.GET, "/api/warehouses", null, UNAUTHENTICATED, OK, OK, OK));
+                row(HttpMethod.GET, "/api/warehouses", null, UNAUTHENTICATED, OK, OK, OK),
+                // US2 (T025): phân, gỡ người và xem kho của một người chỉ Admin; MANAGER, STAFF ở đây
+                // không được phân vào kho ma trận nên bị 403 (người được phân: WarehouseScopeTest)
+                row(HttpMethod.GET, "/api/warehouses/{warehouse}", null, UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN),
+                row(HttpMethod.GET, "/api/warehouses/{warehouse}/members", null,
+                        UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN),
+                row(HttpMethod.PUT, "/api/admin/warehouses/{warehouse}/members/{target}", null,
+                        UNAUTHENTICATED, NO_CONTENT, FORBIDDEN, FORBIDDEN),
+                row(HttpMethod.DELETE, "/api/admin/warehouses/{warehouse}/members/{target}", null,
+                        UNAUTHENTICATED, NO_CONTENT, FORBIDDEN, FORBIDDEN),
+                row(HttpMethod.GET, "/api/admin/users/{target}/warehouses", null,
+                        UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN));
     }
 
     private static Arguments row(HttpMethod method, String path, String body, int anonymous, int admin, int manager,

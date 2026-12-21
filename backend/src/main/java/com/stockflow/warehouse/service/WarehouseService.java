@@ -4,7 +4,9 @@ import com.stockflow.common.error.ApiException;
 import com.stockflow.common.error.ErrorCode;
 import com.stockflow.common.persistence.UserRef;
 import com.stockflow.common.persistence.UserRefLookup;
+import com.stockflow.security.Caller;
 import com.stockflow.warehouse.domain.Warehouse;
+import com.stockflow.warehouse.domain.WarehouseAssignment;
 import com.stockflow.warehouse.domain.WarehouseStatus;
 import com.stockflow.warehouse.dto.CreateWarehouseRequest;
 import com.stockflow.warehouse.dto.UpdateWarehouseRequest;
@@ -22,13 +24,15 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Admin tạo và quản lý kho (US1, FR-001 đến FR-005). Đọc kho dùng chung cho mọi vai trò;
- * phạm vi theo kho của Quản lý kho và Nhân viên kho được thêm ở US2.
+ * Admin tạo và quản lý kho (US1, FR-001 đến FR-005). Đọc kho dùng chung cho mọi vai trò, theo phạm vi:
+ * Quản lý kho và Nhân viên kho chỉ thấy kho được phân (US2, FR-009, FR-010).
  */
 @Service
 public class WarehouseService {
@@ -38,13 +42,15 @@ public class WarehouseService {
     private final WarehouseRepository warehouses;
     private final List<WarehouseClosingCheck> closingChecks;
     private final UserRefLookup userRefs;
+    private final WarehouseAccessService access;
     private final Clock clock;
 
     public WarehouseService(WarehouseRepository warehouses, List<WarehouseClosingCheck> closingChecks,
-            UserRefLookup userRefs, Clock clock) {
+            UserRefLookup userRefs, WarehouseAccessService access, Clock clock) {
         this.warehouses = warehouses;
         this.closingChecks = closingChecks;
         this.userRefs = userRefs;
+        this.access = access;
         this.clock = clock;
     }
 
@@ -53,15 +59,20 @@ public class WarehouseService {
     }
 
     @Transactional(readOnly = true)
-    public Page<WarehouseView> list(WarehouseFilter filter, int page, int size) {
+    public Page<WarehouseView> list(Caller caller, WarehouseFilter filter, int page, int size) {
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         PageRequest pageable = PageRequest.of(Math.max(page, 0), safeSize, Sort.by("code"));
-        Page<Warehouse> result = warehouses.findAll(toSpecification(filter), pageable);
+        Specification<Warehouse> spec = toSpecification(filter);
+        if (!access.seesAllWarehouses(caller)) {
+            spec = spec.and(assignedTo(caller.id()));
+        }
+        Page<Warehouse> result = warehouses.findAll(spec, pageable);
         return new PageImpl<>(toViews(result.getContent()), pageable, result.getTotalElements());
     }
 
     @Transactional(readOnly = true)
-    public WarehouseView get(Long id) {
+    public WarehouseView get(Caller caller, Long id) {
+        access.requireReadable(caller, id);
         return toView(load(id));
     }
 
@@ -175,6 +186,16 @@ public class WarehouseService {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("status"), filter.status()));
         }
         return spec;
+    }
+
+    /** Lọc trong chính câu truy vấn (kể cả câu đếm của phân trang), không lấy hết rồi lọc ở Java (research R1). */
+    private static Specification<Warehouse> assignedTo(Long userId) {
+        return (root, query, cb) -> {
+            Subquery<Long> assigned = query.subquery(Long.class);
+            Root<WarehouseAssignment> a = assigned.from(WarehouseAssignment.class);
+            assigned.select(a.get("id").get("warehouseId")).where(cb.equal(a.get("id").get("userId"), userId));
+            return root.get("id").in(assigned);
+        };
     }
 
     private static String escapeLike(String value) {

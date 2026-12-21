@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import AppLayout from '../../shared/components/AppLayout.jsx';
+import { ROLE_LABELS, STATUS_LABELS } from '../../shared/roles.js';
 import { TextField, WarehouseStatus } from './WarehouseListPage.jsx';
 import {
   activateWarehouse,
+  assignMember,
   deactivateWarehouse,
   describeWarehouseError,
   getWarehouse,
+  listAssignableUsers,
+  listMembers,
+  unassignMember,
   updateWarehouse,
 } from './warehousesApi.js';
 
@@ -50,6 +55,12 @@ export default function WarehouseDetailPage() {
   function handleUpdated(updated, message) {
     setWarehouse(updated);
     setNotice(message);
+  }
+
+  // Phân hoặc gỡ người làm đổi số người được phân: tải lại kho để phần Thông tin khớp
+  function handleMembersChanged(message) {
+    setNotice(message);
+    load();
   }
 
   async function reload() {
@@ -110,6 +121,7 @@ export default function WarehouseDetailPage() {
             </dl>
           </section>
 
+          <MembersPanel warehouse={warehouse} onChanged={handleMembersChanged} />
           <EditForm key={revision} warehouse={warehouse} onUpdated={handleUpdated} onReload={reload} />
           <StatusPanel warehouse={warehouse} onUpdated={handleUpdated} />
         </>
@@ -270,6 +282,164 @@ function StatusPanel({ warehouse, onUpdated }) {
       >
         {saving ? 'Đang lưu…' : active ? 'Cho kho ngừng hoạt động' : 'Mở lại hoạt động'}
       </button>
+    </section>
+  );
+}
+
+// T030: Admin phân Quản lý kho, Nhân viên kho vào kho và gỡ ra (FR-006 đến FR-008, FR-011).
+function MembersPanel({ warehouse, onChanged }) {
+  const [members, setMembers] = useState(null);
+  const [candidates, setCandidates] = useState(null);
+  const [loadError, setLoadError] = useState('');
+  const [selected, setSelected] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoadError('');
+    Promise.all([listMembers(warehouse.id, controller.signal), listAssignableUsers(controller.signal)])
+      .then(([memberList, userList]) => {
+        setMembers(memberList);
+        setCandidates(userList);
+      })
+      .catch((err) => {
+        if (err.name !== 'AbortError') setLoadError(describeWarehouseError(err).message);
+      });
+    return () => controller.abort();
+  }, [warehouse.id, refresh]);
+
+  const memberIds = new Set((members ?? []).map((m) => m.userId));
+  const available = (candidates ?? []).filter((u) => !memberIds.has(u.id));
+
+  async function handleAssign(event) {
+    event.preventDefault();
+    if (busy) return;
+    if (!selected) {
+      setError('Vui lòng chọn một tài khoản để phân vào kho.');
+      return;
+    }
+    const user = available.find((u) => String(u.id) === selected);
+    setBusy(true);
+    setError('');
+    try {
+      await assignMember(warehouse.id, selected);
+      setSelected('');
+      setRefresh((r) => r + 1);
+      onChanged(`Đã phân ${user?.fullName ?? 'tài khoản'} vào kho ${warehouse.code}.`);
+    } catch (err) {
+      setError(describeWarehouseError(err).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleRemove(member) {
+    if (busy) return;
+    const question = `Gỡ ${member.fullName} khỏi kho ${warehouse.code}? Người này mất quyền xem kho ngay ở thao tác kế tiếp.`;
+    if (!window.confirm(question)) return;
+    setBusy(true);
+    setError('');
+    try {
+      await unassignMember(warehouse.id, member.userId);
+      setRefresh((r) => r + 1);
+      onChanged(`Đã gỡ ${member.fullName} khỏi kho ${warehouse.code}.`);
+    } catch (err) {
+      setError(describeWarehouseError(err).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="panel" aria-labelledby="members-title">
+      <h2 id="members-title" className="panel__title">
+        Người được phân
+      </h2>
+      <p className="panel__text">
+        Quản lý kho và Nhân viên kho chỉ thấy và thao tác trên kho họ được phân. Gỡ ra thì mất quyền ngay, không cần
+        chờ đăng nhập lại.
+      </p>
+
+      {loadError && (
+        <p className="alert" role="alert">
+          {loadError}
+        </p>
+      )}
+      {!members && !loadError && <p className="message">Đang tải danh sách người được phân…</p>}
+
+      {members && members.length === 0 && (
+        <p className="message">Chưa có ai được phân vào kho này. Chọn tài khoản bên dưới để thêm.</p>
+      )}
+
+      {members && members.length > 0 && (
+        <ul className="member-list" aria-label={`Người được phân vào kho ${warehouse.code}, sắp theo họ tên`}>
+          {members.map((m) => (
+            <li key={m.userId} className="member-list__item">
+              <div className="member-list__info">
+                <Link className="row-link" to={`/admin/users/${m.userId}`}>
+                  {m.fullName}
+                </Link>
+                {m.email && <span className="cell-sub">{m.email}</span>}
+                <span className="cell-sub">
+                  {ROLE_LABELS[m.role] ?? m.role} ·{' '}
+                  <span className={`status${m.status === 'LOCKED' ? ' status--locked' : ''}`}>
+                    {STATUS_LABELS[m.status] ?? m.status}
+                  </span>
+                </span>
+              </div>
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => handleRemove(m)}
+                disabled={busy}
+                aria-label={`Gỡ ${m.fullName} khỏi kho`}
+              >
+                Gỡ khỏi kho
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {error && (
+        <p className="alert" role="alert">
+          {error}
+        </p>
+      )}
+
+      {candidates && (
+        <form className="form form--inline" noValidate onSubmit={handleAssign}>
+          <div className="field field--grow">
+            <label htmlFor="assign-user">Thêm người vào kho</label>
+            <select
+              id="assign-user"
+              value={selected}
+              onChange={(event) => {
+                setSelected(event.target.value);
+                setError('');
+              }}
+              disabled={available.length === 0}
+            >
+              <option value="">
+                {available.length === 0 ? 'Mọi Quản lý kho, Nhân viên kho đã được phân' : 'Chọn tài khoản'}
+              </option>
+              {available.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.fullName} · {ROLE_LABELS[u.role]} · {u.email}
+                  {u.status === 'LOCKED' ? ' (đã khóa)' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="form__actions">
+            <button type="submit" className="btn btn--primary" disabled={busy || available.length === 0}>
+              {busy ? 'Đang lưu…' : 'Phân vào kho'}
+            </button>
+          </div>
+        </form>
+      )}
     </section>
   );
 }
