@@ -28,6 +28,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    /** Đường dẫn danh mục (contracts/warehouse-catalog-api.md): ghi chỉ dành cho MANAGER. */
+    static final String[] CATALOG_PATHS = {"/api/products/**", "/api/skus/**", "/api/suppliers/**"};
+
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, AuthErrorHandlers errorHandlers,
             JsonErrorWriter errorWriter, CookieProperties cookieProperties) throws Exception {
@@ -55,6 +58,10 @@ public class SecurityConfig {
                         // Chặn ở tầng filter, trước khi body được đọc và kiểm: người không đủ quyền luôn nhận 403,
                         // không dò được endpoint quản trị qua lỗi 400. @PreAuthorize trên controller là lớp thứ hai.
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        // Danh mục: mọi vai trò đọc, chỉ Quản lý kho ghi (FR-022, clarify Q1). Cùng lý do chặn ở filter.
+                        .requestMatchers(HttpMethod.POST, CATALOG_PATHS).hasRole("MANAGER")
+                        .requestMatchers(HttpMethod.PATCH, CATALOG_PATHS).hasRole("MANAGER")
+                        .requestMatchers(HttpMethod.DELETE, CATALOG_PATHS).hasRole("MANAGER")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs
                         .bearerTokenResolver(bearerTokenResolver())

@@ -6,6 +6,9 @@ import java.time.Instant;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.util.Map;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -21,6 +24,11 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    /** Tên ràng buộc unique trong V2__warehouse_catalog.sql → mã lỗi trùng mã (research R3). */
+    private static final Map<String, ErrorCode> UNIQUE_CODE_CONSTRAINTS = Map.of(
+            "warehouse_code_unique", ErrorCode.WAREHOUSE_CODE_TAKEN,
+            "sku_code_unique", ErrorCode.SKU_CODE_TAKEN);
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ErrorResponse> handleApi(ApiException ex, HttpServletRequest request) {
@@ -67,6 +75,36 @@ public class GlobalExceptionHandler {
                 List.of(new ErrorResponse.FieldError(field, "Giá trị không hợp lệ")), null, Instant.now(),
                 request.getRequestURI());
         return ResponseEntity.status(code.status()).body(body);
+    }
+
+    /** Hai người cùng sửa: version gửi lên đã cũ (FR-028, research R6). */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ResponseEntity<ErrorResponse> handleStale(HttpServletRequest request) {
+        return respond(ErrorCode.STALE_DATA, request);
+    }
+
+    /**
+     * Hai request tạo cùng mã song song thì service không bắt được, database thì có (SC-005).
+     * Chỉ đổi các ràng buộc mã đã biết; vi phạm khác là lỗi lập trình, trả 500.
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ResponseEntity<ErrorResponse> handleIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
+        for (Throwable t = ex; t != null; t = t.getCause()) {
+            String message = t.getMessage();
+            if (message == null) {
+                continue;
+            }
+            for (Map.Entry<String, ErrorCode> entry : UNIQUE_CODE_CONSTRAINTS.entrySet()) {
+                if (message.contains(entry.getKey())) {
+                    ErrorCode code = entry.getValue();
+                    ErrorResponse body = new ErrorResponse(code.name(), code.defaultMessage(),
+                            List.of(new ErrorResponse.FieldError("code", code.defaultMessage())), null,
+                            Instant.now(), request.getRequestURI());
+                    return ResponseEntity.status(code.status()).body(body);
+                }
+            }
+        }
+        return handleUnexpected(ex, request);
     }
 
     @ExceptionHandler(AccessDeniedException.class)

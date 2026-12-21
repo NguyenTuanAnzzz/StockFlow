@@ -44,31 +44,31 @@ cấp) → US5 (kho của tôi, cần phân công). US3 và US4 không phụ thu
 
 ### Tests nền tảng (viết trước, phải đỏ)
 
-- [ ] T003 [P] Test migration trong `BT/support/WarehouseCatalogSchemaTest.java`:
+- [X] T003 [P] Test migration trong `BT/support/WarehouseCatalogSchemaTest.java`:
   - chèn 2 kho cùng mã bị từ chối; chèn mã chữ thường bị CHECK từ chối (data-model.md `warehouse.code`);
   - chèn 2 SKU cùng mã bị từ chối (data-model.md `sku.code`);
   - chèn 2 dòng cùng `(warehouse_id, user_id)` bị từ chối (data-model.md `warehouse_assignment.warehouse_id`, `warehouse_assignment.user_id`);
   - `sku.search_text` của mã `RUNFAST-DEN-42` biến thể "Đen, size 42" là `runfast-den-42 den, size 42` (data-model.md `sku.search_text`);
   - `supplier.phone_digits` của `+84 912.345-678` là `84912345678` (data-model.md `supplier.phone_digits`)
-- [ ] T004 [P] Test ánh xạ lỗi trong `BT/common/error/ConflictMappingTest.java` dùng controller thử trong thư mục test (như `ValidationProbeController` có sẵn): ném `ObjectOptimisticLockingFailureException` → 409 `STALE_DATA`; vi phạm unique có tên ràng buộc mã kho → 409 `WAREHOUSE_CODE_TAKEN`, mã SKU → 409 `SKU_CODE_TAKEN` (contract mục "Mã lỗi mới", research R3, R6)
+- [X] T004 [P] Test ánh xạ lỗi trong `BT/common/error/ConflictMappingTest.java` dùng controller thử trong thư mục test (như `ValidationProbeController` có sẵn): ném `ObjectOptimisticLockingFailureException` → 409 `STALE_DATA`; vi phạm unique có tên ràng buộc mã kho → 409 `WAREHOUSE_CODE_TAKEN`, mã SKU → 409 `SKU_CODE_TAKEN` (contract mục "Mã lỗi mới", research R3, R6)
 
 ### Implementation nền tảng
 
-- [ ] T005 Viết migration `backend/src/main/resources/db/migration/V2__warehouse_catalog.sql`:
+- [X] T005 Viết migration `backend/src/main/resources/db/migration/V2__warehouse_catalog.sql`:
   - extension `unaccent`, `pg_trgm` và hàm `immutable_unaccent(text)`;
   - 5 bảng mới theo data-model.md, đủ mọi cột, CHECK, UNIQUE (đặt tên ràng buộc rõ ràng để T008 nhận ra), FK, cột sinh tự động;
   - index `warehouse_assignment(user_id)` và index GIN `gin_trgm_ops` trên `product.search_text`, `sku.search_text`, `supplier.search_text`.
 
   Làm T003 xanh.
-- [ ] T006 [P] Lớp cha `BE/common/persistence/AuditedEntity.java` (`@MappedSuperclass`). Ánh xạ 5 cột chung ở đầu data-model.md: `created_by`, `created_at`, `updated_by`, `updated_at`, `version` (`@Version`). Có hàm `markCreated(userId, now)` và `markUpdated(userId, now)` (research R7).
-- [ ] T007 [P] DTO `BE/common/persistence/UserRef.java` (`{ id, fullName }`) và truy vấn lấy họ tên theo danh sách id trong `BE/user/repository/AppUserRepository.java`, để trả `createdBy`, `updatedBy` không bị N+1 (contract "Đối tượng dùng chung")
-- [ ] T008 Mã lỗi: thêm vào `BE/common/error/ErrorCode.java` mọi mã trong contract mục "Mã lỗi mới". Trong `BE/common/error/GlobalExceptionHandler.java`:
+- [X] T006 [P] Lớp cha `BE/common/persistence/AuditedEntity.java` (`@MappedSuperclass`). Ánh xạ 5 cột chung ở đầu data-model.md: `created_by`, `created_at`, `updated_by`, `updated_at`, `version` (`@Version`). Có hàm `markCreated(userId, now)` và `markUpdated(userId, now)` (research R7).
+- [X] T007 [P] DTO `BE/common/persistence/UserRef.java` (`{ id, fullName }`) và truy vấn lấy họ tên theo danh sách id trong `BE/user/repository/AppUserRepository.java`, để trả `createdBy`, `updatedBy` không bị N+1 (contract "Đối tượng dùng chung")
+- [X] T008 Mã lỗi: thêm vào `BE/common/error/ErrorCode.java` mọi mã trong contract mục "Mã lỗi mới". Trong `BE/common/error/GlobalExceptionHandler.java`:
   - đổi `ObjectOptimisticLockingFailureException` thành `STALE_DATA`;
   - đổi `DataIntegrityViolationException` có tên ràng buộc unique của mã kho, mã SKU thành `WAREHOUSE_CODE_TAKEN`, `SKU_CODE_TAKEN`, kèm `fieldErrors` ở trường `code`.
 
   Làm T004 xanh.
-- [ ] T009 [P] Thêm `WAREHOUSE_ASSIGNED`, `WAREHOUSE_UNASSIGNED` vào `BE/audit/domain/SecurityEventType.java` (data-model.md `security_event` mục "Thêm 2 loại sự kiện") và nhãn tiếng Việt vào `EVENT_LABELS` trong `FE/shared/roles.js`
-- [ ] T010 Luật tầng filter trong `BE/security/SecurityConfig.java`: `POST`, `PATCH`, `DELETE` dưới `/api/products/**`, `/api/skus/**`, `/api/suppliers/**` chỉ cho `MANAGER`, đặt trước `anyRequest()`, để người không đủ quyền nhận 403 trước khi body được kiểm (contract mục "Sản phẩm và SKU"). `/api/admin/**` đã có từ tính năng 1.
+- [X] T009 [P] Thêm `WAREHOUSE_ASSIGNED`, `WAREHOUSE_UNASSIGNED` vào `BE/audit/domain/SecurityEventType.java` (data-model.md `security_event` mục "Thêm 2 loại sự kiện") và nhãn tiếng Việt vào `EVENT_LABELS` trong `FE/shared/roles.js`
+- [X] T010 Luật tầng filter trong `BE/security/SecurityConfig.java`: `POST`, `PATCH`, `DELETE` dưới `/api/products/**`, `/api/skus/**`, `/api/suppliers/**` chỉ cho `MANAGER`, đặt trước `anyRequest()`, để người không đủ quyền nhận 403 trước khi body được kiểm (contract mục "Sản phẩm và SKU"). `/api/admin/**` đã có từ tính năng 1.
 
 **Checkpoint**: T003, T004 xanh; toàn bộ test tính năng 1 vẫn xanh (migration V2 không phá V1).
 

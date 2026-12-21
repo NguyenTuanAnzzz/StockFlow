@@ -2,7 +2,7 @@ package com.stockflow.common.error;
 
 import org.springframework.http.HttpStatus;
 
-/** Mọi mã lỗi trả về client (contracts/auth-api.md). */
+/** Mọi mã lỗi trả về client (contracts/auth-api.md, contracts/warehouse-catalog-api.md). */
 public enum ErrorCode {
 
     VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "Dữ liệu gửi lên không hợp lệ"),
@@ -23,9 +23,19 @@ public enum ErrorCode {
 
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy người dùng"),
     NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy đường dẫn"),
+    WAREHOUSE_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy kho"),
+    PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy sản phẩm"),
+    SKU_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy SKU"),
+    SUPPLIER_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy nhà cung cấp"),
 
     EMAIL_TAKEN(HttpStatus.CONFLICT, "Email đã được sử dụng"),
     ADMIN_PROTECTED(HttpStatus.CONFLICT, "Không thể thực hiện thao tác này với tài khoản Admin"),
+    WAREHOUSE_CODE_TAKEN(HttpStatus.CONFLICT, "Mã kho đã được sử dụng"),
+    SKU_CODE_TAKEN(HttpStatus.CONFLICT, "Mã SKU đã được sử dụng"),
+    WAREHOUSE_NOT_EMPTY(HttpStatus.CONFLICT, "Chưa thể ngừng hoạt động kho"),
+    SKU_IN_USE(HttpStatus.CONFLICT, "SKU đã có trên chứng từ, không thể đổi mã, đơn vị tính hoặc xóa"),
+    PRODUCT_HAS_SKUS(HttpStatus.CONFLICT, "Sản phẩm còn SKU, hãy xóa SKU trước"),
+    STALE_DATA(HttpStatus.CONFLICT, "Dữ liệu đã được người khác thay đổi, hãy tải lại"),
 
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Có lỗi xảy ra, vui lòng thử lại");
 

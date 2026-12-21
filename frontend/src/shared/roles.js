@@ -26,4 +26,6 @@ export const EVENT_LABELS = {
   USER_LOCKED: 'Khóa tài khoản',
   USER_UNLOCKED: 'Mở khóa tài khoản',
   LOGOUT_ALL: 'Đăng xuất khỏi mọi thiết bị',
+  WAREHOUSE_ASSIGNED: 'Phân vào kho',
+  WAREHOUSE_UNASSIGNED: 'Gỡ khỏi kho',
 };
