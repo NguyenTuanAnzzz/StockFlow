@@ -9,6 +9,7 @@ import './AppLayout.css';
 // quyền thật vẫn do server kiểm (FR-021). Tính năng sau thêm mục cho Quản lý kho và Nhân viên kho.
 const NAV = [
   { to: '/', label: 'Trang chính', end: true, roles: ['ADMIN', 'MANAGER', 'STAFF'] },
+  { to: '/admin/warehouses', label: 'Kho', roles: ['ADMIN'] },
   { to: '/admin/users', label: 'Tài khoản', roles: ['ADMIN'] },
   { to: '/admin/security-events', label: 'Nhật ký bảo mật', roles: ['ADMIN'] },
 ];

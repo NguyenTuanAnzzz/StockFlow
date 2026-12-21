@@ -82,7 +82,7 @@ cấp) → US5 (kho của tôi, cần phân công). US3 và US4 không phụ thu
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T011 [P] [US1] Test `BT/warehouse/AdminWarehouseApiTest.java`:
+- [X] T011 [P] [US1] Test `BT/warehouse/AdminWarehouseApiTest.java`:
   - **Tạo:** tạo kho được 201, mã `dn01` lưu thành `DN01`, có `createdBy` (FR-001, FR-027); mã trùng không phân biệt hoa thường → 409 `WAREHOUSE_CODE_TAKEN`.
   - **Tạo song song:** 2 luồng tạo cùng mã thì đúng một luồng thành công (SC-005).
   - **Validate:** mã sai định dạng, tên hoặc địa chỉ rỗng hay quá dài → 400 đúng `fieldErrors`.
@@ -90,38 +90,38 @@ cấp) → US5 (kho của tôi, cần phân công). US3 và US4 không phụ thu
   - **Đổi trạng thái:** `deactivate`, `activate` gọi 2 lần vẫn 200 và giữ trạng thái (FR-003).
   - **Đóng kho bị chặn:** đăng ký một bean `WarehouseClosingCheck` giả trả lý do "còn 3 phiếu nháp" → `deactivate` trả 409 `WAREHOUSE_NOT_EMPTY` và `message` chứa lý do (FR-003a, research R4).
   - **Kho không tồn tại:** Admin gọi → 404 `WAREHOUSE_NOT_FOUND`.
-- [ ] T012 [P] [US1] Thêm dòng vào bảng `BT/security/PermissionMatrixTest.java` cho `POST /api/admin/warehouses`, `PATCH /api/admin/warehouses/{id}`, `POST .../deactivate`, `POST .../activate` (khách 401, Admin 2xx, MANAGER và STAFF 403, FR-005) và `GET /api/warehouses` (khách 401, mọi vai trò 200)
+- [X] T012 [P] [US1] Thêm dòng vào bảng `BT/security/PermissionMatrixTest.java` cho `POST /api/admin/warehouses`, `PATCH /api/admin/warehouses/{id}`, `POST .../deactivate`, `POST .../activate` (khách 401, Admin 2xx, MANAGER và STAFF 403, FR-005) và `GET /api/warehouses` (khách 401, mọi vai trò 200)
 
 ### Implementation for User Story 1
 
-- [ ] T013 [P] [US1] Entity `BE/warehouse/domain/Warehouse.java` (kế thừa `AuditedEntity`), `BE/warehouse/domain/WarehouseStatus.java`, `BE/warehouse/repository/WarehouseRepository.java`. Ánh xạ data-model.md `warehouse.id`, `warehouse.code`, `warehouse.name`, `warehouse.address`, `warehouse.status`
-- [ ] T014 [P] [US1] Interface `BE/warehouse/service/WarehouseClosingCheck.java`, có `List<String> blockers(Long warehouseId)` (research R4); tính năng 2 chưa có bean nào cài nó
-- [ ] T015 [P] [US1] DTO trong `BE/warehouse/dto/`:
+- [X] T013 [P] [US1] Entity `BE/warehouse/domain/Warehouse.java` (kế thừa `AuditedEntity`), `BE/warehouse/domain/WarehouseStatus.java`, `BE/warehouse/repository/WarehouseRepository.java`. Ánh xạ data-model.md `warehouse.id`, `warehouse.code`, `warehouse.name`, `warehouse.address`, `warehouse.status`
+- [X] T014 [P] [US1] Interface `BE/warehouse/service/WarehouseClosingCheck.java`, có `List<String> blockers(Long warehouseId)` (research R4); tính năng 2 chưa có bean nào cài nó
+- [X] T015 [P] [US1] DTO trong `BE/warehouse/dto/`:
   - `CreateWarehouseRequest`: chuẩn hóa mã (trim, chữ hoa) rồi validate theo data-model.md `warehouse.code`, `warehouse.name`, `warehouse.address`;
   - `UpdateWarehouseRequest`: `name`, `address`, `version`, không có `code`;
   - `WarehouseView`: theo contract.
-- [ ] T016 [US1] `BE/warehouse/service/WarehouseService.java`:
+- [X] T016 [US1] `BE/warehouse/service/WarehouseService.java`:
   - tạo: kiểm trùng trước, unique ở database là lớp cuối;
   - sửa có `version`;
   - `deactivate` gọi mọi `WarehouseClosingCheck` và gom lý do; `activate`; cả hai idempotent;
   - danh sách có `q` (mã, tên), `status`, chia trang sắp theo mã; chi tiết.
 
   Ghi người tạo, người sửa từ `CurrentUser`.
-- [ ] T017 [US1] Controller:
+- [X] T017 [US1] Controller:
   - `BE/warehouse/controller/AdminWarehouseController.java` (`/api/admin/warehouses`, 4 endpoint quản trị kho trong contract);
   - `BE/warehouse/controller/WarehouseController.java` (`GET /api/warehouses`, `GET /api/warehouses/{id}`; tạm thời mọi vai trò thấy mọi kho, US2 thêm phạm vi).
 
   Làm T011, T012 xanh.
-- [ ] T018 [P] [US1] Frontend `FE/features/warehouses/warehousesApi.js` (gọi mọi endpoint kho của contract) và hàm `describeWarehouseError` đổi mã lỗi thành câu tiếng Việt
-- [ ] T019 [US1] Frontend `FE/features/warehouses/WarehouseListPage.jsx` (Admin):
+- [X] T018 [P] [US1] Frontend `FE/features/warehouses/warehousesApi.js` (gọi mọi endpoint kho của contract) và hàm `describeWarehouseError` đổi mã lỗi thành câu tiếng Việt
+- [X] T019 [US1] Frontend `FE/features/warehouses/WarehouseListPage.jsx` (Admin):
   - danh sách có tìm kiếm, lọc trạng thái, chia trang, nhãn "Đang hoạt động" / "Ngừng hoạt động";
   - form tạo kho báo lỗi dưới từng ô (FR-029).
-- [ ] T020 [US1] Frontend `FE/features/warehouses/WarehouseDetailPage.jsx` (Admin):
+- [X] T020 [US1] Frontend `FE/features/warehouses/WarehouseDetailPage.jsx` (Admin):
   - xem và sửa tên, địa chỉ; mã chỉ đọc;
   - nút ngừng hoặc mở hoạt động, có hộp xác nhận; `WAREHOUSE_NOT_EMPTY` hiện lý do;
   - `STALE_DATA` hiện thông báo kèm nút "Tải lại" (research R11);
   - người tạo, người sửa, thời điểm (FR-027).
-- [ ] T021 [US1] Thêm route `/admin/warehouses`, `/admin/warehouses/:id` (chỉ ADMIN) trong `FE/App.jsx` và mục menu "Kho" cho Admin trong `FE/shared/components/AppLayout.jsx`
+- [X] T021 [US1] Thêm route `/admin/warehouses`, `/admin/warehouses/:id` (chỉ ADMIN) trong `FE/routes/AppRoutes.jsx` và mục menu "Kho" cho Admin trong `FE/shared/components/AppLayout.jsx`
 
 **Checkpoint**: Admin quản lý được kho; quickstart #1–#4, #11 chạy được.
 
@@ -230,7 +230,7 @@ cấp) → US5 (kho của tôi, cần phân công). US3 và US4 không phụ thu
   - **Bảng SKU:** thêm, sửa, xóa, ngừng; ô mã và đơn vị tính bị khóa khi `used=true`; nhãn "Không dùng được cho chứng từ mới" khi `usable=false`.
   - **Lỗi:** `STALE_DATA` có nút tải lại.
   - **Chỉ xem:** Admin và STAFF chỉ xem, không có nút sửa (FR-022).
-- [ ] T046 [US3] Thêm route `/catalog/products`, `/catalog/products/:id` (mọi vai trò) trong `FE/App.jsx` và mục menu "Sản phẩm" trong `FE/shared/components/AppLayout.jsx`
+- [ ] T046 [US3] Thêm route `/catalog/products`, `/catalog/products/:id` (mọi vai trò) trong `FE/routes/AppRoutes.jsx` và mục menu "Sản phẩm" trong `FE/shared/components/AppLayout.jsx`
 
 **Checkpoint**: danh mục sản phẩm, SKU hoạt động; quickstart #12–#17 chạy được.
 
@@ -257,7 +257,7 @@ cấp) → US5 (kho của tôi, cần phân công). US3 và US4 không phụ thu
 - [ ] T050 [P] [US4] DTO `BE/catalog/dto/CreateSupplierRequest.java`, `UpdateSupplierRequest.java` (validate theo data-model.md `supplier.name`, `supplier.phone`, `supplier.address`), `SupplierView.java`
 - [ ] T051 [US4] `BE/catalog/service/SupplierService.java` và `BE/catalog/controller/SupplierController.java` (`/api/suppliers`, không có DELETE). Làm T047, T048 xanh
 - [ ] T052 [P] [US4] Frontend: thêm hàm nhà cung cấp vào `FE/features/catalog/catalogApi.js`; `FE/features/catalog/SupplierListPage.jsx` (tìm kiếm chờ 300 ms, lọc trạng thái, form tạo chỉ MANAGER); `FE/features/catalog/SupplierDetailPage.jsx` (sửa, ngừng hoặc mở, `STALE_DATA`, chỉ xem với Admin và STAFF)
-- [ ] T053 [US4] Thêm route `/catalog/suppliers`, `/catalog/suppliers/:id` trong `FE/App.jsx` và mục menu "Nhà cung cấp" trong `FE/shared/components/AppLayout.jsx`
+- [ ] T053 [US4] Thêm route `/catalog/suppliers`, `/catalog/suppliers/:id` trong `FE/routes/AppRoutes.jsx` và mục menu "Nhà cung cấp" trong `FE/shared/components/AppLayout.jsx`
 
 **Checkpoint**: quickstart #18, #19 chạy được.
 
@@ -279,7 +279,7 @@ này chỉ có frontend.
   - danh sách người cùng kho (họ tên, vai trò; không có email, FR-014);
   - trạng thái rỗng "Bạn chưa được phân vào kho nào, hãy liên hệ Admin" (US2 kịch bản 1);
   - có trạng thái đang tải và trạng thái lỗi.
-- [ ] T055 [US5] Thêm route `/my-warehouses` (MANAGER, STAFF) trong `FE/App.jsx` và mục menu "Kho của tôi" trong `FE/shared/components/AppLayout.jsx`
+- [ ] T055 [US5] Thêm route `/my-warehouses` (MANAGER, STAFF) trong `FE/routes/AppRoutes.jsx` và mục menu "Kho của tôi" trong `FE/shared/components/AppLayout.jsx`
 
 **Checkpoint**: quickstart #6, #7 chạy được trên giao diện.
 
@@ -287,7 +287,7 @@ này chỉ có frontend.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T056 Sửa `BT/common/OpenApiContractTest.java` để đọc bảng endpoint của cả `specs/001-auth-rbac/contracts/auth-api.md` và `specs/002-warehouse-catalog/contracts/warehouse-catalog-api.md`; `/v3/api-docs` phải khớp hợp của hai bảng (contract mục "Tài liệu sống")
+- [ ] T056 (Phần "tập con" đã làm sớm ở Phase 3 để test hợp đồng không vỡ khi thêm endpoint kho; còn lại: siết thành bằng nhau.) Sửa `BT/common/OpenApiContractTest.java` để đọc bảng endpoint của cả `specs/001-auth-rbac/contracts/auth-api.md` và `specs/002-warehouse-catalog/contracts/warehouse-catalog-api.md`; `/v3/api-docs` phải khớp hợp của hai bảng (contract mục "Tài liệu sống")
 - [ ] T057 [P] Kiểm `BE/common/config/OpenApiConfig.java`: bảng mã lỗi trong Swagger có đủ mã mới (sinh từ `ErrorCode` nên tự có); test `descriptionListsEveryErrorCode` vẫn xanh
 - [ ] T058 [P] Cập nhật `README.md`: bảng trạng thái tính năng 2 là "Xong", thêm mô tả ngắn, liên kết tài liệu `specs/002-warehouse-catalog/`
 - [ ] T059 Chạy toàn bộ `mvnw test` xanh, `npm run build` thành công, bấm giờ SC-003 (một sản phẩm kèm 3 SKU dưới 2 phút) và SC-006 (trả lời "người này ở kho nào, ai phân, lúc nào" dưới 1 phút), và thực hiện 20 kịch bản trong `specs/002-warehouse-catalog/quickstart.md` cùng phép đo SC-004; ghi kết quả vào cột ghi chú của quickstart.md

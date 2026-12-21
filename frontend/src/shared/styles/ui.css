@@ -343,3 +343,32 @@
 .data-table--wide {
   min-width: 860px;
 }
+
+/* Kho ngừng hoạt động: chữ xám đậm (#4b5563 trên trắng 7.56:1), luôn kèm chữ "Ngừng hoạt động" */
+.status--inactive {
+  color: var(--color-text-muted);
+}
+
+/* Mã kho, mã SKU: chữ đều nét để phân biệt O với 0, I với 1 khi đọc và đối chiếu mã */
+.code {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.9375em;
+}
+
+/* Form tạo nằm trên bộ lọc: tách khỏi bộ lọc bên dưới */
+.panel--spaced {
+  margin-bottom: var(--space-6);
+}
+
+/* Thông báo lỗi kèm nút xử lý (ví dụ "Tải lại" khi người khác vừa sửa) */
+.alert--action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.alert--action p {
+  margin: 0;
+}

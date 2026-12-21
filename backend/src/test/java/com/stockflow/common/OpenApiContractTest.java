@@ -21,10 +21,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/** T066 (constitution IV): /v3/api-docs phải khớp bảng endpoint trong contracts/auth-api.md, cả hai chiều. */
+/**
+ * T066 (constitution IV): /v3/api-docs phải khớp bảng endpoint trong các file contract.
+ * Tính năng 2 đang làm dở: mọi endpoint trong Swagger phải có trong contract 1 hoặc 2, contract 1 phải có đủ.
+ * T056 (cuối tính năng 2) siết lại thành khớp cả hai chiều với cả hai file.
+ */
 class OpenApiContractTest extends IntegrationTestBase {
 
     private static final Path CONTRACT = Path.of("..", "specs", "001-auth-rbac", "contracts", "auth-api.md");
+    private static final Path CONTRACT_WAREHOUSE = Path.of("..", "specs", "002-warehouse-catalog", "contracts",
+            "warehouse-catalog-api.md");
     private static final Pattern ROW = Pattern.compile("^\\| (GET|POST|PATCH|PUT|DELETE) \\| `([^`]+)`");
 
     @Autowired
@@ -40,8 +46,12 @@ class OpenApiContractTest extends IntegrationTestBase {
     }
 
     private static Set<String> contractEndpoints() throws Exception {
+        return contractEndpoints(CONTRACT);
+    }
+
+    private static Set<String> contractEndpoints(Path file) throws Exception {
         Set<String> endpoints = new TreeSet<>();
-        for (String line : Files.readAllLines(CONTRACT, StandardCharsets.UTF_8)) {
+        for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
             Matcher m = ROW.matcher(line);
             if (m.find()) {
                 endpoints.add(m.group(1) + " " + m.group(2));
@@ -66,8 +76,15 @@ class OpenApiContractTest extends IntegrationTestBase {
     @Test
     void apiDocsListExactlyTheContractEndpoints() throws Exception {
         Set<String> contract = contractEndpoints();
+        Set<String> warehouseContract = contractEndpoints(CONTRACT_WAREHOUSE);
         assertThat(contract).as("đọc được bảng endpoint trong contract").hasSizeGreaterThanOrEqualTo(15);
-        assertThat(documentedEndpoints()).isEqualTo(contract);
+        assertThat(warehouseContract).as("đọc được bảng endpoint contract tính năng 2").hasSize(30);
+
+        Set<String> allowed = new TreeSet<>(contract);
+        allowed.addAll(warehouseContract);
+        Set<String> documented = documentedEndpoints();
+        assertThat(documented).as("không có endpoint ngoài contract").isSubsetOf(allowed);
+        assertThat(documented).as("contract tính năng 1 có đủ").containsAll(contract);
     }
 
     @Test

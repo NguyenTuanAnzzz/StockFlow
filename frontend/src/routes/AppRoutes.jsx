@@ -6,6 +6,8 @@ import CreateUserPage from '../features/users/CreateUserPage.jsx';
 import UserDetailPage from '../features/users/UserDetailPage.jsx';
 import UserListPage from '../features/users/UserListPage.jsx';
 import SecurityLogPage from '../features/users/SecurityLogPage.jsx';
+import WarehouseDetailPage from '../features/warehouses/WarehouseDetailPage.jsx';
+import WarehouseListPage from '../features/warehouses/WarehouseListPage.jsx';
 import RequireAuth, { CHANGE_PASSWORD_PATH } from './RequireAuth.jsx';
 import RequireRole from './RequireRole.jsx';
 
@@ -43,6 +45,8 @@ export default function AppRoutes() {
       <Route path="/admin/users/new" element={adminOnly(<CreateUserPage />)} />
       <Route path="/admin/users/:id" element={adminOnly(<UserDetailPage />)} />
       <Route path="/admin/security-events" element={adminOnly(<SecurityLogPage />)} />
+      <Route path="/admin/warehouses" element={adminOnly(<WarehouseListPage />)} />
+      <Route path="/admin/warehouses/:id" element={adminOnly(<WarehouseDetailPage />)} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

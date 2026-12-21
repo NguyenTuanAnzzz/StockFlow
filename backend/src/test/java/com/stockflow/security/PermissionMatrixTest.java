@@ -36,12 +36,18 @@ class PermissionMatrixTest extends IntegrationTestBase {
     private long managerId;
     private long staffId;
     private long targetId;
+    private long warehouseId;
 
     @BeforeEach
     void users() {
         managerId = createUser(uniqueEmail("matrix-manager"), DEFAULT_PASSWORD, "MANAGER");
         staffId = createUser(uniqueEmail("matrix-staff"), DEFAULT_PASSWORD, "STAFF");
         targetId = createUser(uniqueEmail("matrix-target"), DEFAULT_PASSWORD, "STAFF");
+        String code = "MX-" + Long.toString(System.nanoTime(), 36).toUpperCase();
+        warehouseId = jdbc.queryForObject("""
+                insert into warehouse (code, name, address, created_by, created_at, updated_by, updated_at)
+                values (?, 'Kho ma trận', 'Địa chỉ', ?, now(), ?, now()) returning id
+                """, Long.class, code.substring(0, Math.min(code.length(), 20)), adminId(), adminId());
     }
 
     static Stream<Arguments> matrix() {
@@ -63,7 +69,16 @@ class PermissionMatrixTest extends IntegrationTestBase {
                 row(HttpMethod.GET, "/api/admin/security-events", null, UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN),
                 // US4 (T059): đăng xuất mở cho mọi người; đăng xuất mọi thiết bị cần đăng nhập
                 row(HttpMethod.POST, "/api/auth/logout", null, NO_CONTENT, NO_CONTENT, NO_CONTENT, NO_CONTENT),
-                row(HttpMethod.POST, "/api/auth/logout-all", null, UNAUTHENTICATED, NO_CONTENT, NO_CONTENT, NO_CONTENT));
+                row(HttpMethod.POST, "/api/auth/logout-all", null, UNAUTHENTICATED, NO_CONTENT, NO_CONTENT, NO_CONTENT),
+                // Tính năng 2, US1 (T012): chỉ Admin tạo, sửa, đổi trạng thái kho (FR-005)
+                row(HttpMethod.POST, "/api/admin/warehouses", "{}", UNAUTHENTICATED, BAD_REQUEST, FORBIDDEN, FORBIDDEN),
+                row(HttpMethod.PATCH, "/api/admin/warehouses/{warehouse}", "{}",
+                        UNAUTHENTICATED, BAD_REQUEST, FORBIDDEN, FORBIDDEN),
+                row(HttpMethod.POST, "/api/admin/warehouses/{warehouse}/deactivate", null,
+                        UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN),
+                row(HttpMethod.POST, "/api/admin/warehouses/{warehouse}/activate", null,
+                        UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN),
+                row(HttpMethod.GET, "/api/warehouses", null, UNAUTHENTICATED, OK, OK, OK));
     }
 
     private static Arguments row(HttpMethod method, String path, String body, int anonymous, int admin, int manager,
@@ -83,7 +98,8 @@ class PermissionMatrixTest extends IntegrationTestBase {
 
     private void expect(HttpMethod method, String path, String body, RequestPostProcessor who, int expected)
             throws Exception {
-        MockHttpServletRequestBuilder req = request(method, path.replace("{target}", String.valueOf(targetId)));
+        MockHttpServletRequestBuilder req = request(method, path.replace("{target}", String.valueOf(targetId))
+                .replace("{warehouse}", String.valueOf(warehouseId)));
         if (body != null) {
             req.contentType(MediaType.APPLICATION_JSON).content(body);
         }
