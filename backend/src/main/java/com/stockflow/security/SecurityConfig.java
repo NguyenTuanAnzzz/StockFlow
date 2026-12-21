@@ -15,6 +15,7 @@ import org.springframework.security.oauth2.server.resource.web.BearerTokenResolv
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -29,8 +30,17 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, AuthErrorHandlers errorHandlers,
-            JsonErrorWriter errorWriter) throws Exception {
+            JsonErrorWriter errorWriter, CookieProperties cookieProperties) throws Exception {
         http
+                .headers(headers -> headers.httpStrictTransportSecurity(hsts -> {
+                    // T068 (FR-036): COOKIE_SECURE=true nghĩa là đang chạy sau HTTPS. Gửi HSTS cho mọi request vì
+                    // TLS thường kết thúc ở reverse proxy, ứng dụng chỉ thấy http. Local thì tắt hẳn.
+                    if (cookieProperties.secure()) {
+                        hsts.requestMatcher(AnyRequestMatcher.INSTANCE).includeSubDomains(true).maxAgeInSeconds(31_536_000);
+                    } else {
+                        hsts.disable();
+                    }
+                }))
                 // CsrfFilter mặc định của Spring dựa vào session; dự án dùng CsrfTokenFilter riêng
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())

@@ -13,6 +13,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class CsrfController {
 
     public record CsrfResponse(String csrfToken) {
+        /** Spring in giá trị trả về ở log DEBUG; không để lọt mã CSRF (FR-033). */
+        @Override
+        public String toString() {
+            return "CsrfResponse[csrfToken=***]";
+        }
     }
 
     private final CsrfTokenService csrfTokenService;

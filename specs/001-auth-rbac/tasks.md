@@ -207,11 +207,11 @@ trước khi dùng) → US2 (Admin quản lý tài khoản) → US6 (phân quy�
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T065 [P] Test `BT/security/NoSecretsInLogsTest.java`: chạy luồng đăng nhập, đổi, đặt lại mật khẩu với log được bắt lại; không dòng log hay `security_event.detail` nào chứa mật khẩu, refresh token, access token, mã CSRF (FR-033)
-- [ ] T066 [P] Cấu hình Swagger `BE/common/config/OpenApiConfig.java` (bearer auth, mô tả mã lỗi); đối chiếu `/v3/api-docs` khớp contracts/auth-api.md (constitution IV)
-- [ ] T067 [P] Cập nhật `README.md` ở gốc repo: giới thiệu StockFlow, cách chạy theo quickstart.md, liên kết spec/plan
-- [ ] T068 Triển khai qua HTTPS (sau T067, cùng sửa `README.md`) (FR-036): thêm mục "Triển khai" vào `README.md` (bắt buộc HTTPS, `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=None` khi khác domain) và bật header HSTS khi `COOKIE_SECURE=true` trong `BE/security/SecurityConfig.java`
-- [ ] T069 Chạy toàn bộ `mvnw test` xanh và thực hiện 17 kịch bản trong quickstart.md, đo thêm thời gian từ lúc bấm đăng nhập đến khi có phản hồi phải dưới 2 giây (SC-001); ghi kết quả vào `specs/001-auth-rbac/quickstart.md` (cột ghi chú)
+- [x] T065 [P] Test `BT/security/NoSecretsInLogsTest.java`: chạy luồng đăng nhập, đổi, đặt lại mật khẩu với log được bắt lại; không dòng log hay `security_event.detail` nào chứa mật khẩu, refresh token, access token, mã CSRF (FR-033)
+- [x] T066 [P] Cấu hình Swagger `BE/common/config/OpenApiConfig.java` (bearer auth, mô tả mã lỗi); đối chiếu `/v3/api-docs` khớp contracts/auth-api.md (constitution IV)
+- [x] T067 [P] Cập nhật `README.md` ở gốc repo: giới thiệu StockFlow, cách chạy theo quickstart.md, liên kết spec/plan
+- [x] T068 Triển khai qua HTTPS (sau T067, cùng sửa `README.md`) (FR-036): thêm mục "Triển khai" vào `README.md` (bắt buộc HTTPS, `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=None` khi khác domain) và bật header HSTS khi `COOKIE_SECURE=true` trong `BE/security/SecurityConfig.java`
+- [x] T069 Chạy toàn bộ `mvnw test` xanh và thực hiện 17 kịch bản trong quickstart.md, đo thêm thời gian từ lúc bấm đăng nhập đến khi có phản hồi phải dưới 2 giây (SC-001); ghi kết quả vào `specs/001-auth-rbac/quickstart.md` (cột ghi chú)
 
 ---
 

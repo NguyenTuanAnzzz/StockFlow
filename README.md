@@ -1,0 +1,116 @@
+# StockFlow
+
+Hệ thống quản lý tồn kho cho công ty có nhiều kho. Mục tiêu là biết chính xác tồn kho từng mặt hàng ở từng kho,
+và mọi thay đổi tồn kho đều truy được ai làm, lúc nào, ở kho nào. Hệ thống không xử lý tiền: không giá, không hóa
+đơn, không công nợ.
+
+Dự án làm theo Spec-Driven Development với [GitHub Spec Kit](https://github.com/github/spec-kit): mỗi tính năng có
+spec, plan và danh sách task trước khi viết code, test viết trước code.
+
+## Trạng thái
+
+| # | Tính năng | Trạng thái |
+|---|---|---|
+| 1 | Xác thực và phân quyền (Admin, Quản lý kho, Nhân viên kho) | Xong |
+| 2 | Kho, phân người vào kho, danh mục sản phẩm, SKU, nhà cung cấp | Chưa làm |
+| 3 | Nhập kho, xuất kho, thẻ kho | Chưa làm |
+| 4 | Chuyển kho | Chưa làm |
+| 5 | Mức tối thiểu, đề xuất nhập hàng tự động, đơn mua hàng | Chưa làm |
+| 6 | Kiểm kê | Chưa làm |
+| 7 | Báo cáo | Chưa làm |
+| 8 | Cập nhật thời gian thực (WebSocket) | Chưa làm |
+
+Tính năng 1 gồm:
+
+- Đăng nhập bằng email và mật khẩu; tạm chặn 15 phút sau 5 lần sai liên tiếp.
+- Admin tạo tài khoản với mật khẩu tạm; người dùng bắt buộc đổi mật khẩu ở lần đăng nhập đầu.
+- Đổi mật khẩu, Admin đặt lại mật khẩu, khóa và mở khóa tài khoản.
+- Đăng xuất trên thiết bị này hoặc trên mọi thiết bị.
+- Phân quyền theo vai trò, kiểm ở server; bảng test phân quyền phủ mọi endpoint cho từng vai trò.
+- Nhật ký bảo mật: đăng nhập, sai mật khẩu, đổi vai trò, khóa tài khoản..., lọc theo người, loại và thời gian.
+
+## Công nghệ
+
+- **Backend:** Java 17, Spring Boot 3.5, Spring Security (OAuth2 Resource Server, JWT), Spring Data JPA, Flyway,
+  PostgreSQL 16. Test bằng JUnit 5, MockMvc, Testcontainers.
+- **Frontend:** React 18, React Router, Vite.
+
+Thiết kế phiên đăng nhập:
+
+- Access token là JWT sống 15 phút, chỉ giữ trong bộ nhớ của trang, không lưu vào localStorage.
+- Refresh token sống 7 ngày, nằm trong cookie httpOnly với Path `/api/auth`; database chỉ lưu mã băm SHA-256, nên
+  lộ database cũng không dùng được token. Đăng xuất, đổi mật khẩu, khóa tài khoản đều xóa token khỏi database.
+- Mọi `POST /api/auth/*` cần header `X-CSRF-Token` trùng với cookie `csrf_token` (double-submit).
+
+## Chạy trên máy
+
+Cần có Java 17 trở lên, Node 20 trở lên và Docker Desktop đang chạy.
+
+1. Tạo database (PostgreSQL ở cổng 5433):
+
+   ```
+   docker compose up -d
+   ```
+
+2. Sao chép `backend/.env.example` thành `backend/.env` rồi điền giá trị. File `.env` không được commit.
+   `JWT_SECRET` phải là chuỗi ngẫu nhiên dài ít nhất 32 byte. Admin đầu tiên được tạo từ `BOOTSTRAP_ADMIN_EMAIL`
+   và `BOOTSTRAP_ADMIN_PASSWORD`, và phải đổi mật khẩu ở lần đăng nhập đầu.
+
+3. Chạy backend (cổng 8080):
+
+   ```
+   cd backend
+   ./mvnw spring-boot:run
+   ```
+
+   Trên Windows dùng `mvnw.cmd spring-boot:run`.
+
+4. Chạy frontend (cổng 5173, tự chuyển `/api` sang backend):
+
+   ```
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+5. Mở http://localhost:5173 và đăng nhập bằng Admin đầu tiên. Tài liệu API ở
+   http://localhost:8080/swagger-ui.html.
+
+Chạy test backend (cần Docker vì Testcontainers tự bật PostgreSQL riêng):
+
+```
+cd backend
+./mvnw test
+```
+
+Các kịch bản kiểm tra bằng tay nằm trong [quickstart.md](specs/001-auth-rbac/quickstart.md).
+
+## Triển khai
+
+Khi đưa lên server thật, ứng dụng **bắt buộc chạy qua HTTPS** (FR-036): access token, refresh token và mật khẩu đi
+trong request, nên HTTP thường để lộ chúng trên đường truyền.
+
+| Biến | Giá trị khi triển khai | Vì sao |
+|---|---|---|
+| `COOKIE_SECURE` | `true` | Cookie chỉ gửi qua HTTPS. Đồng thời backend gửi header HSTS (`max-age` 1 năm, gồm subdomain) để trình duyệt luôn dùng HTTPS. |
+| `COOKIE_SAME_SITE` | `Lax` nếu frontend và backend cùng domain; `None` nếu khác domain | Khác domain thì trình duyệt chỉ gửi cookie khi SameSite là `None`. `None` bắt buộc đi với `COOKIE_SECURE=true`, sai thì backend không khởi động. |
+| `CORS_ALLOWED_ORIGIN` | Địa chỉ HTTPS của frontend, ví dụ `https://stockflow.example.com` | Chỉ trang này được gọi API kèm cookie. |
+| `JWT_SECRET` | Chuỗi ngẫu nhiên mới, khác với máy local | Ai có khóa này thì tự ký được token Admin. |
+| `BOOTSTRAP_ADMIN_RESET` | `false` | Chỉ đặt `true` một lần khi Admin quên mật khẩu. |
+| `VITE_API_BASE_URL` (frontend, lúc build) | Để trống nếu cùng domain; địa chỉ backend nếu khác domain | Frontend gọi API theo địa chỉ này. |
+
+HSTS được gửi cho mọi phản hồi khi `COOKIE_SECURE=true`, kể cả khi HTTPS kết thúc ở reverse proxy (Nginx, load
+balancer) và backend chỉ nhận HTTP. Khi chạy local (`COOKIE_SECURE=false`) thì không gửi, để trình duyệt không nhớ ép
+HTTPS cho `localhost`.
+
+## Tài liệu
+
+- [Mô tả bài toán](docs/bai-toan.md): bối cảnh, vai trò, quy tắc nghiệp vụ, thứ tự làm.
+- Tính năng 1, xác thực và phân quyền:
+  - [spec.md](specs/001-auth-rbac/spec.md): user story, yêu cầu chức năng, tiêu chí thành công
+  - [plan.md](specs/001-auth-rbac/plan.md): kiến trúc và cấu trúc thư mục
+  - [research.md](specs/001-auth-rbac/research.md): các quyết định kỹ thuật và lý do
+  - [data-model.md](specs/001-auth-rbac/data-model.md): bảng và trạng thái
+  - [contracts/auth-api.md](specs/001-auth-rbac/contracts/auth-api.md): endpoint và mã lỗi
+  - [tasks.md](specs/001-auth-rbac/tasks.md): danh sách task theo phase
+  - [quickstart.md](specs/001-auth-rbac/quickstart.md): cách chạy và kịch bản kiểm tra
