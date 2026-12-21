@@ -12,6 +12,19 @@ kho; Quản lý và Nhân viên chỉ thấy dữ liệu của kho được phâ
 danh mục dùng chung cho mọi kho. Mã SKU duy nhất, không sửa được sau khi đã có chứng từ; SKU đã có chứng từ không
 xóa được, chỉ ngừng sử dụng."
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Quản lý kho nào được thêm, sửa danh mục sản phẩm, SKU, nhà cung cấp? → A: Mọi Quản lý kho, kể cả chưa được
+  phân vào kho nào; danh mục dùng chung cho mọi kho.
+- Q: Có cho kho ngừng hoạt động khi còn hàng tồn hoặc phiếu chưa xử lý xong không? → A: Không; chỉ cho ngừng khi
+  tồn kho mọi SKU bằng 0, không còn phiếu nháp và không còn hàng đang chuyển đến hoặc đi.
+- Q: SKU chưa dùng trên phiếu nào có được xóa hẳn không? → A: Có; xóa xong mã SKU được dùng lại. SKU đã có phiếu
+  chỉ ngừng sử dụng.
+- Q: Biến thể của SKU (màu, size...) lưu thành trường riêng hay mô tả tự do? → A: Một ô mô tả tự do; không có thuộc
+  tính có cấu trúc ở phiên bản này.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Admin tạo và quản lý kho (Priority: P1)
@@ -136,6 +149,7 @@ này để chọn kho.
 - Phân một tài khoản đang bị khóa vào kho: được phép (chuẩn bị trước khi mở khóa); người đó vẫn không đăng nhập được.
 - Đổi vai trò của một người từ Quản lý kho sang Nhân viên kho (tính năng 1): các kho đã phân giữ nguyên.
 - Kho ngừng hoạt động: không nhận chứng từ mới ở các tính năng sau; người được phân vẫn xem được dữ liệu cũ.
+- Admin cho ngừng một kho còn hàng hoặc còn phiếu chưa xong: bị từ chối, thông báo nói rõ còn gì cần xử lý trước.
 - Hai Quản lý kho cùng lúc tạo SKU trùng mã: chỉ một người thành công, người kia nhận lỗi mã đã dùng.
 - Hai Quản lý kho cùng sửa một sản phẩm: lần lưu sau bị từ chối nếu dữ liệu đã đổi kể từ lúc mở, và được báo tải
   lại để xem bản mới.
@@ -156,6 +170,9 @@ này để chọn kho.
 - **FR-002**: Mã kho MUST NOT sửa được sau khi tạo. Tên (1 đến 100 ký tự) và địa chỉ (1 đến 255 ký tự) MUST sửa
   được.
 - **FR-003**: Admin MUST cho được kho ngừng hoạt động và hoạt động lại. Kho MUST NOT xóa được.
+- **FR-003a**: Cho kho ngừng hoạt động MUST bị từ chối, kèm lý do, khi kho còn tồn kho khác 0 ở bất kỳ SKU nào,
+  còn phiếu ở trạng thái nháp, hoặc còn phiếu chuyển kho đang chuyển đến hay đi khỏi kho. Trong tính năng này chưa
+  có tồn kho và phiếu nên mọi kho đều cho ngừng được; các tính năng 3 và 4 bổ sung các điều kiện kiểm tra.
 - **FR-004**: Kho ngừng hoạt động MUST NOT nhận chứng từ mới ở các tính năng sau; dữ liệu cũ và người được phân giữ
   nguyên.
 - **FR-005**: Chỉ Admin MUST tạo, sửa, đổi trạng thái kho.
@@ -191,10 +208,11 @@ này để chọn kho.
   Đơn vị tính tuân theo cùng quy tắc. Mô tả biến thể luôn sửa được.
 - **FR-019**: SKU MUST NOT chuyển sang sản phẩm khác sau khi tạo.
 - **FR-020**: SKU chưa xuất hiện trên chứng từ nào MUST xóa được; SKU đã có chứng từ MUST NOT xóa được, chỉ ngừng sử
-  dụng. Sản phẩm MUST xóa được khi chưa có SKU nào.
+  dụng. Sau khi xóa, mã SKU MUST dùng lại được cho SKU mới. Sản phẩm MUST xóa được khi chưa có SKU nào.
 - **FR-021**: Quản lý kho MUST ngừng sử dụng và sử dụng lại được sản phẩm và SKU. Ngừng sử dụng sản phẩm MUST làm mọi
   SKU của nó không dùng được cho chứng từ mới. SKU hoặc sản phẩm ngừng sử dụng MUST vẫn hiện trong lịch sử và báo cáo.
 - **FR-022**: Mọi vai trò MUST xem được danh mục sản phẩm và SKU; chỉ Quản lý kho MUST thêm, sửa, xóa, đổi trạng thái.
+  Quyền này không phụ thuộc việc Quản lý kho được phân vào kho nào.
 - **FR-023**: Danh mục MUST tìm được theo mã SKU, tên sản phẩm và mô tả biến thể (không phân biệt hoa thường, không
   dấu tiếng Việt), lọc được theo trạng thái, và chia trang.
 
@@ -250,6 +268,7 @@ này để chọn kho.
 - Số lượng hàng luôn là số nguyên; đơn vị tính chỉ để hiển thị, không quy đổi giữa các đơn vị.
 - Không có giá, mã vạch, lô, hạn sử dụng, vị trí trong kho, hình ảnh sản phẩm (`docs/bai-toan.md` mục 8).
 - Không có nhóm hay ngành hàng cho sản phẩm ở phiên bản này; tìm kiếm theo tên và mã là đủ.
+- Biến thể SKU là mô tả tự do; báo cáo không lọc được theo từng thuộc tính như màu hay size, chỉ tìm theo chữ.
 - Tên nhà cung cấp và số điện thoại không bắt buộc duy nhất (một nhà cung cấp có thể có nhiều chi nhánh dùng chung
   tổng đài); hệ thống không chặn trùng.
 - Mức tối thiểu, số lượng đề xuất nhập và nhà cung cấp mặc định của từng SKU ở từng kho thuộc tính năng 5.
