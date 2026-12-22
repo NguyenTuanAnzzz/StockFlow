@@ -19,6 +19,13 @@ public interface StockRepository extends Repository<Stock, StockId> {
     @Query(value = "select set_config('lock_timeout', '5s', true)", nativeQuery = true)
     String limitLockWait();
 
+    /** Tồn hiện tại để hiển thị, không khóa. Mỗi dòng: [sku_id, quantity]. */
+    @Query("select s.id.skuId, s.quantity from Stock s where s.id.warehouseId = :warehouseId and s.id.skuId in :skuIds")
+    List<Object[]> findQuantities(@Param("warehouseId") Long warehouseId, @Param("skuIds") Collection<Long> skuIds);
+
+    @Query("select count(s) from Stock s where s.id.warehouseId = :warehouseId and s.quantity > 0")
+    long countInStock(@Param("warehouseId") Long warehouseId);
+
     /** Tạo dòng tồn 0 cho SKU chưa từng có ở kho, theo sku_id tăng dần. */
     @Modifying
     @Query(value = """

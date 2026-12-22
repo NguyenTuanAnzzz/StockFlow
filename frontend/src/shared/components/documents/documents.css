@@ -1,0 +1,209 @@
+/* Phiếu nhập, phiếu xuất: form nhiều dòng hàng. Dùng token trong tokens.css. */
+
+/* Phiếu có bảng dòng hàng nên khối trải hết bề rộng trang, khác các form hẹp 560px */
+.panel--wide {
+  max-width: none;
+}
+
+.message--spaced {
+  margin-top: var(--space-6);
+}
+
+.section--spaced {
+  margin-top: var(--space-6);
+}
+
+.document-history {
+  margin-top: var(--space-6);
+}
+
+.document-fields {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* Lỗi hoặc tên dài không được đẩy cột rộng ra ngoài khối */
+.document-fields > * {
+  min-width: 0;
+}
+
+.document-fields select,
+.document-fields input {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 700px) {
+  .document-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .document-fields__full {
+    grid-column: 1 / -1;
+  }
+}
+
+.document-feedback {
+  margin-top: var(--space-6);
+}
+
+/* Khoảng cách tới các nút do .document-actions giữ */
+.document-feedback > * {
+  margin-bottom: 0;
+}
+
+.document-feedback + .document-actions {
+  margin-top: var(--space-4);
+}
+
+.document-actions {
+  margin-top: var(--space-6);
+}
+
+.facts__row {
+  display: contents;
+}
+
+/* Ô tìm SKU. Danh sách nổi trên trang nên có bóng (DESIGN.md: bóng chỉ cho lớp nổi) */
+.sku-picker {
+  max-width: 480px;
+}
+
+.sku-picker__control {
+  position: relative;
+}
+
+.sku-picker__control input {
+  width: 100%;
+}
+
+.sku-picker__popup {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  right: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+  box-shadow: 0 8px 24px rgb(17 24 39 / 0.14);
+}
+
+.sku-picker__popup[hidden] {
+  display: none;
+}
+
+.sku-picker__list {
+  list-style: none;
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.sku-picker__option {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+}
+
+/* Dòng đang chọn: nền nhạt kèm vạch trong đậm, vì riêng nền nhạt khó thấy với người nhìn kém */
+.sku-picker__option[aria-selected='true'] {
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.sku-picker__message {
+  margin: 0;
+  padding: var(--space-3);
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+}
+
+/* Giữ sẵn chỗ cho thông báo để bảng không nhảy khi nó hiện ra */
+.line-notice {
+  min-height: 1.5em;
+  margin: var(--space-2) 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.line-empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--color-text-muted);
+  background: var(--color-bg);
+  border-radius: var(--radius-control);
+}
+
+.line-count {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+}
+
+/* Bảng dòng hàng chỉ có 3 cột nên vừa màn hình điện thoại, không cần cuộn ngang */
+.line-table {
+  min-width: 0;
+}
+
+.line-table .code {
+  overflow-wrap: anywhere;
+}
+
+.line-error {
+  margin-top: var(--space-2);
+}
+
+.line-quantity {
+  flex-direction: row;
+  align-items: center;
+}
+
+.line-quantity input {
+  width: 112px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.line-table__action {
+  width: 1%;
+}
+
+/* Số thẳng cột bên phải để so hàng đơn vị, hàng chục giữa các dòng */
+.data-table .cell-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 599px) {
+  .line-table th,
+  .line-table td {
+    padding: var(--space-3) var(--space-2);
+  }
+
+  .line-quantity {
+    flex-wrap: wrap;
+  }
+
+  .line-quantity input {
+    width: 84px;
+  }
+}
+
+/* Nút nằm trong câu báo lỗi, trông như liên kết */
+.link-button {
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: none;
+}
+
+.link-button:hover {
+  color: var(--color-accent-strong);
+}

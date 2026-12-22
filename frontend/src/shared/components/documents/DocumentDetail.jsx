@@ -1,0 +1,345 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import AppLayout from '../AppLayout.jsx';
+import {
+  REASON_LABELS,
+  confirmDocument,
+  describeDocumentError,
+  getDocument,
+  updateDocument,
+} from '../../api/documentsApi.js';
+import DocumentForm from './DocumentForm.jsx';
+import { DocumentStatus } from './DocumentList.jsx';
+import { SkuCell } from './LineEditor.jsx';
+import { formatDateTime, formatDay, formatNumber, personName } from './format.js';
+import { useDocumentForm, valuesOf } from './useDocumentForm.js';
+import './documents.css';
+
+/**
+ * Chi tiết một phiếu. canEdit (Nhân viên kho) và phiếu còn nháp thì hiện form sửa kèm nút xác nhận, còn lại chỉ xem.
+ * text: câu chữ riêng của phiếu nhập hoặc phiếu xuất, gồm backLabel, wrongKind, reasonLabel, linesTitle, confirmLabel,
+ * confirmEffect(document), confirmed.
+ */
+export default function DocumentDetail({ kind, basePath, canEdit, Fields, validateFields, text }) {
+  const { id } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [document, setDocument] = useState(null);
+  const [loadError, setLoadError] = useState('');
+  const [notice, setNotice] = useState(location.state?.notice ?? '');
+  // Tăng lên để form nạp lại từ bản mới nhất
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    if (location.state?.notice) navigate(location.pathname, { replace: true, state: null });
+  }, [location, navigate]);
+
+  const load = useCallback(
+    (signal) =>
+      getDocument(id, signal)
+        .then((data) => {
+          setDocument(data);
+          setRevision((r) => r + 1);
+          setLoadError('');
+        })
+        .catch((err) => {
+          if (err.name === 'AbortError') return;
+          setDocument(null);
+          setLoadError(describeDocumentError(err).message);
+        }),
+    [id],
+  );
+
+  // Tới từ cuối form lập phiếu: về đầu trang để thấy số phiếu và thông báo
+  useEffect(() => window.scrollTo(0, 0), [id]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setDocument(null);
+    load(controller.signal);
+    return () => controller.abort();
+  }, [load]);
+
+  function reload() {
+    setNotice('');
+    return load();
+  }
+
+  const wrongKind = document && document.kind !== kind;
+  const error = wrongKind ? text.wrongKind : loadError;
+  const editing = canEdit && document?.status === 'DRAFT';
+
+  return (
+    <AppLayout>
+      <Link className="back-link" to={basePath}>
+        {text.backLabel}
+      </Link>
+
+      {error && (
+        <div className="alert alert--action" role="alert">
+          <p>{error}</p>
+          {!wrongKind && (
+            <button type="button" className="btn btn--secondary" onClick={reload}>
+              Tải lại
+            </button>
+          )}
+        </div>
+      )}
+      {!document && !loadError && <p className="message message--spaced">Đang tải phiếu…</p>}
+
+      {document && !wrongKind && (
+        <>
+          <div className="page-head">
+            <div>
+              <h1 className="page-head__title">{document.code}</h1>
+              <p className="page-head__lead">
+                <DocumentStatus status={document.status} /> · {document.warehouse.name} (
+                <span className="code">{document.warehouse.code}</span>)
+              </p>
+            </div>
+          </div>
+
+          {notice && (
+            <p className="success" role="status">
+              {notice}
+            </p>
+          )}
+
+          {editing ? (
+            <DraftEditor
+              key={revision}
+              document={document}
+              Fields={Fields}
+              validateFields={validateFields}
+              text={text}
+              onChanged={(next, message) => {
+                setDocument(next);
+                setNotice(message);
+              }}
+              onReload={reload}
+            />
+          ) : (
+            <ReadOnlyDocument document={document} text={text} />
+          )}
+
+          <History document={document} />
+        </>
+      )}
+    </AppLayout>
+  );
+}
+
+function DraftEditor({ document, Fields, validateFields, text, onChanged, onReload }) {
+  const form = useDocumentForm(valuesOf(document), document.lines, validateFields);
+  const [error, setError] = useState(null);
+  const [savedNotice, setSavedNotice] = useState('');
+  const [busy, setBusy] = useState('');
+  // Khóa ngay trong lúc xử lý cú bấm; state chỉ khóa được nút sau lần vẽ kế tiếp
+  const locked = useRef(false);
+
+  async function exclusively(action) {
+    if (locked.current) return;
+    locked.current = true;
+    try {
+      await action();
+    } finally {
+      locked.current = false;
+      setBusy('');
+    }
+  }
+
+  function fail(err, prefix = '') {
+    const described = describeDocumentError(err);
+    form.showErrors(described);
+    setError({ ...described, message: prefix + described.message });
+  }
+
+  function readyToSend() {
+    setError(null);
+    setSavedNotice('');
+    onChanged(document, '');
+    if (form.validate()) return true;
+    setError({ message: 'Phiếu có chỗ chưa hợp lệ. Xem lỗi ở từng ô rồi thử lại.' });
+    return false;
+  }
+
+  async function save() {
+    if (!readyToSend()) return;
+    setBusy('save');
+    try {
+      const saved = await updateDocument(document.id, { ...form.content, version: document.version });
+      form.accept(saved);
+      onChanged(saved, '');
+      setSavedNotice('Đã lưu phiếu nháp.');
+    } catch (err) {
+      fail(err);
+    }
+  }
+
+  async function confirm() {
+    if (!readyToSend()) return;
+    if (form.lines.length === 0) {
+      setError(describeDocumentError({ code: 'DOCUMENT_EMPTY' }));
+      return;
+    }
+    const question = [
+      `Xác nhận phiếu ${document.code}?`,
+      text.confirmEffect(document, form.lines.length),
+      form.dirty ? 'Thay đổi chưa lưu sẽ được lưu trước.' : '',
+      'Phiếu đã xác nhận thì không sửa hay xóa được nữa.',
+    ];
+    if (!window.confirm(question.filter(Boolean).join('\n'))) return;
+
+    setBusy('confirm');
+    let current = document;
+    let savedFirst = false;
+    try {
+      // Lưu trước rồi xác nhận bằng version vừa nhận (research R14)
+      if (form.dirty) {
+        current = await updateDocument(document.id, { ...form.content, version: document.version });
+        savedFirst = true;
+        form.accept(current);
+        onChanged(current, '');
+      }
+      onChanged(await confirmDocument(current.id, current.version), text.confirmed);
+      window.scrollTo(0, 0);
+    } catch (err) {
+      fail(err, savedFirst ? 'Đã lưu thay đổi nhưng chưa xác nhận được. ' : '');
+    }
+  }
+
+  const feedback = error ? (
+    <div className="alert alert--action" role="alert">
+      <p>{error.message}</p>
+      {error.stale && (
+        <button type="button" className="btn btn--secondary" onClick={onReload}>
+          Tải lại
+        </button>
+      )}
+    </div>
+  ) : (
+    savedNotice && (
+      <p className="success" role="status">
+        {savedNotice}
+      </p>
+    )
+  );
+
+  return (
+    <DocumentForm
+      form={form}
+      Fields={Fields}
+      supplier={document.supplier}
+      linesTitle={text.linesTitle}
+      busy={Boolean(busy)}
+      onSubmit={() => exclusively(save)}
+      feedback={feedback}
+      actions={
+        <>
+          <button type="button" className="btn btn--primary" disabled={Boolean(busy)} onClick={() => exclusively(confirm)}>
+            {busy === 'confirm' ? 'Đang xác nhận…' : text.confirmLabel}
+          </button>
+          <button type="submit" className="btn btn--secondary" disabled={Boolean(busy) || !form.dirty}>
+            {busy === 'save' ? 'Đang lưu…' : 'Lưu nháp'}
+          </button>
+        </>
+      }
+    />
+  );
+}
+
+function ReadOnlyDocument({ document, text }) {
+  return (
+    <>
+      <section className="panel panel--wide" aria-labelledby="facts-title">
+        <h2 id="facts-title" className="panel__title">
+          Thông tin phiếu
+        </h2>
+        <dl className="facts">
+          <dt>{text.reasonLabel}</dt>
+          <dd>{REASON_LABELS[document.reason] ?? document.reason}</dd>
+          {document.supplier && (
+            <>
+              <dt>Nhà cung cấp</dt>
+              <dd>{document.supplier.name}</dd>
+            </>
+          )}
+          <dt>Ngày trên phiếu</dt>
+          <dd>{formatDay(document.documentDate)}</dd>
+          <dt>Ghi chú</dt>
+          <dd className="pre-line">{document.note || <span className="muted">Không có</span>}</dd>
+        </dl>
+      </section>
+
+      <section className="section section--spaced" aria-labelledby="lines-title">
+        <div className="section__head">
+          <h2 id="lines-title" className="panel__title">
+            {text.linesTitle}
+          </h2>
+        </div>
+        {document.lines.length === 0 ? (
+          <p className="message">Phiếu chưa có dòng hàng nào.</p>
+        ) : (
+          <div className="table-wrap">
+            <table className="data-table line-table">
+              <caption className="sr-only">Các dòng hàng trên phiếu {document.code}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Hàng</th>
+                  <th scope="col" className="cell-number">
+                    Số lượng
+                  </th>
+                  <th scope="col" className="cell-number">
+                    Tồn hiện tại
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {document.lines.map((line) => (
+                  <tr key={line.skuId}>
+                    <td>
+                      <SkuCell line={line} />
+                    </td>
+                    <td className="cell-number">
+                      {formatNumber(line.quantity)} {line.unit}
+                    </td>
+                    <td className="cell-number muted">
+                      {formatNumber(line.stockQuantity)} {line.unit}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </>
+  );
+}
+
+/** Ai làm gì, lúc nào (FR-012). */
+function History({ document }) {
+  const steps = [
+    ['Tạo', document.createdBy, document.createdAt],
+    ['Sửa gần nhất', document.updatedBy, document.updatedAt],
+    ['Xác nhận', document.confirmedBy, document.confirmedAt],
+    ['Hủy', document.cancelledBy, document.cancelledAt],
+  ].filter(([, , at]) => at);
+  return (
+    <section className="panel panel--wide document-history" aria-labelledby="history-title">
+      <h2 id="history-title" className="panel__title">
+        Quá trình xử lý
+      </h2>
+      <dl className="facts">
+        {steps.map(([label, who, at]) => (
+          <div key={label} className="facts__row">
+            <dt>{label}</dt>
+            <dd>
+              {personName(who)}, {formatDateTime(at)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}

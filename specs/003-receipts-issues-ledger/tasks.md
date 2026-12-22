@@ -89,48 +89,48 @@ Thứ tự phase theo phụ thuộc, khác số thứ tự story ở một chỗ
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T015 [P] [US1] Test `BT/inventory/ReceiptApiTest.java`, kèm lớp nền `BT/inventory/InventoryTestBase.java` tạo nhanh kho, SKU, nhà cung cấp, phiếu:
+- [X] T015 [P] [US1] Test `BT/inventory/ReceiptApiTest.java`, kèm lớp nền `BT/inventory/InventoryTestBase.java` tạo nhanh kho, SKU, nhà cung cấp, phiếu:
   - **Tạo:** 201, trạng thái `DRAFT`, số `PN-…`, tồn kho chưa đổi (FR-004, FR-006); phiếu không dòng được phép; bỏ trống ngày thì là hôm nay theo giờ Việt Nam, kiểm lúc 23:30 UTC (FR-009).
   - **Validate:** `quantity` là 0, -1, 1.5, 1000001; SKU trùng; SKU không tồn tại; 201 dòng; ngày mai; ghi chú 501 ký tự; `SUPPLIER` thiếu nhà cung cấp; `OPENING` có nhà cung cấp; `reason` của phiếu xuất; `COMPENSATION`: đều 400 ở đúng trường, đúng chỉ số dòng (FR-008, FR-010, FR-014, FR-039).
   - **Ngừng sử dụng:** SKU, sản phẩm, nhà cung cấp đã ngừng → 409 `CATALOG_INACTIVE`; kho đã ngừng → 403 (FR-011).
   - **Sửa:** thêm, bớt, đổi thứ tự, đổi số lượng dòng trong một lần `PATCH`; chỉ đổi dòng hàng cũng làm `version` tăng; `version` cũ → 409 `STALE_DATA`; không đổi được kho (FR-006, FR-023, research R10).
   - **Làm tiếp:** NV khác cùng kho sửa được phiếu; `createdBy`, `updatedBy` đúng (FR-001, FR-012).
-- [ ] T016 [P] [US1] Test `BT/inventory/ReceiptConfirmTest.java`:
+- [X] T016 [P] [US1] Test `BT/inventory/ReceiptConfirmTest.java`:
   - **Xác nhận:** tồn 5, nhập 20 → 25; mỗi dòng phiếu đúng một dòng thẻ kho; `confirmedBy`, `confirmedAt` đúng (FR-015, FR-031).
   - **Từ chối, phiếu vẫn nháp:** phiếu rỗng → `DOCUMENT_EMPTY`; `version` cũ → `STALE_DATA`; SKU, sản phẩm, nhà cung cấp ngừng sau khi tạo → `CATALOG_INACTIVE` nêu SKU (FR-011, FR-020, FR-023).
   - **Đã xác nhận:** xác nhận lại hoặc `PATCH` → 409 `DOCUMENT_NOT_DRAFT`, `message` có tên người xác nhận (FR-005, FR-007, FR-021).
   - **Tồn ban đầu:** SKU mới thì được; một trong ba SKU đã có thẻ kho → `OPENING_NOT_FIRST` nêu đúng SKU đó, không SKU nào đổi (FR-014a).
   - **Lỗi giữa chừng:** làm hỏng bước ghi thẻ kho → tồn kho, thẻ kho, phiếu không đổi (FR-020).
-- [ ] T017 [P] [US1] Test chạy song song `BT/inventory/ReceiptConcurrencyTest.java`: một phiếu xác nhận 2 lần cùng lúc → đúng một lần có hiệu lực (FR-021); hai phiếu tồn ban đầu cùng SKU → đúng một phiếu được; hai phiếu cùng SKU ngược thứ tự dòng → cả hai hoàn tất; xác nhận cùng lúc với `PATCH` → chỉ một thao tác thành công (spec, Edge Cases)
-- [ ] T018 [P] [US1] Test phạm vi kho `BT/inventory/DocumentScopeTest.java`: STAFF, MANAGER gọi phiếu của kho không được phân và phiếu không tồn tại → 403 với **body giống hệt nhau** (bỏ qua `timestamp`, `path`); Admin gọi phiếu không tồn tại → 404 `DOCUMENT_NOT_FOUND`; danh sách chỉ có phiếu của kho được phân; vừa bị gỡ khỏi kho → 403 ngay (FR-001 đến FR-003, SC-004). Dạng bảng, để story sau thêm endpoint
-- [ ] T019 [P] [US1] Test `BT/inventory/ClosingAndUsageTest.java` với hai bean thật:
+- [X] T017 [P] [US1] Test chạy song song `BT/inventory/ReceiptConcurrencyTest.java`: một phiếu xác nhận 2 lần cùng lúc → đúng một lần có hiệu lực (FR-021); hai phiếu tồn ban đầu cùng SKU → đúng một phiếu được; hai phiếu cùng SKU ngược thứ tự dòng → cả hai hoàn tất; xác nhận cùng lúc với `PATCH` → chỉ một thao tác thành công (spec, Edge Cases)
+- [X] T018 [P] [US1] Test phạm vi kho `BT/inventory/DocumentScopeTest.java`: STAFF, MANAGER gọi phiếu của kho không được phân và phiếu không tồn tại → 403 với **body giống hệt nhau** (bỏ qua `timestamp`, `path`); Admin gọi phiếu không tồn tại → 404 `DOCUMENT_NOT_FOUND`; danh sách chỉ có phiếu của kho được phân; vừa bị gỡ khỏi kho → 403 ngay (FR-001 đến FR-003, SC-004). Dạng bảng, để story sau thêm endpoint
+- [X] T019 [P] [US1] Test `BT/inventory/ClosingAndUsageTest.java` với hai bean thật:
   - **Đóng kho:** còn tồn hoặc còn phiếu nháp → 409 `WAREHOUSE_NOT_EMPTY`, `message` nêu số SKU và số phiếu; hết cả hai thì đóng được (FR-037).
   - **SKU đã dùng:** SKU có trên phiếu nháp → `used=true`, đổi mã, đổi đơn vị tính, xóa đều 409 `SKU_IN_USE`; bỏ SKU khỏi phiếu nháp thì sửa được lại (FR-038).
   - **Song song, lặp nhiều lần:** tạo phiếu cùng lúc đóng kho → không bao giờ có phiếu nháp ở kho đã ngừng; lưu dòng phiếu cùng lúc đổi mã hoặc xóa SKU → không bao giờ cả hai cùng thành công (research R8).
-- [ ] T020 [P] [US1] Thêm dòng vào `BT/security/PermissionMatrixTest.java` cho `GET`, `POST /api/stock-documents`, `GET`, `PATCH /api/stock-documents/{id}`, `POST /api/stock-documents/{id}/confirm`: khách 401; đọc thì mọi vai trò trong phạm vi 200; ghi thì ADMIN và MANAGER 403 kể cả khi body rỗng, STAFF 400 khi body rỗng (FR-002)
+- [X] T020 [P] [US1] Thêm dòng vào `BT/security/PermissionMatrixTest.java` cho `GET`, `POST /api/stock-documents`, `GET`, `PATCH /api/stock-documents/{id}`, `POST /api/stock-documents/{id}/confirm`: khách 401; đọc thì mọi vai trò trong phạm vi 200; ghi thì ADMIN và MANAGER 403 kể cả khi body rỗng, STAFF 400 khi body rỗng (FR-002)
 
 ### Implementation for User Story 1
 
-- [ ] T021 [P] [US1] DTO trong `BE/inventory/dto/`: `CreateDocumentRequest`, `UpdateDocumentRequest`, `DocumentLineRequest` (`quantity` là `BigDecimal`, research R11), `VersionRequest`, `DocumentSummary`, `DocumentView`, `DocumentLineView`, `WarehouseRef`, `DocumentRef` theo contract. Validate theo data-model.md `stock_document.note`, `stock_document.document_date`, `stock_document_line.quantity`
-- [ ] T022 [US1] `BE/inventory/service/StockDocumentService.java`:
+- [X] T021 [P] [US1] DTO trong `BE/inventory/dto/`: `CreateDocumentRequest`, `UpdateDocumentRequest`, `DocumentLineRequest` (`quantity` là `BigDecimal`, research R11), `VersionRequest`, `DocumentSummary`, `DocumentView`, `DocumentLineView`, `WarehouseRef`, `DocumentRef` theo contract. Validate theo data-model.md `stock_document.note`, `stock_document.document_date`, `stock_document_line.quantity`
+- [X] T022 [US1] `BE/inventory/service/StockDocumentService.java`:
   - **Tạo:** `lockOperable`, khóa chia sẻ các SKU theo `id` tăng dần, kiểm quy tắc lưu ở contract, cấp số phiếu (research R9).
   - **Sửa:** khóa phiếu, kiểm trạng thái trước rồi `version`, ghép dòng theo SKU, buộc tăng `version` (research R10).
   - **Đọc:** chi tiết và danh sách cơ bản (`kind`, chia trang, mới nhất trước), lọc phạm vi trong câu truy vấn, không N+1.
   - **Quyền:** đọc mã kho của phiếu trước, theo research R7.
-- [ ] T023 [US1] `BE/inventory/service/DocumentConfirmationService.java`: đúng 8 bước của research R3 cho phiếu nhập, kiểm "Tồn ban đầu" sau khi khóa (R6). Tồn kho chỉ ghi qua `StockPostingService`
-- [ ] T024 [US1] Nối quy tắc tính năng 2: bean `BE/inventory/service/StockWarehouseClosingCheck.java` và `BE/inventory/service/DocumentSkuUsageCheck.java`; `deactivate` trong `BE/warehouse/service/WarehouseService.java` khóa dòng kho trước khi kiểm; `update`, `delete` trong `BE/catalog/service/SkuService.java` khóa dòng SKU trước khi kiểm, qua truy vấn khóa mới trong `BE/catalog/repository/SkuRepository.java` (research R8). Làm T019 xanh; test tính năng 2 không phải sửa
-- [ ] T025 [US1] Controller `BE/inventory/controller/StockDocumentController.java` với 5 endpoint ở T020. Làm T015–T018, T020 xanh
-- [ ] T026 [P] [US1] Frontend `FE/shared/api/documentsApi.js`: gọi các endpoint phiếu, nhãn tiếng Việt của `kind`, `reason`, `status`, và `describeDocumentError` đổi mã lỗi thành câu tiếng Việt, tách lỗi theo dòng hàng
-- [ ] T027 [P] [US1] Frontend `FE/shared/api/lookupsApi.js`: tra kho được phân đang hoạt động, SKU dùng được (`usable=true`), nhà cung cấp đang sử dụng; không import từ `features/` (constitution)
-- [ ] T028 [US1] Frontend trong `FE/shared/components/documents/`:
+- [X] T023 [US1] `BE/inventory/service/DocumentConfirmationService.java`: đúng 8 bước của research R3 cho phiếu nhập, kiểm "Tồn ban đầu" sau khi khóa (R6). Tồn kho chỉ ghi qua `StockPostingService`
+- [X] T024 [US1] Nối quy tắc tính năng 2: bean `BE/inventory/service/StockWarehouseClosingCheck.java` và `BE/inventory/service/DocumentSkuUsageCheck.java`; `deactivate` trong `BE/warehouse/service/WarehouseService.java` khóa dòng kho trước khi kiểm; `update`, `delete` trong `BE/catalog/service/SkuService.java` khóa dòng SKU trước khi kiểm, qua truy vấn khóa mới trong `BE/catalog/repository/SkuRepository.java` (research R8). Làm T019 xanh; test tính năng 2 không phải sửa
+- [X] T025 [US1] Controller `BE/inventory/controller/StockDocumentController.java` với 5 endpoint ở T020. Làm T015–T018, T020 xanh
+- [X] T026 [P] [US1] Frontend `FE/shared/api/documentsApi.js`: gọi các endpoint phiếu, nhãn tiếng Việt của `kind`, `reason`, `status`, và `describeDocumentError` đổi mã lỗi thành câu tiếng Việt, tách lỗi theo dòng hàng
+- [X] T027 [P] [US1] Frontend `FE/shared/api/lookupsApi.js`: tra kho được phân đang hoạt động, SKU dùng được (`usable=true`), nhà cung cấp đang sử dụng; không import từ `features/` (constitution)
+- [X] T028 [US1] Frontend trong `FE/shared/components/documents/`:
   - `SkuPicker.jsx`: ô tìm SKU chờ 300 ms, chọn được bằng phím mũi tên và Enter;
   - `LineEditor.jsx`: bảng dòng hàng, thêm, bớt, sửa số lượng, chặn SKU trùng, lỗi hiện ở đúng dòng (FR-039);
   - `DocumentList.jsx`: bảng phiếu chia trang;
   - `DocumentDetail.jsx`: thông tin phiếu, người và thời điểm từng bước (FR-012), chế độ sửa cho STAFF khi là nháp, nút xác nhận.
 
   Xác nhận: hỏi lại và nói rõ không sửa được nữa (FR-024); đang sửa dở thì lưu trước (research R14); khóa nút khi đang gửi; `STALE_DATA` có nút "Tải lại".
-- [ ] T029 [US1] Frontend `FE/features/receipts/ReceiptListPage.jsx`, `ReceiptCreatePage.jsx`, `ReceiptDetailPage.jsx`: chọn loại nhập, ô nhà cung cấp chỉ hiện với "Nhập từ nhà cung cấp"; STAFF chưa có kho nào thì thấy hướng dẫn liên hệ Admin
-- [ ] T030 [US1] Thêm route `/receipts`, `/receipts/new` (chỉ STAFF), `/receipts/:id` trong `FE/routes/AppRoutes.jsx` và mục menu "Nhập kho" trong `FE/shared/components/AppLayout.jsx`
+- [X] T029 [US1] Frontend `FE/features/receipts/ReceiptListPage.jsx`, `ReceiptCreatePage.jsx`, `ReceiptDetailPage.jsx`: chọn loại nhập, ô nhà cung cấp chỉ hiện với "Nhập từ nhà cung cấp"; STAFF chưa có kho nào thì thấy hướng dẫn liên hệ Admin
+- [X] T030 [US1] Thêm route `/receipts`, `/receipts/new` (chỉ STAFF), `/receipts/:id` trong `FE/routes/AppRoutes.jsx` và mục menu "Nhập kho" trong `FE/shared/components/AppLayout.jsx`
 
 **Checkpoint**: nhập hàng chạy từ đầu tới cuối; mọi test của phase xanh.
 

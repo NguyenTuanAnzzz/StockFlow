@@ -1,11 +1,11 @@
 package com.stockflow.inventory.service;
 
+import com.stockflow.common.config.BusinessTime;
 import com.stockflow.inventory.domain.StockLedgerEntry;
 import com.stockflow.inventory.repository.StockLedgerRepository;
 import com.stockflow.inventory.repository.StockRepository;
 import java.time.Clock;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -104,8 +104,8 @@ public class StockPostingService {
             return new PostingResult(null, List.copyOf(shortages));
         }
 
-        // Lấy thời điểm sau khi đã giữ khóa, để thứ tự thời gian khớp thứ tự thẻ kho. PostgreSQL chỉ lưu tới micro giây.
-        Instant confirmedAt = clock.instant().truncatedTo(ChronoUnit.MICROS);
+        // Lấy thời điểm sau khi đã giữ khóa, để thứ tự thời gian khớp thứ tự thẻ kho.
+        Instant confirmedAt = BusinessTime.now(clock);
         for (Movement movement : movements) {
             long balance = locked.quantityOf(movement.skuId()) + movement.change();
             if (stock.setQuantity(locked.warehouseId, movement.skuId(), balance) != 1) {

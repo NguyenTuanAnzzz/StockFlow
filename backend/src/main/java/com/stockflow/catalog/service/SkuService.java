@@ -83,7 +83,7 @@ public class SkuService {
 
     @Transactional
     public SkuView update(Long actorId, Long id, UpdateSkuRequest request) {
-        Sku sku = load(id);
+        Sku sku = lock(id);
         if (!Objects.equals(sku.getVersion(), request.version())) {
             throw new ApiException(ErrorCode.STALE_DATA);
         }
@@ -103,7 +103,7 @@ public class SkuService {
     /** Xóa thật SKU chưa có chứng từ; mã được giải phóng để dùng lại (FR-020, clarify Q3). */
     @Transactional
     public void delete(Long id) {
-        Sku sku = load(id);
+        Sku sku = lock(id);
         if (isUsed(id)) {
             throw new ApiException(ErrorCode.SKU_IN_USE);
         }
@@ -126,8 +126,20 @@ public class SkuService {
         return skus.findById(id).orElseThrow(() -> new ApiException(ErrorCode.SKU_NOT_FOUND));
     }
 
+    private Sku lock(Long id) {
+        return skus.lockForUpdate(id).orElseThrow(() -> new ApiException(ErrorCode.SKU_NOT_FOUND));
+    }
+
     private boolean isUsed(Long skuId) {
         return usageChecks.stream().anyMatch(check -> check.isUsed(skuId));
+    }
+
+    private Set<Long> usedAmong(List<Long> skuIds) {
+        Set<Long> used = new HashSet<>();
+        if (!skuIds.isEmpty()) {
+            usageChecks.forEach(check -> used.addAll(check.usedAmong(skuIds)));
+        }
+        return used;
     }
 
     private void requireCodeFree(String code) {
@@ -148,9 +160,10 @@ public class SkuService {
             userIds.add(s.getUpdatedBy());
         });
         Map<Long, UserRef> refs = userRefs.byIds(userIds);
+        Set<Long> used = usedAmong(list.stream().map(Sku::getId).toList());
         return list.stream()
                 .map(s -> new SkuView(s.getId(), s.getProduct().getId(), s.getProduct().getName(), s.getCode(),
-                        s.getVariant(), s.getUnit(), s.getStatus(), s.isUsable(), isUsed(s.getId()), s.getVersion(),
+                        s.getVariant(), s.getUnit(), s.getStatus(), s.isUsable(), used.contains(s.getId()), s.getVersion(),
                         UserRefLookup.pick(refs, s.getCreatedBy()), s.getCreatedAt(),
                         UserRefLookup.pick(refs, s.getUpdatedBy()), s.getUpdatedAt()))
                 .toList();

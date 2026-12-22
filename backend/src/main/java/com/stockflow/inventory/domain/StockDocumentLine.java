@@ -45,6 +45,11 @@ public class StockDocumentLine {
         this.position = position;
     }
 
+    void change(int quantity, int position) {
+        this.quantity = quantity;
+        this.position = position;
+    }
+
     public Long getId() {
         return id;
     }

@@ -1,5 +1,6 @@
 package com.stockflow.inventory.domain;
 
+import com.stockflow.catalog.domain.Sku;
 import com.stockflow.catalog.domain.Supplier;
 import com.stockflow.common.persistence.AuditedEntity;
 import com.stockflow.warehouse.domain.Warehouse;
@@ -21,7 +22,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Phiếu nhập hoặc phiếu xuất (data-model.md stock_document). Số phiếu, loại, kho và phiếu gốc không đổi sau khi tạo.
@@ -105,6 +108,32 @@ public class StockDocument extends AuditedEntity {
         this.supplier = supplier;
         this.documentDate = documentDate;
         this.note = note;
+    }
+
+    public record LineContent(Sku sku, int quantity) {
+    }
+
+    /**
+     * Thay danh sách dòng theo đúng thứ tự đưa vào. Dòng của SKU đã có thì giữ và cập nhật, không xóa rồi thêm lại:
+     * Hibernate chạy lệnh thêm trước lệnh xóa, sẽ vi phạm "mỗi SKU một dòng" (research R10).
+     */
+    public void replaceLines(List<LineContent> contents) {
+        requireDraft();
+        Map<Long, StockDocumentLine> existing = new HashMap<>();
+        lines.forEach(line -> existing.put(line.getSku().getId(), line));
+        List<StockDocumentLine> next = new ArrayList<>();
+        for (int position = 0; position < contents.size(); position++) {
+            LineContent content = contents.get(position);
+            StockDocumentLine line = existing.get(content.sku().getId());
+            if (line == null) {
+                line = new StockDocumentLine(this, content.sku(), content.quantity(), position);
+            } else {
+                line.change(content.quantity(), position);
+            }
+            next.add(line);
+        }
+        lines.clear();
+        lines.addAll(next);
     }
 
     public void confirm(Long userId, Instant at) {

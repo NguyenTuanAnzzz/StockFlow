@@ -1,0 +1,28 @@
+import { api } from './client.js';
+
+// Tra cứu để chọn khi lập phiếu. Gọi thẳng API vì các feature không import lẫn nhau (constitution).
+
+async function allPages(path, params, signal) {
+  const items = [];
+  for (let page = 0; ; page += 1) {
+    const query = new URLSearchParams({ ...params, page: String(page), size: '100' });
+    const result = await api(`${path}?${query}`, { signal });
+    items.push(...result.content);
+    if (page + 1 >= result.totalPages) return items;
+  }
+}
+
+/** Kho đang hoạt động mà người dùng được phân; server tự giới hạn theo người gọi. */
+export function listMyActiveWarehouses(signal) {
+  return allPages('/api/warehouses', { status: 'ACTIVE' }, signal);
+}
+
+export function listActiveSuppliers(signal) {
+  return allPages('/api/suppliers', { status: 'ACTIVE' }, signal);
+}
+
+/** SKU còn dùng được, tìm theo mã, tên sản phẩm hoặc phân loại. Trả về cả trang để biết còn kết quả hay không. */
+export function searchUsableSkus(q, signal) {
+  const params = new URLSearchParams({ q: q.trim(), usable: 'true', page: '0', size: '10' });
+  return api(`/api/skus?${params}`, { signal });
+}

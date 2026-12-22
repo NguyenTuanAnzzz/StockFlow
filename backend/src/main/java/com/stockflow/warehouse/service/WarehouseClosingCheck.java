@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * Điều kiện chặn ngừng hoạt động một kho (FR-003a, research R4). Tính năng 3 (tồn kho, phiếu nháp) và
- * tính năng 4 (hàng đang chuyển) mỗi bên cài một bean; tính năng 2 chưa có bean nào nên kho luôn đóng được.
+ * tính năng 4 (hàng đang chuyển) mỗi bên cài một bean. Kho đã được khóa để ghi khi các bean được hỏi.
  */
 public interface WarehouseClosingCheck {
 

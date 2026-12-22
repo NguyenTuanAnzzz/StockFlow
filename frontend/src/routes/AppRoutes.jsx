@@ -6,6 +6,9 @@ import ProductListPage from '../features/catalog/ProductListPage.jsx';
 import SupplierDetailPage from '../features/catalog/SupplierDetailPage.jsx';
 import SupplierListPage from '../features/catalog/SupplierListPage.jsx';
 import HomePage from '../features/home/HomePage.jsx';
+import ReceiptCreatePage from '../features/receipts/ReceiptCreatePage.jsx';
+import ReceiptDetailPage from '../features/receipts/ReceiptDetailPage.jsx';
+import ReceiptListPage from '../features/receipts/ReceiptListPage.jsx';
 import CreateUserPage from '../features/users/CreateUserPage.jsx';
 import UserDetailPage from '../features/users/UserDetailPage.jsx';
 import UserListPage from '../features/users/UserListPage.jsx';
@@ -27,6 +30,15 @@ function adminOnly(page) {
 // Mọi vai trò xem được; trang tự ẩn thao tác sửa với người không phải Quản lý kho (FR-022).
 function signedIn(page) {
   return <RequireAuth>{page}</RequireAuth>;
+}
+
+// Chỉ Nhân viên kho lập phiếu (tính năng 3, FR-002).
+function staffOnly(page) {
+  return (
+    <RequireAuth>
+      <RequireRole roles={['STAFF']}>{page}</RequireRole>
+    </RequireAuth>
+  );
 }
 
 // T036, T043, T050–T052, T058: chưa đăng nhập → /login; phải đổi mật khẩu → /change-password;
@@ -67,6 +79,9 @@ export default function AppRoutes() {
           </RequireAuth>
         }
       />
+      <Route path="/receipts" element={signedIn(<ReceiptListPage />)} />
+      <Route path="/receipts/new" element={staffOnly(<ReceiptCreatePage />)} />
+      <Route path="/receipts/:id" element={signedIn(<ReceiptDetailPage />)} />
       <Route path="/catalog/products" element={signedIn(<ProductListPage />)} />
       <Route path="/catalog/products/:id" element={signedIn(<ProductDetailPage />)} />
       <Route path="/catalog/suppliers" element={signedIn(<SupplierListPage />)} />

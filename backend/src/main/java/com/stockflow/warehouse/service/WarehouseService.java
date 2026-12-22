@@ -99,7 +99,9 @@ public class WarehouseService {
     /** Ngừng hoạt động; đã ngừng thì giữ nguyên. Từ chối nếu còn hàng, phiếu nháp, hàng đang chuyển (FR-003a). */
     @Transactional
     public WarehouseView deactivate(Long actorId, Long id) {
-        Warehouse warehouse = load(id);
+        // Khóa kho trước khi hỏi, để không ai kịp tạo phiếu giữa lúc kiểm và lúc đổi trạng thái (tính năng 3, R8)
+        Warehouse warehouse = warehouses.lockForUpdate(id)
+                .orElseThrow(() -> new ApiException(ErrorCode.WAREHOUSE_NOT_FOUND));
         if (!warehouse.isActive()) {
             return toView(warehouse);
         }

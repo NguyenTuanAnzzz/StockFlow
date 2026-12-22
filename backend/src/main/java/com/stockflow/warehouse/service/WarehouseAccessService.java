@@ -36,12 +36,15 @@ public class WarehouseAccessService {
     /** Admin đọc mọi kho (kho không tồn tại thì nơi gọi trả 404); người khác cần được phân. */
     @Transactional(readOnly = true)
     public void requireReadable(Caller caller, Long warehouseId) {
-        if (caller.isAdmin()) {
-            return;
-        }
-        if (!assignments.existsByIdWarehouseIdAndIdUserId(warehouseId, caller.id())) {
+        if (!canRead(caller, warehouseId)) {
             throw new ApiException(ErrorCode.FORBIDDEN);
         }
+    }
+
+    /** Như {@link #requireReadable}, cho nơi gọi cần câu báo lỗi riêng. */
+    @Transactional(readOnly = true)
+    public boolean canRead(Caller caller, Long warehouseId) {
+        return caller.isAdmin() || assignments.existsByIdWarehouseIdAndIdUserId(warehouseId, caller.id());
     }
 
     /** Id các kho người gọi được phân. Không dùng cho Admin: Admin thấy mọi kho, xem {@link #seesAllWarehouses}. */

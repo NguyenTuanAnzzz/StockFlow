@@ -42,6 +42,8 @@ class PermissionMatrixTest extends IntegrationTestBase {
     private long emptyProductId;
     private long skuId;
     private long supplierId;
+    /** Dùng chung cho mọi dòng của bảng, vì không dòng nào làm đổi phiếu. */
+    private static Long documentId;
 
     @BeforeEach
     void users() {
@@ -49,6 +51,14 @@ class PermissionMatrixTest extends IntegrationTestBase {
         staffId = createUser(uniqueEmail("matrix-staff"), DEFAULT_PASSWORD, "STAFF");
         targetId = createUser(uniqueEmail("matrix-target"), DEFAULT_PASSWORD, "STAFF");
         String code = "MX-" + Long.toString(System.nanoTime(), 36).toUpperCase();
+        // kho riêng, để phiếu nháp này không chặn dòng "ngừng hoạt động kho" bên dưới
+        if (documentId == null) {
+            documentId = jdbc.queryForObject("""
+                    insert into stock_document (code, kind, reason, warehouse_id, document_date,
+                            created_by, created_at, updated_by, updated_at)
+                    values (?, 'RECEIPT', 'OPENING', ?, current_date, ?, now(), ?, now()) returning id
+                    """, Long.class, "T" + System.nanoTime(), createWarehouse("MXD"), staffId, staffId);
+        }
         productId = insertProduct("Sản phẩm ma trận");
         emptyProductId = insertProduct("Sản phẩm chưa có SKU");
         skuId = jdbc.queryForObject("""
@@ -140,7 +150,17 @@ class PermissionMatrixTest extends IntegrationTestBase {
                 managerOnly(HttpMethod.PATCH, "/api/suppliers/{supplier}",
                         "{\"name\":\"Sửa\",\"phone\":\"0912345678\",\"version\":0}", OK),
                 managerOnly(HttpMethod.POST, "/api/suppliers/{supplier}/deactivate", null, OK),
-                managerOnly(HttpMethod.POST, "/api/suppliers/{supplier}/activate", null, OK));
+                managerOnly(HttpMethod.POST, "/api/suppliers/{supplier}/activate", null, OK),
+                // Tính năng 3, US1 (T020): mọi vai trò xem phiếu trong phạm vi kho, chỉ STAFF ghi (FR-002).
+                // MANAGER, STAFF ở đây không được phân vào kho của phiếu (người được phân: DocumentScopeTest)
+                row(HttpMethod.GET, "/api/stock-documents", null, UNAUTHENTICATED, OK, OK, OK),
+                row(HttpMethod.GET, "/api/stock-documents/{document}", null,
+                        UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN),
+                row(HttpMethod.POST, "/api/stock-documents", "{}", UNAUTHENTICATED, FORBIDDEN, FORBIDDEN, BAD_REQUEST),
+                row(HttpMethod.PATCH, "/api/stock-documents/{document}", "{}",
+                        UNAUTHENTICATED, FORBIDDEN, FORBIDDEN, BAD_REQUEST),
+                row(HttpMethod.POST, "/api/stock-documents/{document}/confirm", "{}",
+                        UNAUTHENTICATED, FORBIDDEN, FORBIDDEN, BAD_REQUEST));
     }
 
     private static Arguments managerOnly(HttpMethod method, String path, String body, int manager) {
@@ -169,7 +189,8 @@ class PermissionMatrixTest extends IntegrationTestBase {
                 .replace("{product}", String.valueOf(productId))
                 .replace("{emptyProduct}", String.valueOf(emptyProductId))
                 .replace("{sku}", String.valueOf(skuId))
-                .replace("{supplier}", String.valueOf(supplierId)));
+                .replace("{supplier}", String.valueOf(supplierId))
+                .replace("{document}", String.valueOf(documentId)));
         if (body != null) {
             req.contentType(MediaType.APPLICATION_JSON).content(body.replace("{newCode}", uniqueSkuCode()));
         }

@@ -61,6 +61,10 @@ public class Supplier extends AuditedEntity {
         this.status = status;
     }
 
+    public boolean isActive() {
+        return status == CatalogStatus.ACTIVE;
+    }
+
     public Long getId() {
         return id;
     }
