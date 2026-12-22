@@ -69,6 +69,7 @@ Nháp → Đã xác nhận
 - Phiếu `Nháp` sửa, xóa thoải mái, **chưa** ảnh hưởng tồn kho.
 - Chỉ khi **xác nhận** thì tồn kho mới thay đổi và thẻ kho mới ghi dòng mới.
 - Phiếu `Đã xác nhận` **không sửa, không xóa được**. Làm sai thì tạo phiếu ngược lại để bù.
+- Riêng phiếu chuyển kho có hai bước xác nhận, theo sơ đồ ở mục 5.6.
 
 ### 5.4 Nhập kho
 
