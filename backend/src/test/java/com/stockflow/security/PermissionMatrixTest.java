@@ -28,6 +28,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 class PermissionMatrixTest extends IntegrationTestBase {
 
     private static final int OK = 200;
+    private static final int CREATED = 201;
     private static final int NO_CONTENT = 204;
     private static final int BAD_REQUEST = 400;
     private static final int UNAUTHENTICATED = 401;
@@ -37,6 +38,9 @@ class PermissionMatrixTest extends IntegrationTestBase {
     private long staffId;
     private long targetId;
     private long warehouseId;
+    private long productId;
+    private long emptyProductId;
+    private long skuId;
 
     @BeforeEach
     void users() {
@@ -44,10 +48,27 @@ class PermissionMatrixTest extends IntegrationTestBase {
         staffId = createUser(uniqueEmail("matrix-staff"), DEFAULT_PASSWORD, "STAFF");
         targetId = createUser(uniqueEmail("matrix-target"), DEFAULT_PASSWORD, "STAFF");
         String code = "MX-" + Long.toString(System.nanoTime(), 36).toUpperCase();
+        productId = insertProduct("Sản phẩm ma trận");
+        emptyProductId = insertProduct("Sản phẩm chưa có SKU");
+        skuId = jdbc.queryForObject("""
+                insert into sku (product_id, code, variant, unit, created_by, created_at, updated_by, updated_at)
+                values (?, ?, 'Đen', 'đôi', ?, now(), ?, now()) returning id
+                """, Long.class, productId, uniqueSkuCode(), managerId, managerId);
         warehouseId = jdbc.queryForObject("""
                 insert into warehouse (code, name, address, created_by, created_at, updated_by, updated_at)
                 values (?, 'Kho ma trận', 'Địa chỉ', ?, now(), ?, now()) returning id
                 """, Long.class, code.substring(0, Math.min(code.length(), 20)), adminId(), adminId());
+    }
+
+    private long insertProduct(String name) {
+        return jdbc.queryForObject("""
+                insert into product (name, created_by, created_at, updated_by, updated_at)
+                values (?, ?, now(), ?, now()) returning id
+                """, Long.class, name, managerId, managerId);
+    }
+
+    private static String uniqueSkuCode() {
+        return "MX-" + Long.toString(System.nanoTime(), 36).toUpperCase();
     }
 
     static Stream<Arguments> matrix() {
@@ -89,7 +110,28 @@ class PermissionMatrixTest extends IntegrationTestBase {
                 row(HttpMethod.DELETE, "/api/admin/warehouses/{warehouse}/members/{target}", null,
                         UNAUTHENTICATED, NO_CONTENT, FORBIDDEN, FORBIDDEN),
                 row(HttpMethod.GET, "/api/admin/users/{target}/warehouses", null,
-                        UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN));
+                        UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN),
+                // US3 (T036): danh mục mọi vai trò đọc được, chỉ MANAGER ghi (FR-022)
+                row(HttpMethod.GET, "/api/products", null, UNAUTHENTICATED, OK, OK, OK),
+                row(HttpMethod.GET, "/api/products/{product}", null, UNAUTHENTICATED, OK, OK, OK),
+                row(HttpMethod.GET, "/api/skus", null, UNAUTHENTICATED, OK, OK, OK),
+                row(HttpMethod.GET, "/api/skus/{sku}", null, UNAUTHENTICATED, OK, OK, OK),
+                managerOnly(HttpMethod.POST, "/api/products", "{\"name\":\"Mới\"}", CREATED),
+                managerOnly(HttpMethod.PATCH, "/api/products/{product}", "{\"name\":\"Sửa\",\"version\":0}", OK),
+                managerOnly(HttpMethod.DELETE, "/api/products/{emptyProduct}", null, NO_CONTENT),
+                managerOnly(HttpMethod.POST, "/api/products/{product}/deactivate", null, OK),
+                managerOnly(HttpMethod.POST, "/api/products/{product}/activate", null, OK),
+                managerOnly(HttpMethod.POST, "/api/products/{product}/skus",
+                        "{\"code\":\"{newCode}\",\"variant\":\"Đỏ\",\"unit\":\"đôi\"}", CREATED),
+                managerOnly(HttpMethod.PATCH, "/api/skus/{sku}",
+                        "{\"code\":\"{newCode}\",\"variant\":\"Đỏ\",\"unit\":\"đôi\",\"version\":0}", OK),
+                managerOnly(HttpMethod.POST, "/api/skus/{sku}/deactivate", null, OK),
+                managerOnly(HttpMethod.POST, "/api/skus/{sku}/activate", null, OK),
+                managerOnly(HttpMethod.DELETE, "/api/skus/{sku}", null, NO_CONTENT));
+    }
+
+    private static Arguments managerOnly(HttpMethod method, String path, String body, int manager) {
+        return row(method, path, body, UNAUTHENTICATED, FORBIDDEN, manager, FORBIDDEN);
     }
 
     private static Arguments row(HttpMethod method, String path, String body, int anonymous, int admin, int manager,
@@ -110,9 +152,12 @@ class PermissionMatrixTest extends IntegrationTestBase {
     private void expect(HttpMethod method, String path, String body, RequestPostProcessor who, int expected)
             throws Exception {
         MockHttpServletRequestBuilder req = request(method, path.replace("{target}", String.valueOf(targetId))
-                .replace("{warehouse}", String.valueOf(warehouseId)));
+                .replace("{warehouse}", String.valueOf(warehouseId))
+                .replace("{product}", String.valueOf(productId))
+                .replace("{emptyProduct}", String.valueOf(emptyProductId))
+                .replace("{sku}", String.valueOf(skuId)));
         if (body != null) {
-            req.contentType(MediaType.APPLICATION_JSON).content(body);
+            req.contentType(MediaType.APPLICATION_JSON).content(body.replace("{newCode}", uniqueSkuCode()));
         }
         if (path.startsWith("/api/auth/")) {
             req.with(csrf());
@@ -127,6 +172,24 @@ class PermissionMatrixTest extends IntegrationTestBase {
         if (expected == UNAUTHENTICATED) {
             result.andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
         }
+    }
+
+    /** Admin và STAFF nhận 403 trước khi body được kiểm; MANAGER thì nhận 400 cho cùng body rỗng. */
+    @ParameterizedTest(name = "{0} {1} body rỗng")
+    @MethodSource("catalogWritesWithBody")
+    void catalogWriteIsForbiddenBeforeBodyIsChecked(HttpMethod method, String path) throws Exception {
+        expect(method, path, "{}", null, UNAUTHENTICATED);
+        expect(method, path, "{}", asAdmin(), FORBIDDEN);
+        expect(method, path, "{}", asRole(staffId, "STAFF"), FORBIDDEN);
+        expect(method, path, "{}", asRole(managerId, "MANAGER"), BAD_REQUEST);
+    }
+
+    static Stream<Arguments> catalogWritesWithBody() {
+        return Stream.of(
+                Arguments.of(HttpMethod.POST, "/api/products"),
+                Arguments.of(HttpMethod.PATCH, "/api/products/{product}"),
+                Arguments.of(HttpMethod.POST, "/api/products/{product}/skus"),
+                Arguments.of(HttpMethod.PATCH, "/api/skus/{sku}"));
     }
 
     @Test

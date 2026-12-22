@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import AppLayout from '../../shared/components/AppLayout.jsx';
+import TextField from '../../shared/components/TextField.jsx';
 import {
   WAREHOUSE_STATUS_LABELS,
   createWarehouse,
@@ -300,35 +301,5 @@ function CreateWarehouseForm({ onCancel }) {
         </div>
       </form>
     </section>
-  );
-}
-
-export function TextField({ id, label, value, onChange, error, hint, inputRef, className, ...rest }) {
-  const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(' ');
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        ref={inputRef}
-        type="text"
-        className={className}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-invalid={error ? 'true' : undefined}
-        aria-describedby={describedBy || undefined}
-        {...rest}
-      />
-      {hint && (
-        <p id={`${id}-hint`} className="field__hint">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={`${id}-error`} className="field__error" role="alert">
-          {error}
-        </p>
-      )}
-    </div>
   );
 }

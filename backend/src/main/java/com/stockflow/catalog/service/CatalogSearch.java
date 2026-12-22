@@ -1,0 +1,30 @@
+package com.stockflow.catalog.service;
+
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Predicate;
+import java.util.Arrays;
+import java.util.List;
+import org.hibernate.query.criteria.HibernateCriteriaBuilder;
+
+/** Tìm không dấu trên cột search_text (research R5): tách theo khoảng trắng, mỗi từ là một điều kiện. */
+final class CatalogSearch {
+
+    private CatalogSearch() {
+    }
+
+    static List<String> words(String q) {
+        return q == null || q.isBlank() ? List.of() : Arrays.stream(q.strip().split("\\s+")).distinct().toList();
+    }
+
+    /** searchText chứa từ này; từ được bỏ dấu bằng đúng hàm đã sinh ra cột, nên hai bên luôn khớp cách bỏ dấu. */
+    static Predicate contains(CriteriaBuilder cb, Expression<String> searchText, String word) {
+        // value() gửi từ khóa thành tham số của câu SQL, không ghép vào chuỗi SQL
+        Expression<String> pattern = ((HibernateCriteriaBuilder) cb).value("%" + escapeLike(word) + "%");
+        return cb.like(searchText, cb.lower(cb.function("immutable_unaccent", String.class, pattern)), '\\');
+    }
+
+    private static String escapeLike(String value) {
+        return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+    }
+}

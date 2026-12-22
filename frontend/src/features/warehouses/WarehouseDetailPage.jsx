@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import AppLayout from '../../shared/components/AppLayout.jsx';
+import TextField from '../../shared/components/TextField.jsx';
 import { ROLE_LABELS, STATUS_LABELS } from '../../shared/roles.js';
-import { TextField, WarehouseStatus } from './WarehouseListPage.jsx';
+import { WarehouseStatus } from './WarehouseListPage.jsx';
 import {
   activateWarehouse,
   assignMember,

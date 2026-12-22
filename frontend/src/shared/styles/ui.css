@@ -433,3 +433,61 @@
 .link-list li:last-child {
   border-bottom: 0;
 }
+
+/* Ô nhập nhiều dòng: kéo giãn theo chiều dọc, không phá chiều rộng của form */
+.field textarea {
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+  resize: vertical;
+}
+
+.field textarea:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  border-color: var(--color-accent);
+}
+
+.field textarea[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+/* Ô chỉ đọc (mã SKU đã có chứng từ): nền xám nhạt, chữ #4b5563 trên #f4f6fa; lý do ghi ở gợi ý dưới ô */
+.field input[readonly] {
+  color: var(--color-text-muted);
+  background: var(--color-bg);
+}
+
+/* Khối rộng hết trang, dùng khi nội dung chính là bảng (bảng SKU) thay vì form hẹp */
+.section {
+  margin-bottom: var(--space-8);
+}
+
+.section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.section__head .panel__title {
+  margin: 0;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Giữ xuống dòng người dùng đã nhập trong mô tả */
+.pre-line {
+  white-space: pre-line;
+}

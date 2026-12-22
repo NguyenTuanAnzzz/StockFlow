@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import ChangePasswordPage from '../features/auth/ChangePasswordPage.jsx';
 import LoginPage from '../features/auth/LoginPage.jsx';
+import ProductDetailPage from '../features/catalog/ProductDetailPage.jsx';
+import ProductListPage from '../features/catalog/ProductListPage.jsx';
 import HomePage from '../features/home/HomePage.jsx';
 import CreateUserPage from '../features/users/CreateUserPage.jsx';
 import UserDetailPage from '../features/users/UserDetailPage.jsx';
@@ -17,6 +19,11 @@ function adminOnly(page) {
       <RequireRole roles={['ADMIN']}>{page}</RequireRole>
     </RequireAuth>
   );
+}
+
+// Mọi vai trò xem được; trang tự ẩn thao tác sửa với người không phải Quản lý kho (FR-022).
+function signedIn(page) {
+  return <RequireAuth>{page}</RequireAuth>;
 }
 
 // T036, T043, T050–T052, T058: chưa đăng nhập → /login; phải đổi mật khẩu → /change-password;
@@ -47,6 +54,8 @@ export default function AppRoutes() {
       <Route path="/admin/security-events" element={adminOnly(<SecurityLogPage />)} />
       <Route path="/admin/warehouses" element={adminOnly(<WarehouseListPage />)} />
       <Route path="/admin/warehouses/:id" element={adminOnly(<WarehouseDetailPage />)} />
+      <Route path="/catalog/products" element={signedIn(<ProductListPage />)} />
+      <Route path="/catalog/products/:id" element={signedIn(<ProductDetailPage />)} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

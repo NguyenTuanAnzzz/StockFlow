@@ -10,6 +10,7 @@ import './AppLayout.css';
 const NAV = [
   { to: '/', label: 'Trang chính', end: true, roles: ['ADMIN', 'MANAGER', 'STAFF'] },
   { to: '/admin/warehouses', label: 'Kho', roles: ['ADMIN'] },
+  { to: '/catalog/products', label: 'Sản phẩm', roles: ['ADMIN', 'MANAGER', 'STAFF'] },
   { to: '/admin/users', label: 'Tài khoản', roles: ['ADMIN'] },
   { to: '/admin/security-events', label: 'Nhật ký bảo mật', roles: ['ADMIN'] },
 ];

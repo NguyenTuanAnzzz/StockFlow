@@ -189,48 +189,48 @@ cấp) → US5 (kho của tôi, cần phân công). US3 và US4 không phụ thu
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T033 [P] [US3] Test `BT/catalog/ProductApiTest.java`:
+- [X] T033 [P] [US3] Test `BT/catalog/ProductApiTest.java`:
   - **Tạo, sửa:** tạo, sửa, validate độ dài (FR-015); `version` cũ → 409 `STALE_DATA`.
   - **Xóa:** sản phẩm chưa có SKU xóa được 204; còn SKU → 409 `PRODUCT_HAS_SKUS` (FR-020).
   - **Đổi trạng thái:** `deactivate` làm mọi SKU của nó `usable=false`; `activate` trả lại `usable=true` (FR-021, research R9).
   - **Quyền:** Quản lý kho chưa được phân kho nào vẫn tạo được (clarify Q1).
   - **Chi tiết:** kèm `skus`.
-- [ ] T034 [P] [US3] Test `BT/catalog/SkuApiTest.java`:
+- [X] T034 [P] [US3] Test `BT/catalog/SkuApiTest.java`:
   - **Tạo:** đủ mã, mô tả biến thể, đơn vị tính (FR-016); mã chuẩn hóa chữ hoa; trùng mã ở sản phẩm khác → 409 `SKU_CODE_TAKEN` (FR-017); 2 luồng song song cùng mã thì đúng một thành công (SC-005).
   - **Sửa:** không đổi được `productId` (FR-019); `version` cũ → `STALE_DATA`.
   - **SKU đã dùng:** đăng ký một bean `SkuUsageCheck` giả trả `true` cho một SKU (research R4). Khi đó đổi `code` hoặc `unit` → 409 `SKU_IN_USE`; gửi lại đúng giá trị cũ thì 200; đổi `variant` thì 200; xóa → 409 `SKU_IN_USE`; `used=true` trong response (FR-018, FR-020).
   - **SKU chưa dùng:** xóa 204, tạo lại cùng mã được (clarify Q3).
   - **Đổi trạng thái:** `deactivate`, `activate`.
-- [ ] T035 [P] [US3] Test `BT/catalog/CatalogSearchTest.java` (FR-023):
+- [X] T035 [P] [US3] Test `BT/catalog/CatalogSearchTest.java` (FR-023):
   - **Khớp từ:** `giay` tìm ra "Giày chạy RunFast"; `runfast 42` khớp mọi từ; `RUNF` khớp một phần mã.
   - **Lọc và chia trang:** lọc `status`, `usable`, `productId`; chia trang đúng `totalElements`.
   - **Hiệu năng:** sinh 10.000 SKU bằng một câu SQL `generate_series`, mỗi lần tìm dưới 1 giây (SC-004).
-- [ ] T036 [P] [US3] Thêm dòng vào `BT/security/PermissionMatrixTest.java` cho mọi endpoint `/api/products/**`, `/api/skus/**` trong contract: đọc thì mọi vai trò 200; ghi thì MANAGER 2xx, Admin và STAFF 403 kể cả khi body rỗng, khách 401
+- [X] T036 [P] [US3] Thêm dòng vào `BT/security/PermissionMatrixTest.java` cho mọi endpoint `/api/products/**`, `/api/skus/**` trong contract: đọc thì mọi vai trò 200; ghi thì MANAGER 2xx, Admin và STAFF 403 kể cả khi body rỗng, khách 401
 
 ### Implementation for User Story 3
 
-- [ ] T037 [P] [US3] Entity `BE/catalog/domain/Product.java`, `BE/catalog/domain/Sku.java` (kế thừa `AuditedEntity`), `BE/catalog/domain/CatalogStatus.java`. Ánh xạ:
+- [X] T037 [P] [US3] Entity `BE/catalog/domain/Product.java`, `BE/catalog/domain/Sku.java` (kế thừa `AuditedEntity`), `BE/catalog/domain/CatalogStatus.java`. Ánh xạ:
   - data-model.md `product.id`, `product.name`, `product.description`, `product.status`;
   - data-model.md `sku.id`, `sku.product_id`, `sku.code`, `sku.variant`, `sku.unit`, `sku.status`;
   - `product.search_text`, `sku.search_text` chỉ đọc (`insertable=false, updatable=false`).
-- [ ] T038 [P] [US3] Repository `BE/catalog/repository/ProductRepository.java`, `BE/catalog/repository/SkuRepository.java`: truy vấn tìm kiếm theo research R5 (tách từ ở service, mỗi từ một điều kiện `search_text ILIKE`, bỏ dấu tham số bằng `immutable_unaccent`), lọc `status`, `usable`, `productId`, đếm SKU theo sản phẩm
-- [ ] T039 [P] [US3] Interface `BE/catalog/service/SkuUsageCheck.java`, có `boolean isUsed(Long skuId)` (research R4); tính năng 2 chưa có bean nào cài nó
-- [ ] T040 [P] [US3] DTO trong `BE/catalog/dto/`:
+- [X] T038 [P] [US3] Repository `BE/catalog/repository/ProductRepository.java`, `BE/catalog/repository/SkuRepository.java`: truy vấn tìm kiếm theo research R5 (tách từ ở service, mỗi từ một điều kiện `search_text ILIKE`, bỏ dấu tham số bằng `immutable_unaccent`), lọc `status`, `usable`, `productId`, đếm SKU theo sản phẩm
+- [X] T039 [P] [US3] Interface `BE/catalog/service/SkuUsageCheck.java`, có `boolean isUsed(Long skuId)` (research R4); tính năng 2 chưa có bean nào cài nó
+- [X] T040 [P] [US3] DTO trong `BE/catalog/dto/`:
   - `CreateProductRequest`, `UpdateProductRequest` (có `version`);
   - `CreateSkuRequest`, `UpdateSkuRequest`: chuẩn hóa mã rồi validate theo data-model.md `sku.code`, `sku.variant`, `sku.unit`;
   - `ProductView`, `SkuView`: tính `usable`, `used` (contract).
-- [ ] T041 [US3] `BE/catalog/service/ProductService.java` và `BE/catalog/service/SkuService.java`: đủ thao tác của contract, theo các quy tắc FR-015 đến FR-021, research R4, R6, R9
-- [ ] T042 [US3] Controller `BE/catalog/controller/ProductController.java` (`/api/products`, gồm `POST /{id}/skus`) và `BE/catalog/controller/SkuController.java` (`/api/skus`). Làm T033–T036 xanh
-- [ ] T043 [P] [US3] Frontend `FE/features/catalog/catalogApi.js` (sản phẩm, SKU) và `describeCatalogError`
-- [ ] T044 [US3] Frontend `FE/features/catalog/ProductListPage.jsx`:
+- [X] T041 [US3] `BE/catalog/service/ProductService.java` và `BE/catalog/service/SkuService.java`: đủ thao tác của contract, theo các quy tắc FR-015 đến FR-021, research R4, R6, R9
+- [X] T042 [US3] Controller `BE/catalog/controller/ProductController.java` (`/api/products`, gồm `POST /{id}/skus`) và `BE/catalog/controller/SkuController.java` (`/api/skus`). Làm T033–T036 xanh
+- [X] T043 [P] [US3] Frontend `FE/features/catalog/catalogApi.js` (sản phẩm, SKU) và `describeCatalogError`
+- [X] T044 [US3] Frontend `FE/features/catalog/ProductListPage.jsx`:
   - ô tìm kiếm chờ 300 ms sau lần gõ cuối mới gọi API (research R11); lọc trạng thái; chia trang;
   - nút "Thêm sản phẩm" chỉ hiện với MANAGER.
-- [ ] T045 [US3] Frontend `FE/features/catalog/ProductDetailPage.jsx`:
+- [X] T045 [US3] Frontend `FE/features/catalog/ProductDetailPage.jsx`:
   - **Sản phẩm:** sửa tên, mô tả; ngừng hoặc mở; xóa khi chưa có SKU.
   - **Bảng SKU:** thêm, sửa, xóa, ngừng; ô mã và đơn vị tính bị khóa khi `used=true`; nhãn "Không dùng được cho chứng từ mới" khi `usable=false`.
   - **Lỗi:** `STALE_DATA` có nút tải lại.
   - **Chỉ xem:** Admin và STAFF chỉ xem, không có nút sửa (FR-022).
-- [ ] T046 [US3] Thêm route `/catalog/products`, `/catalog/products/:id` (mọi vai trò) trong `FE/routes/AppRoutes.jsx` và mục menu "Sản phẩm" trong `FE/shared/components/AppLayout.jsx`
+- [X] T046 [US3] Thêm route `/catalog/products`, `/catalog/products/:id` (mọi vai trò) trong `FE/routes/AppRoutes.jsx` và mục menu "Sản phẩm" trong `FE/shared/components/AppLayout.jsx`
 
 **Checkpoint**: danh mục sản phẩm, SKU hoạt động; quickstart #12–#17 chạy được.
 
