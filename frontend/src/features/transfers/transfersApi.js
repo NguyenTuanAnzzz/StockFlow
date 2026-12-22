@@ -49,6 +49,13 @@ export function receiveTransfer(id, lines) {
   return api(`${transferPath(id)}/receive`, { method: 'POST', body: { lines } });
 }
 
+export const MAX_RETURN_REASON = 500;
+
+/** Kho đi nhận lại toàn bộ hàng của phiếu đang chuyển. */
+export function returnTransfer(id, reason) {
+  return api(`${transferPath(id)}/return`, { method: 'POST', body: { reason } });
+}
+
 /** Cùng dạng kết quả với describeDocumentError; chỉ thêm mã lỗi riêng của phiếu chuyển. */
 export function describeTransferError(error) {
   const described = describeDocumentError(error);

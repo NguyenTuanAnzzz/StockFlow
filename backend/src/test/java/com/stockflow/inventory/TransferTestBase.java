@@ -107,6 +107,16 @@ abstract class TransferTestBase extends InventoryTestBase {
         return receive(transfer, asReceiver(), lines);
     }
 
+    /** Kho đi nhận lại hàng; reason null là body không có lý do. */
+    ResultActions sendBack(JsonNode transfer, RequestPostProcessor who, String reason) throws Exception {
+        return send(HttpMethod.POST, transferPath(transfer) + "/return",
+                reason == null ? Map.of() : Map.of("reason", reason), who);
+    }
+
+    ResultActions sendBack(JsonNode transfer, String reason) throws Exception {
+        return sendBack(transfer, asStaff(), reason);
+    }
+
     JsonNode reloadTransfer(JsonNode transfer) throws Exception {
         return read(send(HttpMethod.GET, transferPath(transfer), null, asStaff()).andExpect(status().isOk()));
     }

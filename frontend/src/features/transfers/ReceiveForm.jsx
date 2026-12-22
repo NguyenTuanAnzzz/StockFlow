@@ -120,7 +120,7 @@ export default function ReceiveForm({ transfer, onStart, onReceived, onReload })
       <div className="section__head">
         <div>
           <h2 id="receive-title" className="panel__title">
-            Nhận hàng
+            Nhận hàng vào {transfer.toWarehouse.name}
           </h2>
           <p className="field__hint">
             Đếm hàng rồi đối chiếu từng dòng. Dòng nào thiếu thì sửa số thực nhận và chọn lý do.

@@ -135,20 +135,36 @@ class TransferAccess {
         return transfer;
     }
 
-    /** Khóa kho đến rồi khóa phiếu, và chỉ trả về phiếu đang chuyển. Không cần phiên bản: phiếu này không sửa được nữa. */
+    /** Kho đến nhận hàng: người gọi phải thuộc kho đến. */
     @Transactional(propagation = Propagation.MANDATORY)
     public StockTransfer lockInTransitForReceiving(Caller caller, Long transferId) {
         TransferEnds ends = requireReadable(caller, transferId);
-        requireStaffOf(caller, ends.toWarehouseId());
-        stock.limitLockWait();
-        warehouseAccess.lockForShare(List.of(ends.toWarehouseId()));
-        StockTransfer transfer = transfers.lockForUpdate(transferId).orElseThrow(() -> notAvailable(caller));
-        if (transfer.getStatus() != TransferStatus.IN_TRANSIT) {
-            throw notInTransit(transfer);
-        }
+        StockTransfer transfer = lockInTransit(caller, transferId, ends.toWarehouseId());
         // Lúc đọc phiếu còn nháp, rồi có người đổi kho đến và xuất ngay trước khi khóa được phiếu
         if (!transfer.getToWarehouse().getId().equals(ends.toWarehouseId())) {
             throw new ApiException(ErrorCode.STALE_DATA);
+        }
+        return transfer;
+    }
+
+    /** Kho đi nhận lại hàng: người gọi phải thuộc kho đi. Kho đi không đổi được nên không cần kiểm lại sau khi khóa. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public StockTransfer lockInTransitForReturning(Caller caller, Long transferId) {
+        TransferEnds ends = requireReadable(caller, transferId);
+        return lockInTransit(caller, transferId, ends.fromWarehouseId());
+    }
+
+    /**
+     * Khóa kho sắp được cộng tồn rồi khóa phiếu, và chỉ trả về phiếu đang chuyển. Không cần phiên bản: phiếu này không sửa
+     * được nữa.
+     */
+    private StockTransfer lockInTransit(Caller caller, Long transferId, Long warehouseId) {
+        requireStaffOf(caller, warehouseId);
+        stock.limitLockWait();
+        warehouseAccess.lockForShare(List.of(warehouseId));
+        StockTransfer transfer = transfers.lockForUpdate(transferId).orElseThrow(() -> notAvailable(caller));
+        if (transfer.getStatus() != TransferStatus.IN_TRANSIT) {
+            throw notInTransit(transfer);
         }
         return transfer;
     }

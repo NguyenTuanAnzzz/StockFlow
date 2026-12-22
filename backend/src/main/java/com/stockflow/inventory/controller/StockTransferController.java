@@ -3,6 +3,7 @@ package com.stockflow.inventory.controller;
 import com.stockflow.common.api.PageResponse;
 import com.stockflow.inventory.dto.CreateTransferRequest;
 import com.stockflow.inventory.dto.ReceiveTransferRequest;
+import com.stockflow.inventory.dto.ReturnTransferRequest;
 import com.stockflow.inventory.dto.TransferSummary;
 import com.stockflow.inventory.dto.TransferView;
 import com.stockflow.inventory.dto.VersionRequest;
@@ -84,5 +85,12 @@ public class StockTransferController {
     public TransferView receive(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
             @Valid @RequestBody ReceiveTransferRequest request) {
         return receiving.receive(Caller.from(jwt), id, request);
+    }
+
+    @PostMapping("/{id}/return")
+    @PreAuthorize("hasRole('STAFF')")
+    public TransferView sendBack(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+            @Valid @RequestBody ReturnTransferRequest request) {
+        return receiving.sendBack(Caller.from(jwt), id, request.reason());
     }
 }

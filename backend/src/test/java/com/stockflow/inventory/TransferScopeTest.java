@@ -103,7 +103,8 @@ class TransferScopeTest extends TransferTestBase {
                 Arguments.of(HttpMethod.GET, "", null),
                 Arguments.of(HttpMethod.POST, "/ship", Map.of("version", 0)),
                 Arguments.of(HttpMethod.POST, "/receive",
-                        Map.of("lines", List.of(Map.of("skuId", 1, "receivedQuantity", 1)))));
+                        Map.of("lines", List.of(Map.of("skuId", 1, "receivedQuantity", 1)))),
+                Arguments.of(HttpMethod.POST, "/return", Map.of("reason", "Xe hỏng")));
     }
 
     private JsonNode refusal(ResultActions result) throws Exception {
@@ -151,6 +152,20 @@ class TransferScopeTest extends TransferTestBase {
         assertThat(reloadTransfer(transfer).get("status").asText()).isEqualTo("IN_TRANSIT");
 
         receive(transfer, as("BOTH"), received(sku, 1)).andExpect(status().isOk());
+    }
+
+    /** Người nhận không tự trả hàng về hộ kho đi, trừ khi được phân cả hai kho (FR-007). */
+    @Test
+    void onlySourceStaffSendsBack() throws Exception {
+        long sku = createSku();
+        stockUp(sku, 1);
+        JsonNode shipped = createShipped(transfer(line(sku, 1)));
+        for (String who : List.of("DESTINATION", "SOURCE_MANAGER", "DESTINATION_MANAGER", "ADMIN", "OUTSIDER")) {
+            sendBack(shipped, as(who), "Xe hỏng").andExpect(status().isForbidden());
+        }
+        assertThat(reloadTransfer(shipped)).isEqualTo(shipped);
+
+        sendBack(shipped, as("BOTH"), "Xe hỏng").andExpect(status().isOk());
     }
 
     @Test

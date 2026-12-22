@@ -6,6 +6,7 @@ import { formatDateTime, formatDay, formatNumber, personName } from '../../share
 import '../../shared/components/documents/documents.css';
 import ReceivedLines from './ReceivedLines.jsx';
 import ReceiveForm from './ReceiveForm.jsx';
+import ReturnForm from './ReturnForm.jsx';
 import StepFailure from './StepFailure.jsx';
 import TransferStatus from './TransferStatus.jsx';
 import { describeTransferError, getTransfer, shipTransfer } from './transfersApi.js';
@@ -127,6 +128,20 @@ export default function TransferDetailPage() {
                 setNotice(
                   `Đã xác nhận xuất. Tồn ở ${next.fromWarehouse.name} đã giảm, hàng đang trên đường tới ${next.toWarehouse.name}.`,
                 );
+                window.scrollTo(0, 0);
+              }}
+              onReload={reload}
+            />
+          )}
+
+          {transfer.canReturn && (
+            <ReturnForm
+              key={`return-${transfer.id}`}
+              transfer={transfer}
+              onStart={() => setNotice('')}
+              onReturned={(next) => {
+                setTransfer(next);
+                setNotice(`Đã nhận lại hàng. Tồn ở ${next.fromWarehouse.name} đã cộng lại đủ số đã chuyển.`);
                 window.scrollTo(0, 0);
               }}
               onReload={reload}

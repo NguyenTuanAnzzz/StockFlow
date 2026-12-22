@@ -22,8 +22,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Xác nhận nhận: cộng số thực nhận vào kho đến, phiếu thành Đã nhận, hoặc không gì đổi (FR-019, FR-022). Không kiểm SKU
- * còn dùng hay không, vì hàng đã ở trên đường (FR-020). Thứ tự khóa theo research R3.
+ * Kết thúc một phiếu đang chuyển: kho đến nhận hàng (FR-019), hoặc kho đi nhận lại toàn bộ (FR-021a). Mỗi thao tác có hiệu
+ * lực với cả phiếu hoặc không gì đổi (FR-022). Không kiểm SKU còn dùng hay không, vì hàng đã ở trên đường (FR-020, FR-021c).
+ * Thứ tự khóa theo research R3.
  */
 @Service
 public class TransferReceivingService {
@@ -56,7 +57,8 @@ public class TransferReceivingService {
         LockedStock locked = posting.lock(warehouseId, movements.stream().map(Movement::skuId).toList(), true);
         PostingResult result = posting.post(locked, movements, caller.id(), TransferLeg.IN);
 
-        // Trigger chỉ cho ghi số thực nhận và hao hụt khi phiếu còn Đang chuyển, nên phải ghi trước khi đổi trạng thái (research R5)
+        // Trigger chỉ cho ghi số thực nhận và hao hụt khi phiếu còn Đang chuyển, nên phải ghi trước khi đổi
+        // trạng thái (research R5)
         transfers.writeReceived(received.stream().map(Received::lineId).toArray(Long[]::new),
                 received.stream().map(Received::quantity).toArray(Integer[]::new),
                 received.stream().map(line -> line.lossReason() == null ? null : line.lossReason().name())
@@ -65,6 +67,18 @@ public class TransferReceivingService {
         StockTransfer written = transfers.findWithLinesById(id).orElseThrow();
         written.receive(caller.id(), result.confirmedAt());
         return views.detail(caller, transfers.saveAndFlush(written));
+    }
+
+    @Transactional
+    public TransferView sendBack(Caller caller, Long id, String reason) {
+        StockTransfer transfer = access.lockInTransitForReturning(caller, id);
+        List<Movement> movements = transfer.getLines().stream()
+                .map(line -> new Movement(line.getId(), line.getSku().getId(), line.getQuantity())).toList();
+        LockedStock locked = posting.lock(transfer.getFromWarehouse().getId(),
+                movements.stream().map(Movement::skuId).toList(), false);
+        PostingResult result = posting.post(locked, movements, caller.id(), TransferLeg.RETURN);
+        transfer.returnToSource(caller.id(), result.confirmedAt(), reason);
+        return views.detail(caller, transfers.saveAndFlush(transfer));
     }
 
     /** Ghép dòng gửi lên với dòng trên phiếu theo SKU. Chỉ số trong lỗi tính theo thứ tự gửi lên. */

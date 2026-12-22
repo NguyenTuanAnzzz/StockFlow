@@ -179,16 +179,16 @@ phiếu ở đủ trạng thái.
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T038 [P] [US6] Test `BT/inventory/TransferReturnTest.java`:
+- [X] T038 [P] [US6] Test `BT/inventory/TransferReturnTest.java`:
   - **Nhận lại:** tồn 6 → 10; thẻ kho +4 chiều `RETURN`; kho đến không đổi; `returnedBy`, `returnedAt`, `returnReason` đúng (FR-021a, FR-024).
   - **Từ chối:** lý do bỏ trống, 501 ký tự → 400 ở `reason`; phiếu nháp, đã nhận, đã trả về → `TRANSFER_NOT_IN_TRANSIT` (FR-003, FR-021b); SKU đã ngừng vẫn nhận lại được (FR-021c).
   - **Song song, lặp nhiều lần:** kho đến nhận cùng lúc kho đi nhận lại → đúng một bên thành công, tổng số hàng không đổi; nhận lại hai lần cùng lúc → cộng một lần (FR-021c, FR-022). **Lỗi giữa chừng:** không gì đổi.
-- [ ] T039 [P] [US6] Thêm `POST /api/stock-transfers/{id}/return` vào `BT/security/PermissionMatrixTest.java` và bảng của `BT/inventory/TransferScopeTest.java`: người chỉ thuộc kho đến → 403 (FR-007)
+- [X] T039 [P] [US6] Thêm `POST /api/stock-transfers/{id}/return` vào `BT/security/PermissionMatrixTest.java` và bảng của `BT/inventory/TransferScopeTest.java`: người chỉ thuộc kho đến → 403 (FR-007)
 
 ### Implementation for User Story 6
 
-- [ ] T040 [US6] `BE/inventory/dto/ReturnTransferRequest.java`, thao tác nhận lại trong `BE/inventory/service/TransferReceivingService.java` theo cột "Nhận lại hàng" ở research R3, endpoint trong `BE/inventory/controller/StockTransferController.java`. Áp data-model.md `stock_transfer.return_reason`. Làm T038, T039 xanh
-- [ ] T041 [US6] Frontend `FE/features/transfers/ReturnForm.jsx`, hiện trong `TransferDetailPage.jsx` khi `canReturn`: ô lý do bắt buộc, có hỏi lại; phiếu đã trả về hiện lý do, người và thời điểm. Người thuộc cả hai kho thấy rõ hai việc khác nhau
+- [X] T040 [US6] `BE/inventory/dto/ReturnTransferRequest.java`, thao tác nhận lại trong `BE/inventory/service/TransferReceivingService.java` theo cột "Nhận lại hàng" ở research R3, endpoint trong `BE/inventory/controller/StockTransferController.java`. Áp data-model.md `stock_transfer.return_reason`. Làm T038, T039 xanh
+- [X] T041 [US6] Frontend `FE/features/transfers/ReturnForm.jsx`, hiện trong `TransferDetailPage.jsx` khi `canReturn`: ô lý do bắt buộc, có hỏi lại; phiếu đã trả về hiện lý do, người và thời điểm. Người thuộc cả hai kho thấy rõ hai việc khác nhau
 
 **Checkpoint**: mọi đường đi của hàng đang chuyển đã xong; quickstart #15, #16 đạt.
 
