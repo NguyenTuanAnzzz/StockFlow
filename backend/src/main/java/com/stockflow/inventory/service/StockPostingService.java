@@ -1,6 +1,7 @@
 package com.stockflow.inventory.service;
 
 import com.stockflow.common.config.BusinessTime;
+import com.stockflow.inventory.domain.TransferLeg;
 import com.stockflow.inventory.repository.StockLedgerRepository;
 import com.stockflow.inventory.repository.StockRepository;
 import java.time.Clock;
@@ -25,8 +26,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(propagation = Propagation.MANDATORY)
 public class StockPostingService {
 
-    /** @param change dương là nhập, âm là xuất */
-    public record Movement(Long documentLineId, Long skuId, int change) {
+    /**
+     * @param lineId dòng phiếu nhập, xuất, hoặc dòng phiếu chuyển, tùy hàm post được gọi
+     * @param change dương là nhập, âm là xuất
+     */
+    public record Movement(Long lineId, Long skuId, int change) {
     }
 
     public record Shortage(Long skuId, long required, long available) {
@@ -88,8 +92,30 @@ public class StockPostingService {
         return new LockedStock(warehouseId, Set.copyOf(skuIds), quantities);
     }
 
-    /** Ghi tồn kho và một dòng thẻ kho cho mỗi biến động. Mỗi SKU chỉ có một biến động trong một lần gọi (FR-008). */
+    /**
+     * Ghi tồn kho và một dòng thẻ kho cho mỗi biến động của phiếu nhập, xuất. Mỗi SKU chỉ có một biến động trong một lần
+     * gọi (FR-008).
+     */
     public PostingResult post(LockedStock locked, List<Movement> movements, Long userId) {
+        return post(locked, movements, (skuIds, lineIds, changes, balances, at) ->
+                ledger.append(locked.warehouseId, skuIds, lineIds, changes, balances, userId, at));
+    }
+
+    /**
+     * Như trên, cho phiếu chuyển (tính năng 4, research R4). Danh sách rỗng là hợp lệ: kho đến có thể nhận 0 ở mọi dòng,
+     * khi đó chỉ trả về thời điểm.
+     */
+    public PostingResult post(LockedStock locked, List<Movement> movements, Long userId, TransferLeg leg) {
+        return post(locked, movements, (skuIds, lineIds, changes, balances, at) ->
+                ledger.appendTransfer(locked.warehouseId, skuIds, lineIds, leg.name(), changes, balances, userId, at));
+    }
+
+    /** Phần tử thứ i của các mảng tạo thành một dòng thẻ kho. */
+    private interface LedgerWriter {
+        void write(Long[] skuIds, Long[] lineIds, Integer[] changes, Long[] balances, Instant confirmedAt);
+    }
+
+    private PostingResult post(LockedStock locked, List<Movement> movements, LedgerWriter writer) {
         requireLockedOnce(locked, movements);
 
         List<Shortage> shortages = new ArrayList<>();
@@ -105,6 +131,9 @@ public class StockPostingService {
 
         // Lấy thời điểm sau khi đã giữ khóa, để thứ tự thời gian khớp thứ tự thẻ kho.
         Instant confirmedAt = BusinessTime.now(clock);
+        if (movements.isEmpty()) {
+            return new PostingResult(confirmedAt, List.of());
+        }
         // Cả phiếu trong hai câu lệnh: ghi từng dòng thì phiếu 200 dòng mất hơn 2 giây (SC-007, research R3)
         Long[] skuIds = movements.stream().map(Movement::skuId).toArray(Long[]::new);
         Long[] balances = movements.stream().map(m -> locked.quantityOf(m.skuId()) + m.change()).toArray(Long[]::new);
@@ -112,9 +141,8 @@ public class StockPostingService {
         if (written != movements.size()) {
             throw new IllegalStateException("Wrote " + written + " of " + movements.size() + " stock rows");
         }
-        ledger.append(locked.warehouseId, skuIds,
-                movements.stream().map(Movement::documentLineId).toArray(Long[]::new),
-                movements.stream().map(Movement::change).toArray(Integer[]::new), balances, userId, confirmedAt);
+        writer.write(skuIds, movements.stream().map(Movement::lineId).toArray(Long[]::new),
+                movements.stream().map(Movement::change).toArray(Integer[]::new), balances, confirmedAt);
         return new PostingResult(confirmedAt, List.of());
     }
 

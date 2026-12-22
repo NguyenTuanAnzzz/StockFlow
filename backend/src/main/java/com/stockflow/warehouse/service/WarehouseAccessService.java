@@ -5,8 +5,10 @@ import com.stockflow.common.error.ErrorCode;
 import com.stockflow.security.Caller;
 import com.stockflow.user.domain.Role;
 import com.stockflow.warehouse.domain.Warehouse;
+import com.stockflow.warehouse.domain.WarehouseStatus;
 import com.stockflow.warehouse.repository.WarehouseAssignmentRepository;
 import com.stockflow.warehouse.repository.WarehouseRepository;
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Service;
@@ -69,5 +71,20 @@ public class WarehouseAccessService {
             throw new ApiException(ErrorCode.FORBIDDEN, "Kho đã ngừng hoạt động, không nhận phiếu mới");
         }
         return warehouse;
+    }
+
+    /**
+     * Khóa chia sẻ nhiều kho tới hết transaction của nơi gọi, trả về theo id tăng dần; kho không tồn tại thì bỏ qua.
+     * Không kiểm quyền hay trạng thái kho: phiếu chuyển có luật riêng cho từng đầu kho (tính năng 4, R3, R6).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<Warehouse> lockForShare(Collection<Long> warehouseIds) {
+        return warehouses.lockAllForShare(warehouseIds);
+    }
+
+    /** Mọi kho đang hoạt động, sắp theo mã, để chọn kho đến; nơi gọi chỉ được đưa ra mã và tên (tính năng 4, R7). */
+    @Transactional(readOnly = true)
+    public List<Warehouse> activeWarehouses() {
+        return warehouses.findByStatusOrderByCode(WarehouseStatus.ACTIVE);
     }
 }

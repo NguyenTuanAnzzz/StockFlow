@@ -2,6 +2,8 @@ package com.stockflow.inventory.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -28,8 +30,17 @@ public class StockLedgerEntry {
     @Column(name = "sku_id", nullable = false)
     private Long skuId;
 
-    @Column(name = "document_line_id", nullable = false)
+    /** Dòng phiếu nhập, xuất sinh ra biến động; null nếu biến động đến từ phiếu chuyển. */
+    @Column(name = "document_line_id")
     private Long documentLineId;
+
+    /** Dòng phiếu chuyển sinh ra biến động; luôn đi cùng transferLeg. */
+    @Column(name = "transfer_line_id")
+    private Long transferLineId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "transfer_leg", length = 10)
+    private TransferLeg transferLeg;
 
     /** Dương là nhập, âm là xuất. */
     @Column(name = "change", nullable = false)
@@ -61,6 +72,14 @@ public class StockLedgerEntry {
 
     public Long getDocumentLineId() {
         return documentLineId;
+    }
+
+    public Long getTransferLineId() {
+        return transferLineId;
+    }
+
+    public TransferLeg getTransferLeg() {
+        return transferLeg;
     }
 
     public int getChange() {

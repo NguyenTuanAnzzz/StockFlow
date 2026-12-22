@@ -82,7 +82,8 @@ Ràng buộc mới:
 - đúng một trong hai cột `document_line_id`, `transfer_line_id` có giá trị;
 - `transfer_leg` có giá trị khi và chỉ khi `transfer_line_id` có giá trị;
 - `OUT` thì `change < 0`; `IN`, `RETURN` thì `change > 0`;
-- unique `(transfer_line_id)` khi `transfer_leg = 'OUT'`, và unique `(transfer_line_id)` khi `transfer_leg in ('IN', 'RETURN')`.
+- mỗi dòng phiếu chuyển có tối đa một dòng `OUT`, và tối đa một dòng trong hai loại `IN`, `RETURN`: một unique index trên
+  `(transfer_line_id, transfer_leg = 'OUT')`, dùng chung được cho khóa ngoại khi xóa dòng phiếu nháp.
 
 Dòng đã có giữ nguyên. Thêm cột không đụng trigger cấm sửa của V3, vì trigger chặn lệnh sửa dữ liệu, không chặn đổi cấu trúc bảng.
 

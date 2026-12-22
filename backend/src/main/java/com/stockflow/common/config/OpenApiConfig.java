@@ -63,6 +63,7 @@ public class OpenApiConfig {
                 - Xác thực và phân quyền: `specs/001-auth-rbac/contracts/auth-api.md`
                 - Kho và danh mục: `specs/002-warehouse-catalog/contracts/warehouse-catalog-api.md`
                 - Nhập kho, xuất kho, thẻ kho: `specs/003-receipts-issues-ledger/contracts/stock-documents-api.md`
+                - Chuyển kho: `specs/004-warehouse-transfers/contracts/stock-transfers-api.md`
 
                 Quy ước chung:
 

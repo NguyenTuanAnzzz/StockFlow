@@ -46,6 +46,8 @@ public enum ErrorCode {
     OPENING_NOT_FIRST(HttpStatus.CONFLICT, "SKU đã có biến động ở kho này, không nhập tồn ban đầu được nữa"),
     COMPENSATION_NOT_ALLOWED(HttpStatus.CONFLICT, "Không tạo được phiếu bù cho phiếu này"),
     COMPENSATION_EXCEEDED(HttpStatus.CONFLICT, "Tổng số lượng bù vượt số lượng trên phiếu gốc"),
+    TRANSFER_NOT_IN_TRANSIT(HttpStatus.CONFLICT, "Phiếu không còn ở trạng thái Đang chuyển"),
+    WAREHOUSE_INACTIVE(HttpStatus.CONFLICT, "Kho đến đã ngừng hoạt động"),
     RESOURCE_BUSY(HttpStatus.CONFLICT, "Người khác đang xử lý cùng dữ liệu, vui lòng thử lại"),
 
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Có lỗi xảy ra, vui lòng thử lại");

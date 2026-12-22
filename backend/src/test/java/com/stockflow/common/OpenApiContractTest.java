@@ -32,6 +32,8 @@ class OpenApiContractTest extends IntegrationTestBase {
             "warehouse-catalog-api.md");
     private static final Path CONTRACT_INVENTORY = Path.of("..", "specs", "003-receipts-issues-ledger", "contracts",
             "stock-documents-api.md");
+    private static final Path CONTRACT_TRANSFER = Path.of("..", "specs", "004-warehouse-transfers", "contracts",
+            "stock-transfers-api.md");
     private static final Pattern ROW = Pattern.compile("^\\| (GET|POST|PATCH|PUT|DELETE) \\| `([^`]+)`");
 
     @Autowired
@@ -87,7 +89,13 @@ class OpenApiContractTest extends IntegrationTestBase {
         Set<String> all = new TreeSet<>(contract);
         all.addAll(warehouseContract);
         all.addAll(inventoryContract);
-        assertThat(documentedEndpoints()).isEqualTo(all);
+        assertThat(documentedEndpoints()).as("endpoint của tính năng 1, 2, 3 có đủ").containsAll(all);
+
+        Set<String> transferContract = contractEndpoints(CONTRACT_TRANSFER);
+        assertThat(transferContract).as("đọc được bảng endpoint contract tính năng 4").hasSize(11);
+        all.addAll(transferContract);
+        // T050 siết lại thành bằng nhau khi tính năng 4 có đủ 11 endpoint
+        assertThat(all).as("mọi endpoint đều có trong contract").containsAll(documentedEndpoints());
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.stockflow.warehouse.repository;
 
 import com.stockflow.warehouse.domain.Warehouse;
+import com.stockflow.warehouse.domain.WarehouseStatus;
 import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
@@ -20,6 +21,13 @@ public interface WarehouseRepository extends JpaRepository<Warehouse, Long>, Jpa
     @Lock(LockModeType.PESSIMISTIC_READ)
     @Query("select w from Warehouse w where w.id = :id")
     Optional<Warehouse> lockForShare(@Param("id") Long id);
+
+    /** Như {@link #lockForShare} cho nhiều kho, khóa theo id tăng dần để mọi nơi gọi cùng một thứ tự (tính năng 4, R3). */
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("select w from Warehouse w where w.id in :ids order by w.id")
+    List<Warehouse> lockAllForShare(@Param("ids") Collection<Long> ids);
+
+    List<Warehouse> findByStatusOrderByCode(WarehouseStatus status);
 
     /** Đợi mọi người đang giữ khóa chia sẻ xong rồi mới đổi kho (tính năng 3, R8). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

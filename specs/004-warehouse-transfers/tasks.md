@@ -34,7 +34,7 @@ phiếu ở đủ trạng thái.
 
 **Purpose**: Chuẩn bị phần dùng lại từ tính năng 3
 
-- [ ] T001 Tách phần đọc, khóa chia sẻ và báo lỗi SKU của dòng hàng trong `BE/inventory/service/DocumentDraftWriter.java` thành `BE/inventory/service/LineSkuLoader.java`, không đổi hành vi (research R8). Mọi test tính năng 3 vẫn xanh, không sửa test nào
+- [X] T001 Tách phần đọc, khóa chia sẻ và báo lỗi SKU của dòng hàng trong `BE/inventory/service/DocumentDraftWriter.java` thành `BE/inventory/service/LineSkuLoader.java`, không đổi hành vi (research R8). Mọi test tính năng 3 vẫn xanh, không sửa test nào
 
 ---
 
@@ -46,27 +46,27 @@ phiếu ở đủ trạng thái.
 
 ### Tests nền tảng (viết trước, phải đỏ)
 
-- [ ] T002 [P] Test migration trong `BT/support/TransferSchemaTest.java`:
+- [X] T002 [P] Test migration trong `BT/support/TransferSchemaTest.java`:
   - **Phiếu:** trùng `code`; kho đi trùng kho đến; `IN_TRANSIT` thiếu người xuất; `RECEIVED` thiếu người nhận; `RETURNED` thiếu lý do; `CANCELLED` thiếu người hủy: đều bị từ chối.
   - **Dòng phiếu:** số lượng 0 và 1.000.001; hai dòng cùng SKU; số thực nhận âm hoặc lớn hơn số chuyển; nhận thiếu không có lý do; nhận đủ mà có lý do; `OTHER` thiếu ghi chú: bị từ chối.
   - **Thẻ kho:** có cả hai nguồn hoặc không có nguồn nào; thiếu `transfer_leg`; `OUT` mang dấu dương, `IN` mang dấu âm; hai dòng `OUT`, hoặc cả `IN` và `RETURN` cho một dòng phiếu: bị từ chối; dòng thẻ kho của phiếu nhập, xuất vẫn ghi được như cũ.
   - **Trigger:** mọi cặp trạng thái ngoài 4 bước của FR-003 bị từ chối; đổi kho đi; đổi nội dung khi đang chuyển; sửa `quantity` khi đang chuyển; sửa, xóa phiếu và dòng ở `RECEIVED`, `RETURNED`, `CANCELLED`; sang `RECEIVED` khi còn dòng chưa có số thực nhận: bị từ chối; xóa phiếu nháp thì dòng mất theo (research R5).
-- [ ] T003 [P] Test `BT/inventory/TransferPostingTest.java` trên PostgreSQL thật: hàm `post` mới ghi đúng `transfer_line_id`, `transfer_leg` và `balance_after` cho cả ba chiều; danh sách biến động rỗng thì không ghi gì nhưng vẫn trả thời điểm; gọi ngoài transaction bị từ chối (research R4). `StockPostingServiceTest` không sửa và vẫn xanh
-- [ ] T004 [P] Test `BT/warehouse/WarehouseLockManyTest.java`: khóa chia sẻ nhiều kho trả đủ kho theo `id` tăng dần, bỏ qua kho không tồn tại; khi đang giữ khóa, transaction khác cho một trong các kho ngừng hoạt động phải đợi (research R3)
-- [ ] T005 Trong `BT/common/OpenApiContractTest.java`, thêm đường dẫn contract tính năng 4: endpoint của tính năng 1, 2, 3 vẫn phải có đủ, và mọi endpoint trong Swagger phải thuộc hợp của bốn contract. T050 siết lại thành bằng nhau khi đủ 11 endpoint
+- [X] T003 [P] Test `BT/inventory/TransferPostingTest.java` trên PostgreSQL thật: hàm `post` mới ghi đúng `transfer_line_id`, `transfer_leg` và `balance_after` cho cả ba chiều; danh sách biến động rỗng thì không ghi gì nhưng vẫn trả thời điểm; gọi ngoài transaction bị từ chối (research R4). `StockPostingServiceTest` không sửa và vẫn xanh
+- [X] T004 [P] Test `BT/warehouse/WarehouseLockManyTest.java`: khóa chia sẻ nhiều kho trả đủ kho theo `id` tăng dần, bỏ qua kho không tồn tại; khi đang giữ khóa, transaction khác cho một trong các kho ngừng hoạt động phải đợi (research R3)
+- [X] T005 Trong `BT/common/OpenApiContractTest.java`, thêm đường dẫn contract tính năng 4: endpoint của tính năng 1, 2, 3 vẫn phải có đủ, và mọi endpoint trong Swagger phải thuộc hợp của bốn contract. T050 siết lại thành bằng nhau khi đủ 11 endpoint
 
 ### Implementation nền tảng
 
-- [ ] T006 Viết migration `backend/src/main/resources/db/migration/V4__warehouse_transfers.sql`: 2 bảng, 1 sequence, thay đổi `stock_ledger`, index, ràng buộc có tên và trigger, đúng theo mọi mục của data-model.md. Làm T002 xanh
-- [ ] T007 [P] Thêm `TRANSFER_NOT_IN_TRANSIT`, `WAREHOUSE_INACTIVE` vào `BE/common/error/ErrorCode.java` theo contract mục "Mã lỗi mới", và vào danh sách mã lỗi ở `BE/common/config/OpenApiConfig.java` cùng liên kết contract tính năng 4 (`descriptionListsEveryErrorCode` vẫn xanh)
-- [ ] T008 [P] Entity trong `BE/inventory/domain/`: `StockTransfer.java` (kế thừa `AuditedEntity`), `StockTransferLine.java`, `TransferStatus.java`, `LossReason.java`; và `BE/inventory/repository/StockTransferRepository.java`. Ánh xạ:
+- [X] T006 Viết migration `backend/src/main/resources/db/migration/V4__warehouse_transfers.sql`: 2 bảng, 1 sequence, thay đổi `stock_ledger`, index, ràng buộc có tên và trigger, đúng theo mọi mục của data-model.md. Làm T002 xanh
+- [X] T007 [P] Thêm `TRANSFER_NOT_IN_TRANSIT`, `WAREHOUSE_INACTIVE` vào `BE/common/error/ErrorCode.java` theo contract mục "Mã lỗi mới", và vào danh sách mã lỗi ở `BE/common/config/OpenApiConfig.java` cùng liên kết contract tính năng 4 (`descriptionListsEveryErrorCode` vẫn xanh)
+- [X] T008 [P] Entity trong `BE/inventory/domain/`: `StockTransfer.java` (kế thừa `AuditedEntity`), `StockTransferLine.java`, `TransferStatus.java`, `LossReason.java`; và `BE/inventory/repository/StockTransferRepository.java`. Ánh xạ:
   - data-model.md `stock_transfer.id`, `stock_transfer.code`, `stock_transfer.from_warehouse_id`, `stock_transfer.to_warehouse_id`, `stock_transfer.document_date`, `stock_transfer.note`, `stock_transfer.status`;
   - data-model.md `stock_transfer.shipped_by`, `stock_transfer.shipped_at`, `stock_transfer.received_by`, `stock_transfer.received_at`, `stock_transfer.returned_by`, `stock_transfer.returned_at`, `stock_transfer.return_reason`, `stock_transfer.cancelled_by`, `stock_transfer.cancelled_at`;
   - data-model.md `stock_transfer_line.id`, `stock_transfer_line.transfer_id`, `stock_transfer_line.sku_id`, `stock_transfer_line.quantity`, `stock_transfer_line.position`, `stock_transfer_line.received_quantity`, `stock_transfer_line.loss_reason`, `stock_transfer_line.loss_note`.
-- [ ] T009 [P] Thẻ kho nhận nguồn mới: `BE/inventory/domain/TransferLeg.java`; `BE/inventory/domain/StockLedgerEntry.java` ánh xạ data-model.md `stock_ledger.document_line_id` (nay cho phép trống), `stock_ledger.transfer_line_id`, `stock_ledger.transfer_leg`; `BE/inventory/repository/StockLedgerRepository.java` thêm câu ghi cho phiếu chuyển
-- [ ] T010 Thêm hàm `post` nhận loại nguồn vào `BE/inventory/service/StockPostingService.java`; hàm cũ giữ nguyên chữ ký và gọi chung phần lõi. Làm T003 xanh
-- [ ] T011 [P] Thêm hàm khóa chia sẻ nhiều kho theo `id` tăng dần và danh sách kho đang hoạt động sắp theo mã vào `BE/warehouse/repository/WarehouseRepository.java`, mở ra qua `BE/warehouse/service/WarehouseAccessService.java`. Làm T004 xanh; `WarehouseAccessServiceTest`, `WarehouseLockOperableTest` không sửa
-- [ ] T012 [P] Luật tầng filter trong `BE/security/SecurityConfig.java`: `POST`, `PATCH`, `DELETE` dưới `/api/stock-transfers/**` và `GET /api/stock-transfers/destinations` chỉ cho `STAFF` (research R6, R7)
+- [X] T009 [P] Thẻ kho nhận nguồn mới: `BE/inventory/domain/TransferLeg.java`; `BE/inventory/domain/StockLedgerEntry.java` ánh xạ data-model.md `stock_ledger.document_line_id` (nay cho phép trống), `stock_ledger.transfer_line_id`, `stock_ledger.transfer_leg`; `BE/inventory/repository/StockLedgerRepository.java` thêm câu ghi cho phiếu chuyển
+- [X] T010 Thêm hàm `post` nhận loại nguồn vào `BE/inventory/service/StockPostingService.java`; hàm cũ giữ nguyên chữ ký và gọi chung phần lõi. Làm T003 xanh
+- [X] T011 [P] Thêm hàm khóa chia sẻ nhiều kho theo `id` tăng dần và danh sách kho đang hoạt động sắp theo mã vào `BE/warehouse/repository/WarehouseRepository.java`, mở ra qua `BE/warehouse/service/WarehouseAccessService.java`. Làm T004 xanh; `WarehouseAccessServiceTest`, `WarehouseLockOperableTest` không sửa
+- [X] T012 [P] Luật tầng filter trong `BE/security/SecurityConfig.java`: `POST`, `PATCH`, `DELETE` dưới `/api/stock-transfers/**` và `GET /api/stock-transfers/destinations` chỉ cho `STAFF` (research R6, R7)
 
 **Checkpoint**: T002–T005 xanh; toàn bộ test tính năng 1, 2, 3 vẫn xanh.
 

@@ -34,6 +34,9 @@ public class SecurityConfig {
     /** Phiếu nhập, xuất (contracts/stock-documents-api.md): ghi chỉ dành cho STAFF. */
     static final String DOCUMENT_PATHS = "/api/stock-documents/**";
 
+    /** Phiếu chuyển (contracts/stock-transfers-api.md): ghi chỉ dành cho STAFF. */
+    static final String TRANSFER_PATHS = "/api/stock-transfers/**";
+
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, AuthErrorHandlers errorHandlers,
             JsonErrorWriter errorWriter, CookieProperties cookieProperties) throws Exception {
@@ -69,6 +72,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, DOCUMENT_PATHS).hasRole("STAFF")
                         .requestMatchers(HttpMethod.PATCH, DOCUMENT_PATHS).hasRole("STAFF")
                         .requestMatchers(HttpMethod.DELETE, DOCUMENT_PATHS).hasRole("STAFF")
+                        // Phiếu chuyển: như trên; danh sách kho đến có cả kho không được phân nên chỉ người lập phiếu
+                        // thấy (tính năng 4, FR-008, FR-011)
+                        .requestMatchers(HttpMethod.POST, TRANSFER_PATHS).hasRole("STAFF")
+                        .requestMatchers(HttpMethod.PATCH, TRANSFER_PATHS).hasRole("STAFF")
+                        .requestMatchers(HttpMethod.DELETE, TRANSFER_PATHS).hasRole("STAFF")
+                        .requestMatchers(HttpMethod.GET, "/api/stock-transfers/destinations").hasRole("STAFF")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs
                         .bearerTokenResolver(bearerTokenResolver())
