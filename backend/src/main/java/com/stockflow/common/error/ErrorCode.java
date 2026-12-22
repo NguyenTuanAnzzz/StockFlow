@@ -28,6 +28,8 @@ public enum ErrorCode {
     SKU_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy SKU"),
     SUPPLIER_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy nhà cung cấp"),
 
+    METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Thao tác này không được hỗ trợ"),
+
     EMAIL_TAKEN(HttpStatus.CONFLICT, "Email đã được sử dụng"),
     ADMIN_PROTECTED(HttpStatus.CONFLICT, "Không thể thực hiện thao tác này với tài khoản Admin"),
     WAREHOUSE_CODE_TAKEN(HttpStatus.CONFLICT, "Mã kho đã được sử dụng"),

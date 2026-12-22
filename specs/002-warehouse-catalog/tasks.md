@@ -244,20 +244,20 @@ cấp) → US5 (kho của tôi, cần phân công). US3 và US4 không phụ thu
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T047 [P] [US4] Test `BT/catalog/SupplierApiTest.java`:
+- [X] T047 [P] [US4] Test `BT/catalog/SupplierApiTest.java`:
   - **Validate số điện thoại:** `0912 abc` → 400 ở trường `phone`; ít hơn 8 hoặc nhiều hơn 15 chữ số → 400 (FR-024).
   - **Tìm kiếm:** `0912345` tìm ra `0912.345.678`; tên không dấu tìm ra tên có dấu (FR-026).
   - **Trùng:** hai nhà cung cấp cùng tên và số được phép (spec, Assumptions).
   - **Khác:** `deactivate`, `activate`; `version` cũ → `STALE_DATA`; `DELETE /api/suppliers/{id}` không tồn tại → 405 (FR-025).
-- [ ] T048 [P] [US4] Thêm dòng vào `BT/security/PermissionMatrixTest.java` cho mọi endpoint `/api/suppliers/**` trong contract (đọc mọi vai trò; ghi chỉ MANAGER)
+- [X] T048 [P] [US4] Thêm dòng vào `BT/security/PermissionMatrixTest.java` cho mọi endpoint `/api/suppliers/**` trong contract (đọc mọi vai trò; ghi chỉ MANAGER)
 
 ### Implementation for User Story 4
 
-- [ ] T049 [P] [US4] Entity `BE/catalog/domain/Supplier.java` (kế thừa `AuditedEntity`), `BE/catalog/repository/SupplierRepository.java` (tìm theo `search_text` hoặc `phone_digits`). Ánh xạ data-model.md `supplier.id`, `supplier.name`, `supplier.phone`, `supplier.address`, `supplier.status`; `supplier.phone_digits`, `supplier.search_text` chỉ đọc
-- [ ] T050 [P] [US4] DTO `BE/catalog/dto/CreateSupplierRequest.java`, `UpdateSupplierRequest.java` (validate theo data-model.md `supplier.name`, `supplier.phone`, `supplier.address`), `SupplierView.java`
-- [ ] T051 [US4] `BE/catalog/service/SupplierService.java` và `BE/catalog/controller/SupplierController.java` (`/api/suppliers`, không có DELETE). Làm T047, T048 xanh
-- [ ] T052 [P] [US4] Frontend: thêm hàm nhà cung cấp vào `FE/features/catalog/catalogApi.js`; `FE/features/catalog/SupplierListPage.jsx` (tìm kiếm chờ 300 ms, lọc trạng thái, form tạo chỉ MANAGER); `FE/features/catalog/SupplierDetailPage.jsx` (sửa, ngừng hoặc mở, `STALE_DATA`, chỉ xem với Admin và STAFF)
-- [ ] T053 [US4] Thêm route `/catalog/suppliers`, `/catalog/suppliers/:id` trong `FE/routes/AppRoutes.jsx` và mục menu "Nhà cung cấp" trong `FE/shared/components/AppLayout.jsx`
+- [X] T049 [P] [US4] Entity `BE/catalog/domain/Supplier.java` (kế thừa `AuditedEntity`), `BE/catalog/repository/SupplierRepository.java` (tìm theo `search_text` hoặc `phone_digits`). Ánh xạ data-model.md `supplier.id`, `supplier.name`, `supplier.phone`, `supplier.address`, `supplier.status`; `supplier.phone_digits`, `supplier.search_text` chỉ đọc
+- [X] T050 [P] [US4] DTO `BE/catalog/dto/CreateSupplierRequest.java`, `UpdateSupplierRequest.java` (validate theo data-model.md `supplier.name`, `supplier.phone`, `supplier.address`), `SupplierView.java`
+- [X] T051 [US4] `BE/catalog/service/SupplierService.java` và `BE/catalog/controller/SupplierController.java` (`/api/suppliers`, không có DELETE). Làm T047, T048 xanh
+- [X] T052 [P] [US4] Frontend: thêm hàm nhà cung cấp vào `FE/features/catalog/catalogApi.js`; `FE/features/catalog/SupplierListPage.jsx` (tìm kiếm chờ 300 ms, lọc trạng thái, form tạo chỉ MANAGER); `FE/features/catalog/SupplierDetailPage.jsx` (sửa, ngừng hoặc mở, `STALE_DATA`, chỉ xem với Admin và STAFF)
+- [X] T053 [US4] Thêm route `/catalog/suppliers`, `/catalog/suppliers/:id` trong `FE/routes/AppRoutes.jsx` và mục menu "Nhà cung cấp" trong `FE/shared/components/AppLayout.jsx`
 
 **Checkpoint**: quickstart #18, #19 chạy được.
 

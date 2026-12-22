@@ -197,7 +197,7 @@ export default function ProductListPage() {
   );
 }
 
-function withChanges(params, changes) {
+export function withChanges(params, changes) {
   const next = new URLSearchParams(params);
   for (const [key, value] of Object.entries(changes)) {
     if (value === '' || value === 0) next.delete(key);

@@ -3,6 +3,8 @@ import ChangePasswordPage from '../features/auth/ChangePasswordPage.jsx';
 import LoginPage from '../features/auth/LoginPage.jsx';
 import ProductDetailPage from '../features/catalog/ProductDetailPage.jsx';
 import ProductListPage from '../features/catalog/ProductListPage.jsx';
+import SupplierDetailPage from '../features/catalog/SupplierDetailPage.jsx';
+import SupplierListPage from '../features/catalog/SupplierListPage.jsx';
 import HomePage from '../features/home/HomePage.jsx';
 import CreateUserPage from '../features/users/CreateUserPage.jsx';
 import UserDetailPage from '../features/users/UserDetailPage.jsx';
@@ -56,6 +58,8 @@ export default function AppRoutes() {
       <Route path="/admin/warehouses/:id" element={adminOnly(<WarehouseDetailPage />)} />
       <Route path="/catalog/products" element={signedIn(<ProductListPage />)} />
       <Route path="/catalog/products/:id" element={signedIn(<ProductDetailPage />)} />
+      <Route path="/catalog/suppliers" element={signedIn(<SupplierListPage />)} />
+      <Route path="/catalog/suppliers/:id" element={signedIn(<SupplierDetailPage />)} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

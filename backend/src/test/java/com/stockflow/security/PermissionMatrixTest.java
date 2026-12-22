@@ -41,6 +41,7 @@ class PermissionMatrixTest extends IntegrationTestBase {
     private long productId;
     private long emptyProductId;
     private long skuId;
+    private long supplierId;
 
     @BeforeEach
     void users() {
@@ -54,6 +55,10 @@ class PermissionMatrixTest extends IntegrationTestBase {
                 insert into sku (product_id, code, variant, unit, created_by, created_at, updated_by, updated_at)
                 values (?, ?, 'Đen', 'đôi', ?, now(), ?, now()) returning id
                 """, Long.class, productId, uniqueSkuCode(), managerId, managerId);
+        supplierId = jdbc.queryForObject("""
+                insert into supplier (name, phone, created_by, created_at, updated_by, updated_at)
+                values ('Nhà cung cấp ma trận', '0912345678', ?, now(), ?, now()) returning id
+                """, Long.class, managerId, managerId);
         warehouseId = jdbc.queryForObject("""
                 insert into warehouse (code, name, address, created_by, created_at, updated_by, updated_at)
                 values (?, 'Kho ma trận', 'Địa chỉ', ?, now(), ?, now()) returning id
@@ -127,7 +132,15 @@ class PermissionMatrixTest extends IntegrationTestBase {
                         "{\"code\":\"{newCode}\",\"variant\":\"Đỏ\",\"unit\":\"đôi\",\"version\":0}", OK),
                 managerOnly(HttpMethod.POST, "/api/skus/{sku}/deactivate", null, OK),
                 managerOnly(HttpMethod.POST, "/api/skus/{sku}/activate", null, OK),
-                managerOnly(HttpMethod.DELETE, "/api/skus/{sku}", null, NO_CONTENT));
+                managerOnly(HttpMethod.DELETE, "/api/skus/{sku}", null, NO_CONTENT),
+                // US4 (T048): nhà cung cấp mọi vai trò đọc được, chỉ MANAGER ghi (FR-026)
+                row(HttpMethod.GET, "/api/suppliers", null, UNAUTHENTICATED, OK, OK, OK),
+                row(HttpMethod.GET, "/api/suppliers/{supplier}", null, UNAUTHENTICATED, OK, OK, OK),
+                managerOnly(HttpMethod.POST, "/api/suppliers", "{\"name\":\"Mới\",\"phone\":\"0912345678\"}", CREATED),
+                managerOnly(HttpMethod.PATCH, "/api/suppliers/{supplier}",
+                        "{\"name\":\"Sửa\",\"phone\":\"0912345678\",\"version\":0}", OK),
+                managerOnly(HttpMethod.POST, "/api/suppliers/{supplier}/deactivate", null, OK),
+                managerOnly(HttpMethod.POST, "/api/suppliers/{supplier}/activate", null, OK));
     }
 
     private static Arguments managerOnly(HttpMethod method, String path, String body, int manager) {
@@ -155,7 +168,8 @@ class PermissionMatrixTest extends IntegrationTestBase {
                 .replace("{warehouse}", String.valueOf(warehouseId))
                 .replace("{product}", String.valueOf(productId))
                 .replace("{emptyProduct}", String.valueOf(emptyProductId))
-                .replace("{sku}", String.valueOf(skuId)));
+                .replace("{sku}", String.valueOf(skuId))
+                .replace("{supplier}", String.valueOf(supplierId)));
         if (body != null) {
             req.contentType(MediaType.APPLICATION_JSON).content(body.replace("{newCode}", uniqueSkuCode()));
         }
@@ -189,7 +203,9 @@ class PermissionMatrixTest extends IntegrationTestBase {
                 Arguments.of(HttpMethod.POST, "/api/products"),
                 Arguments.of(HttpMethod.PATCH, "/api/products/{product}"),
                 Arguments.of(HttpMethod.POST, "/api/products/{product}/skus"),
-                Arguments.of(HttpMethod.PATCH, "/api/skus/{sku}"));
+                Arguments.of(HttpMethod.PATCH, "/api/skus/{sku}"),
+                Arguments.of(HttpMethod.POST, "/api/suppliers"),
+                Arguments.of(HttpMethod.PATCH, "/api/suppliers/{supplier}"));
     }
 
     @Test

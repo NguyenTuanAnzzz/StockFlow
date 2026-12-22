@@ -24,6 +24,11 @@ final class CatalogSearch {
         return cb.like(searchText, cb.lower(cb.function("immutable_unaccent", String.class, pattern)), '\\');
     }
 
+    /** Chữ số của từ khóa nếu nó là số điện thoại viết kiểu bất kỳ ("0912.345"); không phải thì chuỗi rỗng. */
+    static String phoneDigits(String q) {
+        return q != null && q.strip().matches("\\+?[0-9 .-]+") ? q.replaceAll("[^0-9]", "") : "";
+    }
+
     private static String escapeLike(String value) {
         return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }

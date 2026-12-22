@@ -1,6 +1,6 @@
 import { api } from '../../shared/api/client.js';
 
-// Gọi API danh mục (contracts/warehouse-catalog-api.md "Sản phẩm và SKU").
+// Gọi API danh mục (contracts/warehouse-catalog-api.md "Sản phẩm và SKU", "Nhà cung cấp").
 
 export const CATALOG_STATUS_LABELS = {
   ACTIVE: 'Đang sử dụng',
@@ -64,6 +64,38 @@ export function activateSku(id) {
   return api(`${skuPath(id)}/activate`, { method: 'POST' });
 }
 
+const supplierPath = (id) => `/api/suppliers/${encodeURIComponent(id)}`;
+
+/** q tìm theo tên không dấu hoặc số điện thoại viết kiểu nào cũng được (FR-026). */
+export function listSuppliers({ q = '', status = '', page = 0, size = 20 }, signal) {
+  const params = new URLSearchParams();
+  if (q.trim()) params.set('q', q.trim());
+  if (status) params.set('status', status);
+  params.set('page', String(page));
+  params.set('size', String(size));
+  return api(`/api/suppliers?${params}`, { signal });
+}
+
+export function getSupplier(id, signal) {
+  return api(supplierPath(id), { signal });
+}
+
+export function createSupplier({ name, phone, address }) {
+  return api('/api/suppliers', { method: 'POST', body: { name, phone, address } });
+}
+
+export function updateSupplier(id, { name, phone, address, version }) {
+  return api(supplierPath(id), { method: 'PATCH', body: { name, phone, address, version } });
+}
+
+export function deactivateSupplier(id) {
+  return api(`${supplierPath(id)}/deactivate`, { method: 'POST' });
+}
+
+export function activateSupplier(id) {
+  return api(`${supplierPath(id)}/activate`, { method: 'POST' });
+}
+
 /**
  * Chuyển lỗi của server thành { fieldErrors, message, stale } để hiện đúng chỗ.
  * stale = true khi người khác vừa sửa: giao diện hiện nút "Tải lại" (FR-028).
@@ -84,6 +116,8 @@ export function describeCatalogError(error) {
       return general('Không tìm thấy sản phẩm này, có thể đã bị xóa.');
     case 'SKU_NOT_FOUND':
       return general('Không tìm thấy SKU này, có thể đã bị xóa.');
+    case 'SUPPLIER_NOT_FOUND':
+      return general('Không tìm thấy nhà cung cấp này.');
     case 'FORBIDDEN':
       return general('Chỉ Quản lý kho được sửa danh mục.');
     case 'VALIDATION_FAILED':

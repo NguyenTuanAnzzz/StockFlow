@@ -11,6 +11,7 @@ cùng dạng trang kết quả, cùng ký hiệu 🔒 (cần `Authorization: Bea
 | 404 | `PRODUCT_NOT_FOUND` | Không có sản phẩm |
 | 404 | `SKU_NOT_FOUND` | Không có SKU |
 | 404 | `SUPPLIER_NOT_FOUND` | Không có nhà cung cấp |
+| 405 | `METHOD_NOT_ALLOWED` | Đường dẫn có nhưng không nhận method đó, ví dụ `DELETE /api/suppliers/{id}` (FR-025) |
 | 409 | `WAREHOUSE_CODE_TAKEN` | Mã kho đã dùng (FR-001) |
 | 409 | `SKU_CODE_TAKEN` | Mã SKU đã dùng (FR-017) |
 | 409 | `WAREHOUSE_NOT_EMPTY` | Đóng kho khi còn tồn kho, phiếu nháp hoặc hàng đang chuyển; `message` liệt kê lý do (FR-003a) |

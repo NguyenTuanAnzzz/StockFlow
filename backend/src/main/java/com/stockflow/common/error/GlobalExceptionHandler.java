@@ -112,9 +112,18 @@ public class GlobalExceptionHandler {
         return respond(ErrorCode.FORBIDDEN, request);
     }
 
-    @ExceptionHandler({NoResourceFoundException.class, HttpRequestMethodNotSupportedException.class})
+    @ExceptionHandler(NoResourceFoundException.class)
     ResponseEntity<ErrorResponse> handleNotFound(HttpServletRequest request) {
         return respond(ErrorCode.NOT_FOUND, request);
+    }
+
+    /** Đường dẫn có nhưng không nhận method này, ví dụ DELETE nhà cung cấp (FR-025). Header Allow liệt kê method nhận. */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    ResponseEntity<ErrorResponse> handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex,
+            HttpServletRequest request) {
+        ErrorCode code = ErrorCode.METHOD_NOT_ALLOWED;
+        return ResponseEntity.status(code.status()).headers(ex.getHeaders())
+                .body(ErrorResponse.of(code, request.getRequestURI()));
     }
 
     @ExceptionHandler(Exception.class)
