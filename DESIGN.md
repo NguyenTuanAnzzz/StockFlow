@@ -23,6 +23,13 @@ Hướng giao diện do chủ dự án chọn ngày 2026-12-10. Lấy cảm hứ
 
 Một màu nhấn xanh dương đậm; còn lại là trung tính.
 
+## Bố cục
+
+- Từ 900px: sidebar dọc 256px bên trái, đứng yên khi cuộn; menu ở trên, tài khoản và đăng xuất ở dưới cùng.
+- Dưới 900px: menu nằm trên đầu trang, chiếm riêng một hàng.
+- Nội dung nằm giữa phần còn lại: trang có bảng rộng tối đa 1200px, trang chỉ có form và thông tin 720px.
+- Các khối hẹp nằm dưới một bảng rộng xếp hai cột từ 1200px.
+
 ## Hình khối
 
 - Thẻ trắng bo góc vừa (12px); nút và ô nhập bo nhỏ hơn (8px); mục đang chọn ở sidebar dạng viên thuốc.

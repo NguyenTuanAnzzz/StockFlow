@@ -71,7 +71,7 @@ export default function WarehouseDetailPage() {
   }
 
   return (
-    <AppLayout>
+    <AppLayout narrow>
       <Link className="back-link" to="/admin/warehouses">
         Quay lại danh sách kho
       </Link>

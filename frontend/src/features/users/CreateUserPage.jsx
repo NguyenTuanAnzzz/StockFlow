@@ -82,7 +82,7 @@ export default function CreateUserPage() {
   }
 
   return (
-    <AppLayout>
+    <AppLayout narrow>
       <Link className="back-link" to="/admin/users">
         Quay lại danh sách
       </Link>

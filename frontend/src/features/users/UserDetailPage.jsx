@@ -46,7 +46,7 @@ export default function UserDetailPage() {
   }
 
   return (
-    <AppLayout>
+    <AppLayout narrow>
       <Link className="back-link" to="/admin/users">
         Quay lại danh sách
       </Link>

@@ -7,6 +7,8 @@ import './AppLayout.css';
 
 // Khung chung các trang sau đăng nhập. Menu chỉ hiện chức năng của vai trò hiện tại (FR-022);
 // quyền thật vẫn do server kiểm (FR-021). Tính năng sau thêm mục cho Quản lý kho và Nhân viên kho.
+// Từ 900px menu là sidebar dọc bên trái, hẹp hơn thì nằm trên đầu trang (AppLayout.css).
+// narrow: cột nội dung hẹp cho trang chỉ có form và khối thông tin, không có bảng.
 const NAV = [
   { to: '/', label: 'Trang chính', end: true, roles: ['ADMIN', 'MANAGER', 'STAFF'] },
   { to: '/admin/warehouses', label: 'Kho', roles: ['ADMIN'] },
@@ -15,7 +17,7 @@ const NAV = [
   { to: '/admin/security-events', label: 'Nhật ký bảo mật', roles: ['ADMIN'] },
 ];
 
-export default function AppLayout({ children }) {
+export default function AppLayout({ children, narrow = false }) {
   const { user, logout, logoutAll } = useAuth();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -62,7 +64,8 @@ export default function AppLayout({ children }) {
 
         <div className="app__account">
           <p className="app__who">
-            {user.email} · {ROLE_LABELS[user.role] ?? user.role}
+            <span className="app__email">{user.email}</span>
+            <span className="app__role">{ROLE_LABELS[user.role] ?? user.role}</span>
           </p>
           <Link className="app__account-link" to={CHANGE_PASSWORD_PATH}>
             Đổi mật khẩu
@@ -76,13 +79,15 @@ export default function AppLayout({ children }) {
         </div>
       </header>
 
-      {error && (
-        <p className="app__error" role="alert">
-          {error}
-        </p>
-      )}
+      <div className="app__content">
+        {error && (
+          <p className="app__error" role="alert">
+            {error}
+          </p>
+        )}
 
-      <main className="app__main">{children}</main>
+        <main className={`app__main${narrow ? ' app__main--narrow' : ''}`}>{children}</main>
+      </div>
     </div>
   );
 }

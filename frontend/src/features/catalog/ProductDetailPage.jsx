@@ -107,31 +107,33 @@ export default function ProductDetailPage() {
 
           <SkuPanel product={product} canEdit={canEdit} onChanged={handleSaved} reload={load} />
 
-          <section className="panel" aria-labelledby="facts-title">
-            <h2 id="facts-title" className="panel__title">
-              Thông tin
-            </h2>
-            <dl className="facts">
-              <dt>Mô tả</dt>
-              <dd className="pre-line">{product.description || <span className="muted">Chưa có mô tả</span>}</dd>
-              <dt>Tạo</dt>
-              <dd>
-                <Audit who={product.createdBy} at={product.createdAt} />
-              </dd>
-              <dt>Sửa gần nhất</dt>
-              <dd>
-                <Audit who={product.updatedBy} at={product.updatedAt} />
-              </dd>
-            </dl>
-          </section>
+          <div className="panel-grid">
+            <section className="panel" aria-labelledby="facts-title">
+              <h2 id="facts-title" className="panel__title">
+                Thông tin
+              </h2>
+              <dl className="facts">
+                <dt>Mô tả</dt>
+                <dd className="pre-line">{product.description || <span className="muted">Chưa có mô tả</span>}</dd>
+                <dt>Tạo</dt>
+                <dd>
+                  <Audit who={product.createdBy} at={product.createdAt} />
+                </dd>
+                <dt>Sửa gần nhất</dt>
+                <dd>
+                  <Audit who={product.updatedBy} at={product.updatedAt} />
+                </dd>
+              </dl>
+            </section>
 
-          {canEdit && (
-            <>
-              <EditForm key={revision} product={product} onSaved={handleSaved} onReload={reload} />
-              <StatusPanel product={product} onChanged={handleStatusChanged} />
-              <DeletePanel product={product} />
-            </>
-          )}
+            {canEdit && (
+              <>
+                <EditForm key={revision} product={product} onSaved={handleSaved} onReload={reload} />
+                <StatusPanel product={product} onChanged={handleStatusChanged} />
+                <DeletePanel product={product} />
+              </>
+            )}
+          </div>
         </>
       )}
     </AppLayout>

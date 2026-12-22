@@ -491,3 +491,23 @@
 .pre-line {
   white-space: pre-line;
 }
+
+/* Các khối hẹp nằm dưới một bảng rộng: màn đủ rộng thì xếp hai cột cho cân với bảng */
+.panel-grid {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.panel-grid > .panel {
+  margin-top: 0;
+}
+
+@media (min-width: 1200px) {
+  .panel-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel-grid > .panel {
+    max-width: none;
+  }
+}
