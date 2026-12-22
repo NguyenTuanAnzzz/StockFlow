@@ -89,7 +89,14 @@ Nháp → Đã xác nhận
   1. Nhân viên kho đi **xác nhận xuất** → kho đi giảm, hàng ở trạng thái `Đang chuyển`.
   2. Nhân viên kho đến **xác nhận nhận** → kho đến tăng.
 - Kho đến nhận thiếu thì ghi số thực nhận; phần chênh lệch được ghi lại là **hao hụt khi chuyển** kèm lý do.
+- Hàng chưa tới nơi mà phải quay về thì kho đi **nhận lại toàn bộ**, ghi lý do → kho đi tăng lại.
 - Tổng hàng (kho đi + đang chuyển + kho đến + hao hụt) luôn bằng trước khi chuyển.
+
+```text
+Nháp → Đang chuyển → Đã nhận
+  ↓          ↓
+Đã hủy   Đã trả về
+```
 
 ### 5.7 Mức tối thiểu và đề xuất nhập hàng tự động
 

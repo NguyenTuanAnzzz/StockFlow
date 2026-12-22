@@ -34,5 +34,4 @@
 - Lần kiểm 1 (2026-12-22): chưa nói rõ vì sao Nhân viên thấy được tên kho mình không được phân, trái với tính năng 2; đã thêm vào
   Assumptions.
 - Lần kiểm 2 (2026-12-22): đạt hết.
-- Các mặc định nên chốt ở `/speckit-clarify`: bỏ phiếu khi hàng đã xuất mà chưa đi hoặc quay về, cách ghi lý do hao hụt, sửa số
-  thực nhận bị ghi sai, ai xem được phiếu nháp.
+- Lần kiểm 3 (2026-12-22, sau `/speckit-clarify`): 4 câu hỏi đã chốt và ghi vào spec; vẫn đạt hết.

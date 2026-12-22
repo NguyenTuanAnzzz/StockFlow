@@ -9,6 +9,18 @@
 **Input**: User description: "Tính năng 4 trong docs/bai-toan.md: chuyển kho (theo đúng phạm vi và quy tắc nghiệp vụ trong
 tài liệu đó; không xử lý tiền)"
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Kho đi đã xác nhận xuất nhưng xe chưa đi, hoặc hàng phải quay về, thì đưa hàng về lại sổ kho đi bằng cách nào? → A: Kho đi
+  nhận lại toàn bộ hàng khi phiếu còn đang chuyển, ghi lý do; phiếu thành "Đã trả về".
+- Q: Khi kho đến nhận thiếu, Nhân viên ghi lý do hao hụt theo cách nào? → A: Chọn loại (Thất lạc, Hư hỏng, Kho đi giao thiếu, Lý do
+  khác) kèm ghi chú; ghi chú bắt buộc với "Lý do khác".
+- Q: Kho đến đã xác nhận nhận nhưng ghi sai số thực nhận thì sửa thế nào? → A: Điều chỉnh bằng kiểm kê ở tính năng 6; phiếu đã nhận
+  không đổi.
+- Q: Kho đến có thấy phiếu chuyển tới kho mình khi phiếu còn là nháp không? → A: Không, chỉ thấy từ lúc đang chuyển.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Kho đi lập phiếu và xác nhận xuất (Priority: P1)
@@ -64,7 +76,7 @@ tăng đúng số đã chuyển, phiếu thành "Đã nhận".
 
 ### User Story 3 - Kho đến nhận thiếu và ghi hao hụt (Priority: P1)
 
-Kho đi chuyển 20 nhưng kho đến chỉ đếm được 18. Nhân viên kho đến ghi số thực nhận là 18 và lý do thiếu. Kho đến tăng 18, còn 2
+Kho đi chuyển 20 nhưng kho đến chỉ đếm được 18. Nhân viên kho đến ghi số thực nhận là 18 và chọn lý do thiếu. Kho đến tăng 18, còn 2
 cái được ghi trên phiếu là hao hụt khi chuyển, nên tổng số hàng vẫn giải thích được.
 
 **Why this priority**: Thiếu hàng dọc đường là lý do chính khiến sổ hai kho lệch nhau. Nếu chỉ nhận được đủ thì Nhân viên phải
@@ -74,10 +86,10 @@ ghi sai sự thật.
 
 **Acceptance Scenarios**:
 
-1. **Given** phiếu đang chuyển 20 cái, **When** ghi thực nhận 18 kèm lý do "Rách thùng, ướt 2 đôi" và xác nhận, **Then** kho
-   đến tăng 18, dòng hàng ghi hao hụt 2 với đúng lý do.
-2. **Given** thực nhận ít hơn số chuyển mà chưa ghi lý do, **When** xác nhận nhận, **Then** báo lỗi ở đúng dòng đó, phiếu vẫn
-   là "Đang chuyển".
+1. **Given** phiếu đang chuyển 20 cái, **When** ghi thực nhận 18, chọn "Hư hỏng", ghi chú "Rách thùng, ướt 2 đôi" và xác nhận,
+   **Then** kho đến tăng 18, dòng hàng ghi hao hụt 2 với đúng lý do và ghi chú.
+2. **Given** thực nhận ít hơn số chuyển mà chưa chọn lý do, hoặc chọn "Lý do khác" mà không ghi chú, **When** xác nhận nhận,
+   **Then** báo lỗi ở đúng dòng đó, phiếu vẫn là "Đang chuyển".
 3. **Given** một dòng chuyển 20, **When** ghi thực nhận 21, **Then** báo lỗi ở đúng dòng đó.
 4. **Given** cả xe bị mất, **When** ghi thực nhận 0 ở mọi dòng kèm lý do, **Then** phiếu thành "Đã nhận", kho đến không đổi, hao
    hụt bằng toàn bộ số đã chuyển.
@@ -125,22 +137,43 @@ nháp như với phiếu nhập, phiếu xuất.
 
 ---
 
+### User Story 6 - Kho đi nhận lại hàng chưa tới nơi (Priority: P2)
+
+Nhân viên kho Hà Nội đã xác nhận xuất nhưng xe hỏng, hoặc hàng tới nơi phải chở về. Kho đến chưa nhận gì. Nhân viên kho đi mở phiếu
+đang chuyển, bấm nhận lại hàng và ghi lý do. Tồn kho Hà Nội cộng lại đúng số đã trừ, phiếu thành "Đã trả về".
+
+**Why this priority**: Ít xảy ra, nhưng thiếu nó thì kho đến phải xác nhận đã nhận số hàng chưa từng tới.
+
+**Independent Test**: Chuyển 4 từ kho đang có 10, nhận lại; kho đi về 10, kho đến không đổi, thẻ kho đi có dòng -4 và dòng +4.
+
+**Acceptance Scenarios**:
+
+1. **Given** phiếu đang chuyển 4 cái và `HN01` còn 6, **When** Nhân viên `HN01` nhận lại kèm lý do, **Then** tồn `HN01` là 10, phiếu
+   thành "Đã trả về", thẻ kho `HN01` có dòng +4 dẫn về phiếu, `DN01` không đổi.
+2. **Given** phiếu đang chuyển, **When** nhận lại mà không ghi lý do, **Then** báo lỗi dưới ô lý do, phiếu vẫn "Đang chuyển".
+3. **Given** phiếu đang chuyển, **When** cùng lúc kho đến xác nhận nhận và kho đi nhận lại, **Then** đúng một bên thành công, bên kia
+   thấy phiếu đã được ai xử lý.
+4. **Given** Nhân viên chỉ thuộc kho đến, **When** cố nhận lại, **Then** bị từ chối.
+5. **Given** phiếu đã nhận, **When** kho đi cố nhận lại, **Then** bị từ chối.
+
+---
+
 ### Edge Cases
 
 - Lỗi xảy ra giữa lúc xác nhận xuất: kho đi không bị trừ và phiếu vẫn là nháp. Lỗi giữa lúc xác nhận nhận: kho đến không được
-  cộng và phiếu vẫn "Đang chuyển".
+  cộng và phiếu vẫn "Đang chuyển". Nhận lại hàng cũng vậy.
 - Hai phiếu ngược chiều (A sang B và B sang A) có cùng SKU được xác nhận cùng lúc: cả hai hoàn tất hoặc bị từ chối rõ ràng, không
   bị treo.
 - Người thứ nhất đang xem phiếu nháp, người thứ hai sửa, rồi người thứ nhất xác nhận xuất: bị từ chối và được báo tải lại.
 - Vừa xác nhận xuất vừa có người hủy, xóa hoặc sửa cùng phiếu: chỉ một thao tác thành công.
 - SKU hoặc sản phẩm bị ngừng sử dụng khi phiếu còn nháp: xác nhận xuất bị từ chối, nêu SKU nào. Bị ngừng khi hàng đang trên
-  đường: kho đến vẫn nhận được, vì hàng đã rời kho đi.
+  đường: kho đến vẫn nhận được và kho đi vẫn nhận lại được, vì hàng đã rời kho đi.
 - Kho đến ngừng hoạt động khi phiếu còn nháp: xác nhận xuất bị từ chối; Nhân viên đổi kho đến hoặc hủy phiếu.
 - Admin cho kho ngừng hoạt động đúng lúc có phiếu đang được xác nhận xuất tới kho đó: không thể có hàng đang chuyển tới kho đã
   ngừng.
 - Nhân viên được phân vào cả hai kho: được làm cả hai bước; phiếu vẫn ghi riêng người xuất và người nhận.
 - Nhân viên bị gỡ khỏi kho: mất quyền ngay với phiếu của kho đó, trừ khi còn thuộc kho ở đầu kia.
-- Kho đến không còn Nhân viên nào: phiếu vẫn "Đang chuyển" tới khi Admin phân người mới.
+- Kho đến không còn Nhân viên nào: phiếu vẫn "Đang chuyển" tới khi Admin phân người mới, hoặc kho đi nhận lại hàng.
 - Kho đến chưa nhận hàng mà lập phiếu xuất cho số hàng đó: bị từ chối vì hàng đang chuyển chưa tính vào tồn của kho nào.
 - SKU đã nhận qua phiếu chuyển thì đã có biến động ở kho đến, nên không nhập "Tồn ban đầu" được nữa (tính năng 3, FR-014a).
 - Cùng một SKU được thêm hai lần, số lượng bằng 0, âm, lẻ hoặc quá lớn: báo lỗi ở đúng dòng.
@@ -155,21 +188,22 @@ nháp như với phiếu nhập, phiếu xuất.
   đến MUST khác nhau.
 - **FR-002**: Số phiếu, dòng hàng, ngày và ghi chú MUST theo cùng quy tắc với phiếu nhập, phiếu xuất (tính năng 3, FR-004, FR-008,
   FR-009, FR-010). Số phiếu chuyển MUST phân biệt được với phiếu nhập và phiếu xuất.
-- **FR-003**: Phiếu MUST có đúng một trong bốn trạng thái: Nháp, Đang chuyển, Đã nhận, Đã hủy. Chỉ cho phép Nháp sang Đang chuyển,
-  Đang chuyển sang Đã nhận, Nháp sang Đã hủy; mọi chuyển đổi khác MUST bị từ chối.
+- **FR-003**: Phiếu MUST có đúng một trong năm trạng thái: Nháp, Đang chuyển, Đã nhận, Đã trả về, Đã hủy. Chỉ cho phép Nháp sang
+  Đang chuyển, Nháp sang Đã hủy, Đang chuyển sang Đã nhận, Đang chuyển sang Đã trả về; mọi chuyển đổi khác MUST bị từ chối.
 - **FR-004**: Phiếu Nháp MUST sửa, hủy và xóa được, và MUST NOT ảnh hưởng tồn kho hay giữ chỗ hàng. Kho đi MUST NOT đổi được sau
   khi tạo; kho đến đổi được khi còn nháp.
-- **FR-005**: Phiếu Đang chuyển, Đã nhận và Đã hủy MUST NOT sửa hoặc xóa được. Thao tác duy nhất trên phiếu Đang chuyển là xác
-  nhận nhận.
-- **FR-006**: Mỗi phiếu MUST ghi người và thời điểm của từng việc: tạo, sửa gần nhất, xác nhận xuất, xác nhận nhận, hủy.
+- **FR-005**: Phiếu Đang chuyển, Đã nhận, Đã trả về và Đã hủy MUST NOT sửa hoặc xóa được. Phiếu Đang chuyển chỉ có hai thao tác: kho
+  đến xác nhận nhận, hoặc kho đi nhận lại hàng.
+- **FR-006**: Mỗi phiếu MUST ghi người và thời điểm của từng việc: tạo, sửa gần nhất, xác nhận xuất, xác nhận nhận, nhận lại hàng,
+  hủy.
 
 **Quyền**
 
-- **FR-007**: Nhân viên của kho đi MUST tạo, sửa, hủy, xóa và xác nhận xuất được phiếu. Nhân viên của kho đến MUST xác nhận nhận
-  được phiếu. Người chỉ thuộc một đầu MUST NOT làm được việc của đầu kia.
+- **FR-007**: Nhân viên của kho đi MUST tạo, sửa, hủy, xóa, xác nhận xuất phiếu và nhận lại hàng được. Nhân viên của kho đến MUST
+  xác nhận nhận được phiếu. Người chỉ thuộc một đầu MUST NOT làm được việc của đầu kia.
 - **FR-008**: Quản lý kho và Admin MUST NOT thực hiện thao tác nào trên phiếu chuyển.
-- **FR-009**: Phiếu Nháp và Đã hủy MUST chỉ người của kho đi và Admin xem được. Phiếu Đang chuyển và Đã nhận MUST xem được bởi
-  Nhân viên, Quản lý của kho đi, của kho đến và Admin.
+- **FR-009**: Phiếu Nháp và Đã hủy MUST chỉ người của kho đi và Admin xem được. Phiếu Đang chuyển, Đã nhận và Đã trả về MUST xem
+  được bởi Nhân viên, Quản lý của kho đi, của kho đến và Admin.
 - **FR-010**: Quyền theo kho MUST kiểm tra ở server cho mọi yêu cầu. Yêu cầu vào phiếu không được xem MUST bị từ chối với cùng một
   thông báo, dù phiếu có tồn tại hay không (tính năng 3, FR-003).
 - **FR-011**: Khi lập phiếu, Nhân viên MUST chọn được kho đến trong mọi kho đang hoạt động, kể cả kho mình không được phân. Với kho
@@ -188,23 +222,34 @@ nháp như với phiếu nhập, phiếu xuất.
 **Xác nhận nhận và hao hụt**
 
 - **FR-017**: Khi nhận, mỗi dòng MUST có số thực nhận là số nguyên từ 0 đến số đã chuyển, mặc định bằng số đã chuyển.
-- **FR-018**: Dòng nhận thiếu MUST có lý do, tối đa 200 ký tự. Phần chênh lệch MUST được ghi trên dòng đó là hao hụt khi chuyển.
+- **FR-018**: Dòng nhận thiếu MUST có lý do là một trong: Thất lạc, Hư hỏng, Kho đi giao thiếu, Lý do khác. Ghi chú của dòng tối
+  đa 200 ký tự, không bắt buộc, trừ khi chọn "Lý do khác". Dòng nhận đủ MUST NOT có lý do. Phần chênh lệch MUST được ghi trên dòng
+  đó là hao hụt khi chuyển.
 - **FR-019**: Xác nhận nhận MUST làm tồn kho đến tăng đúng số thực nhận từng dòng và chuyển phiếu sang Đã nhận. Mỗi phiếu chỉ nhận
   một lần cho toàn bộ các dòng.
 - **FR-020**: Việc nhận hàng MUST NOT bị chặn vì SKU hoặc sản phẩm đã ngừng sử dụng sau khi hàng rời kho đi.
-- **FR-021**: Trước khi xác nhận xuất và xác nhận nhận, giao diện MUST hỏi lại và nói rõ không hoàn tác được. Khi nhận thiếu, câu
-  hỏi MUST nêu tổng số hao hụt.
+- **FR-021**: Trước khi xác nhận xuất, xác nhận nhận và nhận lại hàng, giao diện MUST hỏi lại và nói rõ không hoàn tác được. Khi
+  nhận thiếu, câu hỏi MUST nêu tổng số hao hụt.
+
+**Nhận lại hàng**
+
+- **FR-021a**: Nhận lại hàng MUST áp dụng cho toàn bộ số đã chuyển trên phiếu, làm tồn kho đi tăng đúng số đó và chuyển phiếu sang Đã
+  trả về. MUST NOT nhận lại từng phần.
+- **FR-021b**: Nhận lại hàng MUST có lý do, tối đa 500 ký tự, hiện trên trang phiếu.
+- **FR-021c**: Khi kho đến xác nhận nhận và kho đi nhận lại cùng lúc, đúng một thao tác MUST có hiệu lực. Việc nhận lại MUST NOT bị
+  chặn vì SKU hoặc sản phẩm đã ngừng sử dụng.
 
 **Toàn vẹn số liệu**
 
-- **FR-022**: Mỗi lần xác nhận MUST có hiệu lực với toàn bộ phiếu hoặc không có hiệu lực gì, và lặp lại nhiều lần, kể cả cùng lúc,
-  MUST chỉ thay đổi tồn kho một lần.
+- **FR-022**: Mỗi lần xác nhận xuất, xác nhận nhận hoặc nhận lại hàng MUST có hiệu lực với toàn bộ phiếu hoặc không có hiệu lực
+  gì, và lặp lại nhiều lần, kể cả cùng lúc, MUST chỉ thay đổi tồn kho một lần.
 - **FR-023**: Với mỗi dòng của phiếu Đã nhận, số đã chuyển MUST bằng số thực nhận cộng hao hụt. Với mỗi SKU, tổng của tồn kho đi,
   hàng đang chuyển, tồn kho đến và hao hụt MUST không đổi qua các bước của phiếu chuyển.
 - **FR-024**: Xác nhận xuất MUST sinh một dòng thẻ kho ở kho đi cho mỗi dòng phiếu. Xác nhận nhận MUST sinh một dòng thẻ kho ở kho
-  đến cho mỗi dòng có số thực nhận lớn hơn 0. Hao hụt MUST NOT sinh dòng thẻ kho, vì hàng đã được trừ ở kho đi.
-- **FR-025**: Dòng thẻ kho từ phiếu chuyển MUST cho biết là chuyển đi hay chuyển đến, kho ở đầu kia, và mở được phiếu chuyển. Các
-  quy tắc về thẻ kho và tồn kho không âm của tính năng 3 (FR-022, FR-030 đến FR-033) MUST vẫn đúng.
+  đến cho mỗi dòng có số thực nhận lớn hơn 0. Nhận lại hàng MUST sinh một dòng thẻ kho ở kho đi cho mỗi dòng phiếu. Hao hụt MUST
+  NOT sinh dòng thẻ kho, vì hàng đã được trừ ở kho đi.
+- **FR-025**: Dòng thẻ kho từ phiếu chuyển MUST cho biết là chuyển đi, chuyển đến hay hàng trả về, kho ở đầu kia, và mở được phiếu
+  chuyển. Các quy tắc về thẻ kho và tồn kho không âm của tính năng 3 (FR-022, FR-030 đến FR-033) MUST vẫn đúng.
 - **FR-026**: Sửa hoặc xác nhận xuất dựa trên bản nháp đã cũ MUST bị từ chối và người dùng được báo tải lại.
 
 **Tìm và theo dõi**
@@ -212,7 +257,7 @@ nháp như với phiếu nhập, phiếu xuất.
 - **FR-027**: Người có quyền xem MUST tìm được phiếu theo số phiếu, lọc theo kho đi, kho đến, trạng thái, khoảng ngày trên phiếu và
   "có hao hụt"; danh sách chia trang, mới nhất trước.
 - **FR-028**: Danh sách và trang phiếu MUST hiện thời điểm xác nhận xuất, để thấy phiếu nào đã ở trên đường lâu.
-- **FR-029**: Trang phiếu Đã nhận MUST hiện số chuyển, số thực nhận, hao hụt và lý do của từng dòng.
+- **FR-029**: Trang phiếu Đã nhận MUST hiện số chuyển, số thực nhận, hao hụt, lý do và ghi chú của từng dòng.
 
 **Áp dụng quy tắc đã định nghĩa trước**
 
@@ -224,10 +269,10 @@ nháp như với phiếu nhập, phiếu xuất.
 ### Key Entities
 
 - **Phiếu chuyển**: số phiếu, kho đi, kho đến, ngày, ghi chú, trạng thái, các dòng hàng, người và thời điểm của từng bước.
-- **Dòng phiếu chuyển**: một SKU, số đã chuyển; sau khi nhận có thêm số thực nhận, hao hụt và lý do hao hụt.
+- **Dòng phiếu chuyển**: một SKU, số đã chuyển; sau khi nhận có thêm số thực nhận, hao hụt, lý do và ghi chú hao hụt.
 - **Hàng đang chuyển**: tổng số trên các phiếu Đang chuyển; không thuộc tồn của kho nào.
 - **Hao hụt khi chuyển**: phần chênh giữa số đã chuyển và số thực nhận của một dòng, kèm lý do.
-- **Dòng thẻ kho** (tính năng 3): nay có thể đến từ phiếu chuyển, ở kho đi hoặc ở kho đến.
+- **Dòng thẻ kho** (tính năng 3): nay có thể đến từ phiếu chuyển, ở kho đi (lúc xuất và lúc nhận lại) hoặc ở kho đến.
 
 ## Success Criteria *(mandatory)*
 
@@ -235,8 +280,8 @@ nháp như với phiếu nhập, phiếu xuất.
 
 - **SC-001**: Nhân viên kho đi lập và xác nhận xuất một phiếu chuyển 5 SKU trong dưới 2 phút.
 - **SC-002**: Nhân viên kho đến tìm ra phiếu đang tới kho mình và xác nhận nhận đủ 5 SKU trong dưới 1 phút.
-- **SC-003**: Sau 1.000 thao tác nhập, xuất, chuyển và nhận ngẫu nhiên giữa 3 kho, 100% SKU có tổng tồn các kho cộng hàng đang chuyển
-  cộng hao hụt bằng tổng nhập trừ tổng xuất, thẻ kho khớp tồn kho và không có số âm.
+- **SC-003**: Sau 1.000 thao tác nhập, xuất, chuyển, nhận và nhận lại ngẫu nhiên giữa 3 kho, 100% SKU có tổng tồn các kho cộng
+  hàng đang chuyển cộng hao hụt bằng tổng nhập trừ tổng xuất, thẻ kho khớp tồn kho và không có số âm.
 - **SC-004**: Khi 50 phiếu gồm cả phiếu xuất và phiếu chuyển cùng tranh 10 món cuối cùng của một SKU, mỗi phiếu 1 món, có đúng 10
   phiếu được xác nhận; lặp lại 20 lần đều đúng.
 - **SC-005**: 100% yêu cầu xem phiếu của người không thuộc hai kho bị từ chối; 100% thao tác của sai đầu kho, của Quản lý kho và của
@@ -247,18 +292,19 @@ nháp như với phiếu nhập, phiếu xuất.
 ## Assumptions
 
 - Kho đi là bên lập phiếu. Kho đến muốn xin hàng thì liên hệ ngoài hệ thống; không có phiếu yêu cầu chuyển.
-- Phiếu đã xác nhận xuất thì không hủy được, kể cả khi xe chưa chạy hoặc hàng quay về. Khi đó kho đến xác nhận nhận rồi lập phiếu
-  chuyển ngược lại, để sổ vẫn đủ hai bước.
+- "Đã trả về" khác "Đã hủy": phiếu trả về đã từng làm đổi tồn kho nên có hai dòng thẻ kho, phiếu hủy thì chưa.
+- Nhận lại hàng luôn đủ số đã chuyển. Hàng quay về bị thiếu thì kho đi nhận lại rồi lập phiếu xuất "Hàng hỏng" hoặc "Lý do khác" cho
+  phần thiếu.
 - Phiếu chuyển không có phiếu bù như phiếu nhập, phiếu xuất. Ghi sai số thực nhận thì điều chỉnh bằng kiểm kê ở tính năng 6.
 - Kho đến không ghi được nhiều hơn số đã chuyển. Hàng thực tế thừa nghĩa là kho đi đếm sai, điều chỉnh bằng kiểm kê ở tính năng 6.
 - Mỗi phiếu nhận một lần. Hàng đi nhiều chuyến thì lập nhiều phiếu.
-- Lý do hao hụt là chữ tự nhập cho từng dòng, không chọn từ danh sách có sẵn.
+- "Kho đi giao thiếu" vẫn tính là hao hụt của phiếu. Hàng còn nằm ở kho đi thì kho đi điều chỉnh bằng kiểm kê ở tính năng 6.
 - Tính năng 2 (FR-009, FR-010) không cho xem kho mình không được phân. Danh sách chọn kho đến ở FR-011 là ngoại lệ duy nhất, chỉ
   gồm mã và tên, vì không biết tên kho thì không lập được phiếu.
 - Không cần Quản lý kho duyệt chuyển hay duyệt hao hụt, giống phiếu nhập và phiếu xuất; Quản lý xem lại bằng bộ lọc "có hao hụt".
 - Phiếu Đã hủy vẫn chỉ kho đi thấy, vì hàng chưa từng rời kho.
 - Tài liệu bài toán mục 5.3 nêu ba trạng thái chung cho chứng từ; mục 5.6 tách bước xác nhận của phiếu chuyển thành hai, nên "Đang
-  chuyển" và "Đã nhận" thay cho "Đã xác nhận".
+  chuyển" và "Đã nhận" thay cho "Đã xác nhận". "Đã trả về" thêm theo clarify và đã ghi vào mục 5.6.
 - Kho đến thấy phiếu mới khi mở hoặc tải lại trang; hiện ngay không cần tải lại thuộc tính năng 8.
 - Ngày và khoảng lọc tính theo giờ Việt Nam.
 - Ngoài phạm vi: theo dõi xe và vận chuyển; mức tối thiểu và đề xuất nhập hàng (tính năng 5); kiểm kê (tính năng 6); báo cáo tổng hợp
