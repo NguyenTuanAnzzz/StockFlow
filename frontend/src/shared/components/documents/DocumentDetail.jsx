@@ -60,7 +60,10 @@ export default function DocumentDetail({
   );
 
   // Tới từ cuối form lập phiếu: về đầu trang để thấy số phiếu và thông báo
-  useEffect(() => window.scrollTo(0, 0), [id]);
+  // Phải có ngoặc nhọn: Chrome mới cho scrollTo trả về Promise, React sẽ gọi nhầm nó như hàm dọn dẹp và sập trang
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [id]);
 
   useEffect(() => {
     const controller = new AbortController();

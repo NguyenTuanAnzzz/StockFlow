@@ -1,0 +1,55 @@
+/* Tồn kho và thẻ kho. Dùng token trong tokens.css. */
+
+/* Mã SKU dài không có dấu cách: cho xuống dòng thay vì đẩy tràn trang trên điện thoại */
+.ledger-title {
+  overflow-wrap: anywhere;
+}
+
+/* Con số mà cả thẻ kho giải thích, nên là chữ to nhất sau tiêu đề */
+.ledger-current {
+  margin: 0;
+}
+
+.ledger-current__label {
+  color: var(--color-text-muted);
+}
+
+.ledger-current__value {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger-range-error {
+  margin-bottom: var(--space-4);
+}
+
+/* Tồn đầu và cuối kỳ nằm sát trên bảng vì đó là điểm đầu và điểm cuối của các dòng bên dưới */
+.ledger-balances {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-8);
+  margin: var(--space-6) 0 var(--space-3);
+}
+
+.ledger-balances > div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.ledger-balances dt {
+  color: var(--color-text-muted);
+}
+
+.ledger-balances dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Liên kết "Thẻ kho" dưới con số tồn: vùng bấm đủ 44px trên điện thoại */
+.stock-ledger-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

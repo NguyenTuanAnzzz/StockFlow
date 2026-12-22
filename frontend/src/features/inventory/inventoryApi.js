@@ -23,3 +23,27 @@ export function describeStockError(error) {
       return 'Không kết nối được tới máy chủ. Vui lòng thử lại sau ít phút.';
   }
 }
+
+/** from, to là ngày yyyy-MM-dd theo giờ Việt Nam, gồm cả hai đầu; rỗng là không giới hạn. */
+export function getLedger({ warehouseId, skuId, from, to, page, size }, signal) {
+  const params = new URLSearchParams({ page: String(page), size: String(size) });
+  if (from) params.set('from', from);
+  if (to) params.set('to', to);
+  const path = `/api/warehouses/${encodeURIComponent(warehouseId)}/skus/${encodeURIComponent(skuId)}/ledger`;
+  return api(`${path}?${params}`, { signal });
+}
+
+export function describeLedgerError(error) {
+  switch (error?.code) {
+    case 'FORBIDDEN':
+      return 'Bạn không được phân vào kho này nên không xem được thẻ kho.';
+    case 'WAREHOUSE_NOT_FOUND':
+      return 'Không tìm thấy kho này.';
+    case 'SKU_NOT_FOUND':
+      return 'Không tìm thấy mặt hàng này.';
+    case 'VALIDATION_FAILED':
+      return 'Địa chỉ trang hoặc khoảng ngày không hợp lệ. Chọn lại khoảng thời gian để xem.';
+    default:
+      return 'Không kết nối được tới máy chủ. Vui lòng thử lại sau ít phút.';
+  }
+}

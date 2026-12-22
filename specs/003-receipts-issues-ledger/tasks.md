@@ -192,18 +192,18 @@ Thứ tự phase theo phụ thuộc, khác số thứ tự story ở một chỗ
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T042 [P] [US4] Test `BT/inventory/LedgerApiTest.java`:
+- [X] T042 [P] [US4] Test `BT/inventory/LedgerApiTest.java`:
   - **Nội dung:** 3 dòng 20, 16, 10 theo thứ tự xác nhận; mỗi dòng có phiếu gốc, `reason`, người và thời điểm (FR-031, FR-036); phiếu ghi ngày cũ vẫn xếp theo lúc xác nhận.
   - **Khoảng ngày:** tồn đầu và cuối kỳ đúng, kể cả khoảng không có dòng nào và khoảng trước biến động đầu tiên; ranh giới ngày theo giờ Việt Nam; `from` sau `to` → 400; tồn đầu, cuối kỳ không đổi khi chuyển trang.
   - **Phạm vi:** kho ngoài phạm vi → 403; Admin với kho không tồn tại → 404; SKU không tồn tại → 404 `SKU_NOT_FOUND`; SKU chưa có biến động → danh sách rỗng, các số bằng 0 (FR-034).
   - **Hiệu năng:** 100.000 dòng thẻ kho sinh bằng SQL, mỗi lần tải dưới 1 giây (SC-006).
-- [ ] T043 [P] [US4] Thêm dòng cho `GET /api/warehouses/{warehouseId}/skus/{skuId}/ledger` vào `BT/security/PermissionMatrixTest.java` (khách 401; Admin và người được phân 200; người không được phân 403)
+- [X] T043 [P] [US4] Thêm dòng cho `GET /api/warehouses/{warehouseId}/skus/{skuId}/ledger` vào `BT/security/PermissionMatrixTest.java` (khách 401; Admin và người được phân 200; người không được phân 403)
 
 ### Implementation for User Story 4
 
-- [ ] T044 [US4] `BE/inventory/dto/LedgerView.java`, truy vấn thẻ kho và tồn đầu, cuối kỳ (research R12) trong `BE/inventory/service/StockQueryService.java`, endpoint trong `BE/inventory/controller/StockController.java`. Làm T042, T043 xanh
-- [ ] T045 [US4] Frontend `FE/features/inventory/LedgerPage.jsx`: mặc định 30 ngày gần nhất, chọn khoảng ngày hoặc toàn bộ; tồn đầu và cuối kỳ; tăng giảm có dấu `+`, `-`, không chỉ phân biệt bằng màu; số phiếu là liên kết tới `/receipts/:id` hoặc `/issues/:id`
-- [ ] T046 [US4] Thêm route `/stock/:warehouseId/:skuId` trong `FE/routes/AppRoutes.jsx`; liên kết "Thẻ kho" trên mỗi dòng của `FE/features/inventory/StockPage.jsx`
+- [X] T044 [US4] `BE/inventory/dto/LedgerView.java`, truy vấn thẻ kho và tồn đầu, cuối kỳ (research R12) trong `BE/inventory/service/StockQueryService.java`, endpoint trong `BE/inventory/controller/StockController.java`. Làm T042, T043 xanh
+- [X] T045 [US4] Frontend `FE/features/inventory/LedgerPage.jsx`: mặc định 30 ngày gần nhất, chọn khoảng ngày hoặc toàn bộ; tồn đầu và cuối kỳ; tăng giảm có dấu `+`, `-`, không chỉ phân biệt bằng màu; số phiếu là liên kết tới `/receipts/:id` hoặc `/issues/:id`
+- [X] T046 [US4] Thêm route `/stock/:warehouseId/:skuId` trong `FE/routes/AppRoutes.jsx`; liên kết "Thẻ kho" trên mỗi dòng của `FE/features/inventory/StockPage.jsx`
 
 **Checkpoint**: MVP hoàn chỉnh: nhập, xuất, xem tồn, giải thích được mọi con số; quickstart #15 đạt.
 

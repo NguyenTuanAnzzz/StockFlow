@@ -6,6 +6,7 @@ import ProductListPage from '../features/catalog/ProductListPage.jsx';
 import SupplierDetailPage from '../features/catalog/SupplierDetailPage.jsx';
 import SupplierListPage from '../features/catalog/SupplierListPage.jsx';
 import HomePage from '../features/home/HomePage.jsx';
+import LedgerPage from '../features/inventory/LedgerPage.jsx';
 import StockPage from '../features/inventory/StockPage.jsx';
 import IssueCreatePage from '../features/issues/IssueCreatePage.jsx';
 import IssueDetailPage from '../features/issues/IssueDetailPage.jsx';
@@ -90,6 +91,7 @@ export default function AppRoutes() {
       <Route path="/issues/new" element={staffOnly(<IssueCreatePage />)} />
       <Route path="/issues/:id" element={signedIn(<IssueDetailPage />)} />
       <Route path="/stock" element={signedIn(<StockPage />)} />
+      <Route path="/stock/:warehouseId/:skuId" element={signedIn(<LedgerPage />)} />
       <Route path="/catalog/products" element={signedIn(<ProductListPage />)} />
       <Route path="/catalog/products/:id" element={signedIn(<ProductDetailPage />)} />
       <Route path="/catalog/suppliers" element={signedIn(<SupplierListPage />)} />

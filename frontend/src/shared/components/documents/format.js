@@ -9,6 +9,9 @@ const isoDayInVietnam = new Intl.DateTimeFormat('en-CA', {
 
 export const formatNumber = (value) => numberFormat.format(value);
 
+/** Số tăng giảm luôn có dấu, để không phải nhìn màu mới biết là nhập hay xuất. */
+export const formatChange = (value) => (value > 0 ? `+${formatNumber(value)}` : formatNumber(value));
+
 export const formatDateTime = (iso) => (iso ? dateTimeFormat.format(new Date(iso)) : '');
 
 /** Ngày trên phiếu là ngày thuần "2026-12-22": đổi chữ, không qua Date để khỏi lệch múi giờ. */

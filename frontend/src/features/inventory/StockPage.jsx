@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { listReadableWarehouses } from '../../shared/api/lookupsApi.js';
 import AppLayout from '../../shared/components/AppLayout.jsx';
 import { formatNumber } from '../../shared/components/documents/format.js';
 import { withChanges } from '../../shared/listParams.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { describeStockError, listStock } from './inventoryApi.js';
+import './inventory.css';
 
 // T034: tồn kho hiện tại, mọi vai trò xem trong phạm vi kho của mình (FR-034, FR-035).
 // Chỉ có đọc: tồn kho đổi khi xác nhận phiếu, không sửa ở đây (FR-030). Bộ lọc nằm trên URL.
@@ -174,6 +175,15 @@ export default function StockPage() {
                     </td>
                     <td className="cell-number">
                       <strong>{formatNumber(row.quantity)}</strong> {row.unit}
+                      <br />
+                      <Link
+                        className="row-link stock-ledger-link"
+                        to={`/stock/${row.warehouse.id}/${row.skuId}`}
+                        state={{ stockPath: `/stock?${params}` }}
+                        aria-label={`Thẻ kho ${row.skuCode} ở ${row.warehouse.name}`}
+                      >
+                        Thẻ kho
+                      </Link>
                     </td>
                   </tr>
                 ))}
