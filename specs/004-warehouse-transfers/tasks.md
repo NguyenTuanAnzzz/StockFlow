@@ -243,13 +243,13 @@ phiếu ở đủ trạng thái.
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T050 Siết `BT/common/OpenApiContractTest.java`: Swagger bằng đúng hợp của bốn contract, contract tính năng 4 có đúng 11 endpoint
-- [ ] T051 [P] Test ngẫu nhiên `BT/inventory/RandomTransfersTest.java`: 1.000 thao tác nhập, xuất, chuyển, nhận đủ, nhận thiếu, nhận lại giữa 3 kho, có seed, chạy nhiều luồng; sau đó kiểm bảo toàn tổng và ba bất biến thẻ kho ở data-model.md mục "Bất biến"; in seed khi hỏng (SC-003)
-- [ ] T052 [P] Test `BT/inventory/LargeTransferTest.java`: xuất, nhận và nhận lại phiếu 200 dòng, mỗi lần dưới 2 giây (SC-007)
-- [ ] T053 [P] Test `BT/inventory/TransferLogsTest.java`: thao tác bị từ chối và lỗi 500 không ghi ghi chú, lý do hay token ra log; `NoSecretsInLogsTest`, `DocumentLogsTest` vẫn xanh
-- [ ] T054 [P] Rà frontend: `FE/features/transfers/` không import chéo tính năng khác (trừ `useAuth`); các trang mới dùng được bằng bàn phím và không tràn ngang ở 375px (quickstart #26)
-- [ ] T055 [P] Cập nhật `README.md`: tính năng 4 là "Xong", mô tả ngắn, liên kết `specs/004-warehouse-transfers/`
-- [ ] T056 Chạy toàn bộ `mvnw test` xanh, `npm run build` thành công; trong môi trường riêng, thực hiện 27 kịch bản và đo SC-001, SC-002, SC-006, SC-007 theo `specs/004-warehouse-transfers/quickstart.md`, rồi ghi kết quả vào file đó
+- [X] T050 Siết `BT/common/OpenApiContractTest.java`: Swagger bằng đúng hợp của bốn contract, contract tính năng 4 có đúng 11 endpoint
+- [X] T051 [P] Test ngẫu nhiên `BT/inventory/RandomTransfersTest.java`: 1.000 thao tác nhập, xuất, chuyển, nhận đủ, nhận thiếu, nhận lại giữa 3 kho, có seed, chạy nhiều luồng; sau đó kiểm bảo toàn tổng và ba bất biến thẻ kho ở data-model.md mục "Bất biến"; in seed khi hỏng (SC-003)
+- [X] T052 [P] Test `BT/inventory/LargeTransferTest.java`: xuất, nhận và nhận lại phiếu 200 dòng, mỗi lần dưới 2 giây (SC-007)
+- [X] T053 [P] Test `BT/inventory/TransferLogsTest.java`: thao tác bị từ chối và lỗi 500 không ghi ghi chú, lý do hay token ra log; `NoSecretsInLogsTest`, `DocumentLogsTest` vẫn xanh
+- [X] T054 [P] Rà frontend: `FE/features/transfers/` không import chéo tính năng khác (trừ `useAuth`); các trang mới dùng được bằng bàn phím và không tràn ngang ở 375px (quickstart #26)
+- [X] T055 [P] Cập nhật `README.md`: tính năng 4 là "Xong", mô tả ngắn, liên kết `specs/004-warehouse-transfers/`
+- [X] T056 Chạy toàn bộ `mvnw test` xanh, `npm run build` thành công; trong môi trường riêng, thực hiện 27 kịch bản và đo SC-001, SC-002, SC-006, SC-007 theo `specs/004-warehouse-transfers/quickstart.md`, rồi ghi kết quả vào file đó
 
 ---
 

@@ -14,7 +14,7 @@ spec, plan và danh sách task trước khi viết code, test viết trước co
 | 1 | Xác thực và phân quyền (Admin, Quản lý kho, Nhân viên kho) | Xong |
 | 2 | Kho, phân người vào kho, danh mục sản phẩm, SKU, nhà cung cấp | Xong |
 | 3 | Nhập kho, xuất kho, thẻ kho | Xong |
-| 4 | Chuyển kho | Chưa làm |
+| 4 | Chuyển kho | Xong |
 | 5 | Mức tối thiểu, đề xuất nhập hàng tự động, đơn mua hàng | Chưa làm |
 | 6 | Kiểm kê | Chưa làm |
 | 7 | Báo cáo | Chưa làm |
@@ -49,6 +49,16 @@ Tính năng 3 gồm:
 - Xem tồn hiện tại theo kho và thẻ kho của từng SKU: mỗi dòng cho biết ai, lúc nào, phiếu nào, tồn sau đó còn bao nhiêu.
   Database chặn sửa và xóa thẻ kho.
 - Tìm phiếu theo số, lọc theo kho, trạng thái và khoảng ngày.
+
+Tính năng 4 gồm:
+
+- Chuyển hàng qua hai bước: kho đi xác nhận xuất thì trừ tồn, kho đến xác nhận nhận thì mới cộng tồn. Giữa hai bước, hàng
+  ở trạng thái "Đang chuyển", không tính vào kho nào.
+- Nhận thiếu thì mỗi dòng thiếu phải có lý do, phần thiếu được ghi là hao hụt. Hàng không tới được thì kho đi nhận lại.
+- Mỗi phiếu chỉ kết thúc một lần, kể cả khi hai người cùng bấm nhận, hoặc kho đến nhận đúng lúc kho đi nhận lại.
+- Nhân viên chỉ làm được việc của đầu kho mình; người của kho đến thấy phiếu từ lúc hàng rời kho đi.
+- Lọc phiếu theo kho đi, kho đến, trạng thái, khoảng ngày và "có hao hụt". Thẻ kho ghi cả hàng chuyển đi, chuyển đến và
+  trả về.
 
 ## Công nghệ
 
@@ -105,7 +115,8 @@ cd backend
 ```
 
 Các kịch bản kiểm tra bằng tay nằm trong quickstart của [tính năng 1](specs/001-auth-rbac/quickstart.md),
-[tính năng 2](specs/002-warehouse-catalog/quickstart.md) và [tính năng 3](specs/003-receipts-issues-ledger/quickstart.md).
+[tính năng 2](specs/002-warehouse-catalog/quickstart.md), [tính năng 3](specs/003-receipts-issues-ledger/quickstart.md) và
+[tính năng 4](specs/004-warehouse-transfers/quickstart.md).
 
 ## Triển khai
 
@@ -152,3 +163,11 @@ HTTPS cho `localhost`.
   - [contracts/stock-documents-api.md](specs/003-receipts-issues-ledger/contracts/stock-documents-api.md): endpoint và mã lỗi
   - [tasks.md](specs/003-receipts-issues-ledger/tasks.md): danh sách task theo phase
   - [quickstart.md](specs/003-receipts-issues-ledger/quickstart.md): kịch bản kiểm tra và kết quả
+- Tính năng 4, chuyển kho:
+  - [spec.md](specs/004-warehouse-transfers/spec.md): user story, yêu cầu chức năng, tiêu chí thành công
+  - [plan.md](specs/004-warehouse-transfers/plan.md): kiến trúc và cấu trúc thư mục
+  - [research.md](specs/004-warehouse-transfers/research.md): các quyết định kỹ thuật và lý do
+  - [data-model.md](specs/004-warehouse-transfers/data-model.md): bảng, bất biến và trigger bảo vệ
+  - [contracts/stock-transfers-api.md](specs/004-warehouse-transfers/contracts/stock-transfers-api.md): endpoint và mã lỗi
+  - [tasks.md](specs/004-warehouse-transfers/tasks.md): danh sách task theo phase
+  - [quickstart.md](specs/004-warehouse-transfers/quickstart.md): kịch bản kiểm tra và kết quả

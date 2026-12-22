@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * T066, T056 (constitution IV): /v3/api-docs phải khớp cả hai chiều với bảng endpoint của mọi file contract.
+ * T066, T056, T050 (constitution IV): /v3/api-docs phải khớp cả hai chiều với bảng endpoint của mọi file contract.
  * Tính năng sau thêm file contract thì thêm vào đây.
  */
 class OpenApiContractTest extends IntegrationTestBase {
@@ -89,13 +89,11 @@ class OpenApiContractTest extends IntegrationTestBase {
         Set<String> all = new TreeSet<>(contract);
         all.addAll(warehouseContract);
         all.addAll(inventoryContract);
-        assertThat(documentedEndpoints()).as("endpoint của tính năng 1, 2, 3 có đủ").containsAll(all);
 
         Set<String> transferContract = contractEndpoints(CONTRACT_TRANSFER);
         assertThat(transferContract).as("đọc được bảng endpoint contract tính năng 4").hasSize(11);
         all.addAll(transferContract);
-        // T050 siết lại thành bằng nhau khi tính năng 4 có đủ 11 endpoint
-        assertThat(all).as("mọi endpoint đều có trong contract").containsAll(documentedEndpoints());
+        assertThat(documentedEndpoints()).as("Swagger bằng đúng hợp của bốn contract").isEqualTo(all);
     }
 
     @Test
