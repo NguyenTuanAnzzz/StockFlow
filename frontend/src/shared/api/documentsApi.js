@@ -32,9 +32,26 @@ export const reasonNeedsNote = (reason) => reason === 'OTHER' || reason === 'COM
 
 const documentPath = (id) => `/api/stock-documents/${encodeURIComponent(id)}`;
 
-export function listDocuments({ kind, page = 0, size = 20 }, signal) {
+/** filters: q, warehouseId, status, from, to; rỗng là không lọc. from, to là ngày trên phiếu, gồm cả hai đầu (FR-013). */
+export function listDocuments({ kind, page = 0, size = 20, ...filters }, signal) {
   const params = new URLSearchParams({ kind, page: String(page), size: String(size) });
+  for (const [name, value] of Object.entries(filters)) {
+    if (value) params.set(name, value);
+  }
   return api(`/api/stock-documents?${params}`, { signal });
+}
+
+export function describeDocumentListError(error) {
+  switch (error?.code) {
+    case 'FORBIDDEN':
+      return 'Bạn không được phân vào kho này. Chọn kho khác để xem.';
+    case 'WAREHOUSE_NOT_FOUND':
+      return 'Không tìm thấy kho này. Chọn kho khác để xem.';
+    case 'VALIDATION_FAILED':
+      return 'Bộ lọc trên địa chỉ trang không hợp lệ. Bỏ lọc rồi chọn lại.';
+    default:
+      return 'Không kết nối được tới máy chủ. Vui lòng thử lại sau ít phút.';
+  }
 }
 
 export function getDocument(id, signal) {
@@ -51,6 +68,16 @@ export function updateDocument(id, body) {
 
 export function confirmDocument(id, version) {
   return api(`${documentPath(id)}/confirm`, { method: 'POST', body: { version } });
+}
+
+/** Bỏ phiếu nháp nhưng vẫn giữ lại để tra (FR-005). */
+export function cancelDocument(id, version) {
+  return api(`${documentPath(id)}/cancel`, { method: 'POST', body: { version } });
+}
+
+/** Xóa hẳn phiếu nháp (FR-006). */
+export function deleteDocument(id, version) {
+  return api(`${documentPath(id)}?version=${encodeURIComponent(version)}`, { method: 'DELETE' });
 }
 
 /** Lập phiếu bù nháp cho phiếu id. Loại phiếu, kho và lý do do server đặt theo phiếu gốc (FR-025). */

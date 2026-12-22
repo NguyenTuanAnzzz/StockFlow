@@ -244,18 +244,18 @@ Thứ tự phase theo phụ thuộc, khác số thứ tự story ở một chỗ
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T052 [P] [US6] Test `BT/inventory/DocumentListTest.java`: lọc từng tiêu chí và kết hợp `kind`, `reason`, `warehouseId`, `status`, `from`, `to`; `q` khớp một phần số phiếu, không phân biệt hoa thường; mới nhất trước; chia trang đúng; `from` sau `to` → 400; `warehouseId` ngoài phạm vi → 403 (FR-013)
-- [ ] T053 [P] [US6] Test `BT/inventory/CancelDeleteApiTest.java`:
+- [X] T052 [P] [US6] Test `BT/inventory/DocumentListTest.java`: lọc từng tiêu chí và kết hợp `kind`, `reason`, `warehouseId`, `status`, `from`, `to`; `q` khớp một phần số phiếu, không phân biệt hoa thường; mới nhất trước; chia trang đúng; `from` sau `to` → 400; `warehouseId` ngoài phạm vi → 403 (FR-013)
+- [X] T053 [P] [US6] Test `BT/inventory/CancelDeleteApiTest.java`:
   - **Hủy:** `CANCELLED`, có người và thời điểm, vẫn xem được, tồn không đổi; sau đó sửa, xác nhận, hủy, xóa → `DOCUMENT_NOT_DRAFT` (FR-005, FR-007).
   - **Xóa:** 204, phiếu mất khỏi danh sách, số phiếu không dùng lại (FR-004); SKU chỉ có trên phiếu đó thành chưa dùng, SKU trên phiếu đã hủy vẫn là đã dùng (FR-038).
   - **`version`:** thiếu → 400; cũ → `STALE_DATA`.
   - **Song song:** xác nhận cùng lúc với hủy, xác nhận cùng lúc với xóa → chỉ một thao tác thành công, tồn khớp với kết quả.
-- [ ] T054 [P] [US6] Thêm dòng cho `POST /api/stock-documents/{id}/cancel`, `DELETE /api/stock-documents/{id}` vào `BT/security/PermissionMatrixTest.java` và vào bảng của `BT/inventory/DocumentScopeTest.java`
+- [X] T054 [P] [US6] Thêm dòng cho `POST /api/stock-documents/{id}/cancel`, `DELETE /api/stock-documents/{id}` vào `BT/security/PermissionMatrixTest.java` và vào bảng của `BT/inventory/DocumentScopeTest.java`
 
 ### Implementation for User Story 6
 
-- [ ] T055 [US6] Bộ lọc đầy đủ của danh sách, `cancel` và `delete` trong `BE/inventory/service/StockDocumentService.java`, endpoint trong `BE/inventory/controller/StockDocumentController.java`. Làm T052–T054 xanh
-- [ ] T056 [US6] Frontend: bộ lọc và ô tìm số phiếu trong `FE/shared/components/documents/DocumentList.jsx` (giữ bộ lọc trên URL để quay lại không mất); nút "Hủy phiếu", "Xóa phiếu" trong `DocumentDetail.jsx`, chỉ hiện với STAFF trên phiếu nháp, hỏi lại và nói rõ khác nhau giữa hai nút
+- [X] T055 [US6] Bộ lọc đầy đủ của danh sách, `cancel` và `delete` trong `BE/inventory/service/StockDocumentService.java`, endpoint trong `BE/inventory/controller/StockDocumentController.java`. Làm T052–T054 xanh
+- [X] T056 [US6] Frontend: bộ lọc và ô tìm số phiếu trong `FE/shared/components/documents/DocumentList.jsx` (giữ bộ lọc trên URL để quay lại không mất); nút "Hủy phiếu", "Xóa phiếu" trong `DocumentDetail.jsx`, chỉ hiện với STAFF trên phiếu nháp, hỏi lại và nói rõ khác nhau giữa hai nút
 
 **Checkpoint**: quickstart #3, #20, #21 chạy được; đủ 6 user story.
 

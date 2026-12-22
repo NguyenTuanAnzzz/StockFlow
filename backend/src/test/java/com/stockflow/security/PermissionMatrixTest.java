@@ -168,6 +168,11 @@ class PermissionMatrixTest extends IntegrationTestBase {
                         UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN),
                 // US5 (T048): chỉ STAFF lập phiếu bù
                 row(HttpMethod.POST, "/api/stock-documents/{document}/compensations", "{}",
+                        UNAUTHENTICATED, FORBIDDEN, FORBIDDEN, BAD_REQUEST),
+                // US6 (T054): chỉ STAFF hủy, xóa phiếu nháp
+                row(HttpMethod.POST, "/api/stock-documents/{document}/cancel", "{}",
+                        UNAUTHENTICATED, FORBIDDEN, FORBIDDEN, BAD_REQUEST),
+                row(HttpMethod.DELETE, "/api/stock-documents/{document}", null,
                         UNAUTHENTICATED, FORBIDDEN, FORBIDDEN, BAD_REQUEST));
     }
 

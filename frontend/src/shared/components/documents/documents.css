@@ -17,6 +17,66 @@
   margin-top: var(--space-6);
 }
 
+/* Ô tìm số phiếu đứng riêng một hàng vì là cách nhanh nhất để mở lại một phiếu; các ô lọc xếp bên dưới */
+.document-filters__search {
+  flex: 1 0 100%;
+}
+
+.document-filters__search input {
+  width: 100%;
+  max-width: 480px;
+}
+
+/* Bốn ô lọc co đều để nằm chung một hàng: ô "Đến hết ngày" không rớt khỏi ô ngày bắt đầu. Tên kho dài co theo ô. */
+.document-filters .field:not(.document-filters__search) {
+  flex: 1 1 148px;
+  min-width: 0;
+  max-width: 240px;
+}
+
+.document-filters select,
+.document-filters input[type='date'] {
+  width: 100%;
+}
+
+/* Bỏ phiếu nháp: lời giải thích và nút nằm cùng hàng để đọc xong là bấm đúng nút */
+.discard {
+  margin-top: var(--space-6);
+}
+
+.discard__choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.discard__choice + .discard__choice {
+  margin-top: var(--space-4);
+}
+
+.discard__choice p {
+  flex: 1 1 280px;
+  max-width: 60ch;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.discard__choice .btn {
+  min-width: 128px;
+}
+
+.document-range-error {
+  margin-bottom: var(--space-4);
+}
+
+@media (max-width: 599px) {
+  .document-filters .field:not(.document-filters__search) {
+    max-width: none;
+  }
+}
+
 .document-fields {
   display: grid;
   gap: var(--space-4);
