@@ -144,13 +144,20 @@ function Audit({ who, at }) {
 }
 
 function EditForm({ warehouse, onUpdated, onReload }) {
+  // Bản mà người dùng đang sửa. Trang có thể nạp bản mới khi phân người hoặc đổi trạng thái; nếu gửi version
+  // mới kèm chữ cũ thì sẽ ghi đè thay đổi của người khác mà không ai biết (FR-028).
+  const [base, setBase] = useState(warehouse);
   const [values, setValues] = useState({ name: warehouse.name, address: warehouse.address });
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
   const [stale, setStale] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const unchanged = values.name.trim() === warehouse.name && values.address.trim() === warehouse.address;
+  const unchanged = values.name.trim() === base.name && values.address.trim() === base.address;
+  // Tên và địa chỉ chưa ai đổi (chỉ đổi trạng thái) thì dùng version mới, khỏi báo xung đột sai.
+  // Đã có người đổi thì gửi version cũ để server từ chối và form hiện nút "Tải lại".
+  const version =
+    warehouse.name === base.name && warehouse.address === base.address ? warehouse.version : base.version;
 
   function change(field, value) {
     setValues((prev) => ({ ...prev, [field]: value }));
@@ -177,11 +184,12 @@ function EditForm({ warehouse, onUpdated, onReload }) {
     setError('');
     setStale(false);
     try {
-      const updated = await updateWarehouse(warehouse.id, {
+      const updated = await updateWarehouse(base.id, {
         name: values.name.trim(),
         address: values.address.trim(),
-        version: warehouse.version,
+        version,
       });
+      setBase(updated);
       setValues({ name: updated.name, address: updated.address });
       onUpdated(updated, 'Đã lưu thông tin kho.');
     } catch (err) {
