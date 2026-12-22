@@ -84,12 +84,10 @@ class OpenApiContractTest extends IntegrationTestBase {
         Set<String> inventoryContract = contractEndpoints(CONTRACT_INVENTORY);
         assertThat(inventoryContract).as("đọc được bảng endpoint contract tính năng 3").hasSize(10);
 
-        Set<String> finished = new TreeSet<>(contract);
-        finished.addAll(warehouseContract);
-        Set<String> all = new TreeSet<>(finished);
+        Set<String> all = new TreeSet<>(contract);
+        all.addAll(warehouseContract);
         all.addAll(inventoryContract);
-        // Tính năng 3 thêm endpoint dần theo từng phase; T063 đổi thành bằng đúng hợp của ba contract
-        assertThat(documentedEndpoints()).containsAll(finished).isSubsetOf(all);
+        assertThat(documentedEndpoints()).isEqualTo(all);
     }
 
     @Test

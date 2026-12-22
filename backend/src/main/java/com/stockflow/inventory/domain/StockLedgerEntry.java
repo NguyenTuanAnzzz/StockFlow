@@ -9,7 +9,10 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import org.hibernate.annotations.Immutable;
 
-/** Một dòng thẻ kho (data-model.md stock_ledger). Chỉ ghi thêm, không bao giờ sửa hay xóa (FR-032). */
+/**
+ * Một dòng thẻ kho (data-model.md stock_ledger). Chỉ đọc: ghi thêm qua StockLedgerRepository.append, không bao giờ sửa
+ * hay xóa (FR-032).
+ */
 @Entity
 @Immutable
 @Table(name = "stock_ledger")
@@ -42,17 +45,6 @@ public class StockLedgerEntry {
     private Instant confirmedAt;
 
     protected StockLedgerEntry() {
-    }
-
-    public StockLedgerEntry(Long warehouseId, Long skuId, Long documentLineId, int change, long balanceAfter,
-            Long confirmedBy, Instant confirmedAt) {
-        this.warehouseId = warehouseId;
-        this.skuId = skuId;
-        this.documentLineId = documentLineId;
-        this.change = change;
-        this.balanceAfter = balanceAfter;
-        this.confirmedBy = confirmedBy;
-        this.confirmedAt = confirmedAt;
     }
 
     public Long getId() {

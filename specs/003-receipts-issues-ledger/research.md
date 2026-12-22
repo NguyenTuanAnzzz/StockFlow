@@ -36,7 +36,9 @@ Mỗi mục: **Decision** (chọn gì), **Rationale** (vì sao), **Alternatives*
   5. Phiếu nhập: tạo các dòng `stock` còn thiếu với số 0 bằng `insert ... on conflict do nothing`, theo `sku_id` tăng dần.
   6. Khóa các dòng `stock` để ghi, theo `sku_id` tăng dần.
   7. Kiểm điều kiện "Tồn ban đầu" (R6) hoặc kiểm đủ hàng cho **mọi** dòng rồi mới báo lỗi, để thông báo nêu hết SKU thiếu.
-  8. Lấy thời điểm xác nhận **sau khi** đã giữ khóa, ghi `stock`, `stock_ledger`, đổi trạng thái phiếu.
+  8. Lấy thời điểm xác nhận **sau khi** đã giữ khóa, ghi `stock`, `stock_ledger`, đổi trạng thái phiếu. `stock` và
+     `stock_ledger` mỗi bảng ghi bằng một câu lệnh cho cả phiếu: đo ở T058, ghi từng dòng cần 417 câu SQL và quá 2 giây
+     cho phiếu 200 dòng (SC-007).
 - **Rationale**:
   - Khóa dòng làm hai phiếu cùng SKU xếp hàng, nên lần kiểm đủ hàng luôn đọc số mới nhất (FR-022, SC-002).
   - Cùng một thứ tự khóa ở mọi nơi thì hai phiếu cùng SKU nhưng khác thứ tự dòng không khóa chéo nhau.

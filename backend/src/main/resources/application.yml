@@ -8,6 +8,10 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5433/stockflow}
     username: ${DB_USER:stockflow}
     password: ${DB_PASSWORD:stockflow}
+    hikari:
+      data-source-properties:
+        # Bỏ phần Detail trong lỗi của PostgreSQL: nó chứa nguyên dòng dữ liệu người dùng gửi và sẽ lọt vào log
+        logServerErrorDetail: false
   jpa:
     open-in-view: false
     hibernate:

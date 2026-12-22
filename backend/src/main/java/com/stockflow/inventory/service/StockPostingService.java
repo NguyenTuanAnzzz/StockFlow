@@ -1,7 +1,6 @@
 package com.stockflow.inventory.service;
 
 import com.stockflow.common.config.BusinessTime;
-import com.stockflow.inventory.domain.StockLedgerEntry;
 import com.stockflow.inventory.repository.StockLedgerRepository;
 import com.stockflow.inventory.repository.StockRepository;
 import java.time.Clock;
@@ -106,14 +105,16 @@ public class StockPostingService {
 
         // Lấy thời điểm sau khi đã giữ khóa, để thứ tự thời gian khớp thứ tự thẻ kho.
         Instant confirmedAt = BusinessTime.now(clock);
-        for (Movement movement : movements) {
-            long balance = locked.quantityOf(movement.skuId()) + movement.change();
-            if (stock.setQuantity(locked.warehouseId, movement.skuId(), balance) != 1) {
-                throw new IllegalStateException("Stock row was not created for sku " + movement.skuId());
-            }
-            ledger.save(new StockLedgerEntry(locked.warehouseId, movement.skuId(), movement.documentLineId(),
-                    movement.change(), balance, userId, confirmedAt));
+        // Cả phiếu trong hai câu lệnh: ghi từng dòng thì phiếu 200 dòng mất hơn 2 giây (SC-007, research R3)
+        Long[] skuIds = movements.stream().map(Movement::skuId).toArray(Long[]::new);
+        Long[] balances = movements.stream().map(m -> locked.quantityOf(m.skuId()) + m.change()).toArray(Long[]::new);
+        int written = stock.setQuantities(locked.warehouseId, skuIds, balances);
+        if (written != movements.size()) {
+            throw new IllegalStateException("Wrote " + written + " of " + movements.size() + " stock rows");
         }
+        ledger.append(locked.warehouseId, skuIds,
+                movements.stream().map(Movement::documentLineId).toArray(Long[]::new),
+                movements.stream().map(Movement::change).toArray(Integer[]::new), balances, userId, confirmedAt);
         return new PostingResult(confirmedAt, List.of());
     }
 

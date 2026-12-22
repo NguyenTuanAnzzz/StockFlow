@@ -263,14 +263,14 @@ Thứ tự phase theo phụ thuộc, khác số thứ tự story ở một chỗ
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T057 [P] Test ngẫu nhiên `BT/inventory/RandomOperationsTest.java`: 1.000 thao tác nhập, xuất, bù, hủy với seed cố định, chạy bằng nhiều luồng; sau đó kiểm cả ba bất biến ở data-model.md cho mọi cặp kho–SKU; in seed khi hỏng (SC-003, FR-033)
-- [ ] T058 [P] Test `BT/inventory/LargeDocumentTest.java`: xác nhận phiếu nhập và phiếu xuất 200 dòng, mỗi lần dưới 2 giây (SC-007)
-- [ ] T059 [P] Rà frontend: `FE/features/{receipts,issues,inventory}/` không import chéo nhau; các trang mới dùng được bằng bàn phím và không tràn ngang ở 375px
-- [ ] T060 [P] Cập nhật `README.md`: tính năng 3 là "Xong", mô tả ngắn, liên kết `specs/003-receipts-issues-ledger/`
-- [ ] T061 [P] Thêm liên kết contract tính năng 3 vào `BE/common/config/OpenApiConfig.java`; `descriptionListsEveryErrorCode` vẫn xanh
-- [ ] T062 [P] Kiểm log khi xác nhận bị từ chối và khi lỗi 500: không có token hay nội dung body request (`BT/security/NoSecretsInLogsTest.java` vẫn xanh)
-- [ ] T063 Siết `BT/common/OpenApiContractTest.java`: Swagger bằng đúng hợp của ba contract, contract tính năng 3 có đúng 10 endpoint (contract mục "Tài liệu sống")
-- [ ] T064 Chạy toàn bộ `mvnw test` xanh, `npm run build` thành công; trong môi trường riêng, thực hiện 23 kịch bản và đo SC-001, SC-005, SC-006, SC-007 theo `specs/003-receipts-issues-ledger/quickstart.md`, rồi ghi kết quả vào file đó
+- [X] T057 [P] Test ngẫu nhiên `BT/inventory/RandomOperationsTest.java`: 1.000 thao tác nhập, xuất, bù, hủy với seed cố định, chạy bằng nhiều luồng; sau đó kiểm cả ba bất biến ở data-model.md cho mọi cặp kho–SKU; in seed khi hỏng (SC-003, FR-033)
+- [X] T058 [P] Test `BT/inventory/LargeDocumentTest.java`: xác nhận phiếu nhập và phiếu xuất 200 dòng, mỗi lần dưới 2 giây (SC-007)
+- [X] T059 [P] Rà frontend: `FE/features/{receipts,issues,inventory}/` không import chéo nhau; các trang mới dùng được bằng bàn phím và không tràn ngang ở 375px
+- [X] T060 [P] Cập nhật `README.md`: tính năng 3 là "Xong", mô tả ngắn, liên kết `specs/003-receipts-issues-ledger/`
+- [X] T061 [P] Thêm liên kết contract tính năng 3 vào `BE/common/config/OpenApiConfig.java`; `descriptionListsEveryErrorCode` vẫn xanh
+- [X] T062 [P] Kiểm log khi xác nhận bị từ chối và khi lỗi 500: không có token hay nội dung body request (`BT/security/NoSecretsInLogsTest.java` vẫn xanh)
+- [X] T063 Siết `BT/common/OpenApiContractTest.java`: Swagger bằng đúng hợp của ba contract, contract tính năng 3 có đúng 10 endpoint (contract mục "Tài liệu sống")
+- [X] T064 Chạy toàn bộ `mvnw test` xanh, `npm run build` thành công; trong môi trường riêng, thực hiện 23 kịch bản và đo SC-001, SC-005, SC-006, SC-007 theo `specs/003-receipts-issues-ledger/quickstart.md`, rồi ghi kết quả vào file đó
 
 ---
 

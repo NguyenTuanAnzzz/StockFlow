@@ -13,7 +13,7 @@ spec, plan và danh sách task trước khi viết code, test viết trước co
 |---|---|---|
 | 1 | Xác thực và phân quyền (Admin, Quản lý kho, Nhân viên kho) | Xong |
 | 2 | Kho, phân người vào kho, danh mục sản phẩm, SKU, nhà cung cấp | Xong |
-| 3 | Nhập kho, xuất kho, thẻ kho | Chưa làm |
+| 3 | Nhập kho, xuất kho, thẻ kho | Xong |
 | 4 | Chuyển kho | Chưa làm |
 | 5 | Mức tối thiểu, đề xuất nhập hàng tự động, đơn mua hàng | Chưa làm |
 | 6 | Kiểm kê | Chưa làm |
@@ -38,6 +38,17 @@ Tính năng 2 gồm:
   Quản lý kho sửa, vai trò khác chỉ xem.
 - Tìm kiếm không cần gõ dấu; nhà cung cấp tìm được theo số điện thoại dù viết kiểu nào.
 - Hai người cùng sửa một bản ghi: người lưu sau được báo tải lại, không ghi đè.
+
+Tính năng 3 gồm:
+
+- Phiếu nhập (từ nhà cung cấp hoặc tồn ban đầu) và phiếu xuất. Phiếu ở trạng thái nháp thì sửa, hủy, xóa được; chỉ khi
+  xác nhận thì tồn kho mới đổi, và sau đó phiếu không sửa được nữa.
+- Không bao giờ xuất quá tồn: 50 phiếu cùng tranh 10 món cuối thì đúng 10 phiếu thành công. Thiếu hàng thì báo đủ mọi
+  SKU thiếu kèm số còn lại.
+- Ghi sai thì lập phiếu bù liên kết với phiếu gốc, không sửa lịch sử.
+- Xem tồn hiện tại theo kho và thẻ kho của từng SKU: mỗi dòng cho biết ai, lúc nào, phiếu nào, tồn sau đó còn bao nhiêu.
+  Database chặn sửa và xóa thẻ kho.
+- Tìm phiếu theo số, lọc theo kho, trạng thái và khoảng ngày.
 
 ## Công nghệ
 
@@ -93,8 +104,8 @@ cd backend
 ./mvnw test
 ```
 
-Các kịch bản kiểm tra bằng tay nằm trong quickstart của [tính năng 1](specs/001-auth-rbac/quickstart.md) và
-[tính năng 2](specs/002-warehouse-catalog/quickstart.md).
+Các kịch bản kiểm tra bằng tay nằm trong quickstart của [tính năng 1](specs/001-auth-rbac/quickstart.md),
+[tính năng 2](specs/002-warehouse-catalog/quickstart.md) và [tính năng 3](specs/003-receipts-issues-ledger/quickstart.md).
 
 ## Triển khai
 
@@ -133,3 +144,11 @@ HTTPS cho `localhost`.
   - [contracts/warehouse-catalog-api.md](specs/002-warehouse-catalog/contracts/warehouse-catalog-api.md): endpoint và mã lỗi
   - [tasks.md](specs/002-warehouse-catalog/tasks.md): danh sách task theo phase
   - [quickstart.md](specs/002-warehouse-catalog/quickstart.md): kịch bản kiểm tra và kết quả
+- Tính năng 3, nhập kho, xuất kho và thẻ kho:
+  - [spec.md](specs/003-receipts-issues-ledger/spec.md): user story, yêu cầu chức năng, tiêu chí thành công
+  - [plan.md](specs/003-receipts-issues-ledger/plan.md): kiến trúc và cấu trúc thư mục
+  - [research.md](specs/003-receipts-issues-ledger/research.md): các quyết định kỹ thuật và lý do
+  - [data-model.md](specs/003-receipts-issues-ledger/data-model.md): bảng, bất biến và trigger bảo vệ
+  - [contracts/stock-documents-api.md](specs/003-receipts-issues-ledger/contracts/stock-documents-api.md): endpoint và mã lỗi
+  - [tasks.md](specs/003-receipts-issues-ledger/tasks.md): danh sách task theo phase
+  - [quickstart.md](specs/003-receipts-issues-ledger/quickstart.md): kịch bản kiểm tra và kết quả

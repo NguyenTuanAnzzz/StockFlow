@@ -51,9 +51,13 @@ public interface StockRepository extends Repository<Stock, StockId> {
             """, nativeQuery = true)
     List<Object[]> lockQuantities(@Param("warehouseId") Long warehouseId, @Param("skuIds") Collection<Long> skuIds);
 
+    /** Ghi số tồn mới cho nhiều SKU trong một câu lệnh: quantities[i] là của skuIds[i]. Trả về số dòng đã ghi. */
     @Modifying
-    @Query(value = "update stock set quantity = :quantity where warehouse_id = :warehouseId and sku_id = :skuId",
-            nativeQuery = true)
-    int setQuantity(@Param("warehouseId") Long warehouseId, @Param("skuId") Long skuId,
-            @Param("quantity") long quantity);
+    @Query(value = """
+            update stock s set quantity = v.quantity
+            from unnest(cast(:skuIds as bigint[]), cast(:quantities as bigint[])) as v(sku_id, quantity)
+            where s.warehouse_id = :warehouseId and s.sku_id = v.sku_id
+            """, nativeQuery = true)
+    int setQuantities(@Param("warehouseId") Long warehouseId, @Param("skuIds") Long[] skuIds,
+            @Param("quantities") Long[] quantities);
 }

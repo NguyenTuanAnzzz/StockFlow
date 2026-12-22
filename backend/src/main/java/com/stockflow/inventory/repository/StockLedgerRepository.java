@@ -7,14 +7,27 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
-/** Không kế thừa JpaRepository để không có sẵn hàm xóa. Chỉ StockPostingService được gọi save (research R2). */
+/** Không kế thừa JpaRepository để không có sẵn hàm xóa. Chỉ StockPostingService được gọi append (research R2). */
 public interface StockLedgerRepository extends Repository<StockLedgerEntry, Long> {
 
-    StockLedgerEntry save(StockLedgerEntry entry);
+    /** Ghi thêm nhiều dòng trong một câu lệnh; phần tử thứ i của các mảng tạo thành một dòng. */
+    @Modifying
+    @Query(value = """
+            insert into stock_ledger (warehouse_id, sku_id, document_line_id, change, balance_after, confirmed_by,
+                    confirmed_at)
+            select :warehouseId, v.sku_id, v.document_line_id, v.change, v.balance_after, :confirmedBy, :confirmedAt
+            from unnest(cast(:skuIds as bigint[]), cast(:documentLineIds as bigint[]), cast(:changes as integer[]),
+                    cast(:balances as bigint[])) as v(sku_id, document_line_id, change, balance_after)
+            """, nativeQuery = true)
+    void append(@Param("warehouseId") Long warehouseId, @Param("skuIds") Long[] skuIds,
+            @Param("documentLineIds") Long[] documentLineIds, @Param("changes") Integer[] changes,
+            @Param("balances") Long[] balances, @Param("confirmedBy") Long confirmedBy,
+            @Param("confirmedAt") Instant confirmedAt);
 
     /** Những SKU trong danh sách đã có ít nhất một dòng thẻ kho ở kho này. */
     @Query("select distinct e.skuId from StockLedgerEntry e where e.warehouseId = :warehouseId and e.skuId in :skuIds")
