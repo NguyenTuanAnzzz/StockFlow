@@ -22,9 +22,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * T066 (constitution IV): /v3/api-docs phải khớp bảng endpoint trong các file contract.
- * Tính năng 2 đang làm dở: mọi endpoint trong Swagger phải có trong contract 1 hoặc 2, contract 1 phải có đủ.
- * T056 (cuối tính năng 2) siết lại thành khớp cả hai chiều với cả hai file.
+ * T066, T056 (constitution IV): /v3/api-docs phải khớp cả hai chiều với bảng endpoint của mọi file contract.
+ * Tính năng sau thêm file contract thì thêm vào đây.
  */
 class OpenApiContractTest extends IntegrationTestBase {
 
@@ -80,11 +79,9 @@ class OpenApiContractTest extends IntegrationTestBase {
         assertThat(contract).as("đọc được bảng endpoint trong contract").hasSizeGreaterThanOrEqualTo(15);
         assertThat(warehouseContract).as("đọc được bảng endpoint contract tính năng 2").hasSize(30);
 
-        Set<String> allowed = new TreeSet<>(contract);
-        allowed.addAll(warehouseContract);
-        Set<String> documented = documentedEndpoints();
-        assertThat(documented).as("không có endpoint ngoài contract").isSubsetOf(allowed);
-        assertThat(documented).as("contract tính năng 1 có đủ").containsAll(contract);
+        Set<String> expected = new TreeSet<>(contract);
+        expected.addAll(warehouseContract);
+        assertThat(documentedEndpoints()).isEqualTo(expected);
     }
 
     @Test

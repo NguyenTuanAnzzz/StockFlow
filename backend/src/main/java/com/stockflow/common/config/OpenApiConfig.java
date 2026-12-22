@@ -58,7 +58,12 @@ public class OpenApiConfig {
                 .map(code -> "| " + code.status().value() + " | `" + code.name() + "` | " + code.defaultMessage() + " |")
                 .collect(Collectors.joining("\n"));
         return """
-                Xác thực và phân quyền của StockFlow. Hợp đồng đầy đủ: `specs/001-auth-rbac/contracts/auth-api.md`.
+                API của StockFlow. Hợp đồng đầy đủ:
+
+                - Xác thực và phân quyền: `specs/001-auth-rbac/contracts/auth-api.md`
+                - Kho và danh mục: `specs/002-warehouse-catalog/contracts/warehouse-catalog-api.md`
+
+                Quy ước chung:
 
                 - Access token gửi qua header `Authorization: Bearer ...`.
                 - Refresh token nằm trong cookie httpOnly `refresh_token` (Path `/api/auth`), không đọc được từ JS.

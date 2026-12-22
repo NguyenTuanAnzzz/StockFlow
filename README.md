@@ -12,7 +12,7 @@ spec, plan và danh sách task trước khi viết code, test viết trước co
 | # | Tính năng | Trạng thái |
 |---|---|---|
 | 1 | Xác thực và phân quyền (Admin, Quản lý kho, Nhân viên kho) | Xong |
-| 2 | Kho, phân người vào kho, danh mục sản phẩm, SKU, nhà cung cấp | Chưa làm |
+| 2 | Kho, phân người vào kho, danh mục sản phẩm, SKU, nhà cung cấp | Xong |
 | 3 | Nhập kho, xuất kho, thẻ kho | Chưa làm |
 | 4 | Chuyển kho | Chưa làm |
 | 5 | Mức tối thiểu, đề xuất nhập hàng tự động, đơn mua hàng | Chưa làm |
@@ -28,6 +28,16 @@ Tính năng 1 gồm:
 - Đăng xuất trên thiết bị này hoặc trên mọi thiết bị.
 - Phân quyền theo vai trò, kiểm ở server; bảng test phân quyền phủ mọi endpoint cho từng vai trò.
 - Nhật ký bảo mật: đăng nhập, sai mật khẩu, đổi vai trò, khóa tài khoản..., lọc theo người, loại và thời gian.
+
+Tính năng 2 gồm:
+
+- Admin tạo, sửa, ngừng và mở lại kho; phân Quản lý kho, Nhân viên kho vào một hoặc nhiều kho, mỗi lần phân và gỡ
+  đều ghi nhật ký.
+- Quản lý kho và Nhân viên kho chỉ thấy kho được phân, kiểm ở server. Gỡ khỏi kho thì mất quyền ngay ở yêu cầu kế tiếp.
+- Danh mục dùng chung cho mọi kho: sản phẩm, SKU (mã duy nhất, kể cả khi hai người tạo cùng lúc) và nhà cung cấp.
+  Quản lý kho sửa, vai trò khác chỉ xem.
+- Tìm kiếm không cần gõ dấu; nhà cung cấp tìm được theo số điện thoại dù viết kiểu nào.
+- Hai người cùng sửa một bản ghi: người lưu sau được báo tải lại, không ghi đè.
 
 ## Công nghệ
 
@@ -83,7 +93,8 @@ cd backend
 ./mvnw test
 ```
 
-Các kịch bản kiểm tra bằng tay nằm trong [quickstart.md](specs/001-auth-rbac/quickstart.md).
+Các kịch bản kiểm tra bằng tay nằm trong quickstart của [tính năng 1](specs/001-auth-rbac/quickstart.md) và
+[tính năng 2](specs/002-warehouse-catalog/quickstart.md).
 
 ## Triển khai
 
@@ -114,3 +125,11 @@ HTTPS cho `localhost`.
   - [contracts/auth-api.md](specs/001-auth-rbac/contracts/auth-api.md): endpoint và mã lỗi
   - [tasks.md](specs/001-auth-rbac/tasks.md): danh sách task theo phase
   - [quickstart.md](specs/001-auth-rbac/quickstart.md): cách chạy và kịch bản kiểm tra
+- Tính năng 2, kho và danh mục:
+  - [spec.md](specs/002-warehouse-catalog/spec.md): user story, yêu cầu chức năng, tiêu chí thành công
+  - [plan.md](specs/002-warehouse-catalog/plan.md): kiến trúc và cấu trúc thư mục
+  - [research.md](specs/002-warehouse-catalog/research.md): các quyết định kỹ thuật và lý do
+  - [data-model.md](specs/002-warehouse-catalog/data-model.md): bảng, ràng buộc và quyền
+  - [contracts/warehouse-catalog-api.md](specs/002-warehouse-catalog/contracts/warehouse-catalog-api.md): endpoint và mã lỗi
+  - [tasks.md](specs/002-warehouse-catalog/tasks.md): danh sách task theo phase
+  - [quickstart.md](specs/002-warehouse-catalog/quickstart.md): kịch bản kiểm tra và kết quả

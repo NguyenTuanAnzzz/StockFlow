@@ -287,10 +287,10 @@ này chỉ có frontend.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T056 (Phần "tập con" đã làm sớm ở Phase 3 để test hợp đồng không vỡ khi thêm endpoint kho; còn lại: siết thành bằng nhau.) Sửa `BT/common/OpenApiContractTest.java` để đọc bảng endpoint của cả `specs/001-auth-rbac/contracts/auth-api.md` và `specs/002-warehouse-catalog/contracts/warehouse-catalog-api.md`; `/v3/api-docs` phải khớp hợp của hai bảng (contract mục "Tài liệu sống")
-- [ ] T057 [P] Kiểm `BE/common/config/OpenApiConfig.java`: bảng mã lỗi trong Swagger có đủ mã mới (sinh từ `ErrorCode` nên tự có); test `descriptionListsEveryErrorCode` vẫn xanh
-- [ ] T058 [P] Cập nhật `README.md`: bảng trạng thái tính năng 2 là "Xong", thêm mô tả ngắn, liên kết tài liệu `specs/002-warehouse-catalog/`
-- [ ] T059 Chạy toàn bộ `mvnw test` xanh, `npm run build` thành công, bấm giờ SC-003 (một sản phẩm kèm 3 SKU dưới 2 phút) và SC-006 (trả lời "người này ở kho nào, ai phân, lúc nào" dưới 1 phút), và thực hiện 20 kịch bản trong `specs/002-warehouse-catalog/quickstart.md` cùng phép đo SC-004; ghi kết quả vào cột ghi chú của quickstart.md
+- [X] T056 (Phần "tập con" đã làm sớm ở Phase 3 để test hợp đồng không vỡ khi thêm endpoint kho; còn lại: siết thành bằng nhau.) Sửa `BT/common/OpenApiContractTest.java` để đọc bảng endpoint của cả `specs/001-auth-rbac/contracts/auth-api.md` và `specs/002-warehouse-catalog/contracts/warehouse-catalog-api.md`; `/v3/api-docs` phải khớp hợp của hai bảng (contract mục "Tài liệu sống")
+- [X] T057 [P] Kiểm `BE/common/config/OpenApiConfig.java`: bảng mã lỗi trong Swagger có đủ mã mới (sinh từ `ErrorCode` nên tự có); test `descriptionListsEveryErrorCode` vẫn xanh
+- [X] T058 [P] Cập nhật `README.md`: bảng trạng thái tính năng 2 là "Xong", thêm mô tả ngắn, liên kết tài liệu `specs/002-warehouse-catalog/`
+- [X] T059 Chạy toàn bộ `mvnw test` xanh, `npm run build` thành công, bấm giờ SC-003 (một sản phẩm kèm 3 SKU dưới 2 phút) và SC-006 (trả lời "người này ở kho nào, ai phân, lúc nào" dưới 1 phút), và thực hiện 20 kịch bản trong `specs/002-warehouse-catalog/quickstart.md` cùng phép đo SC-004; ghi kết quả vào cột ghi chú của quickstart.md
 
 ---
 
