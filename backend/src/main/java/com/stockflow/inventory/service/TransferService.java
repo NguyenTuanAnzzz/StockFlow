@@ -6,6 +6,8 @@ import com.stockflow.common.error.ApiException;
 import com.stockflow.common.error.ErrorCode;
 import com.stockflow.common.error.ErrorResponse.FieldError;
 import com.stockflow.inventory.domain.StockTransfer;
+import com.stockflow.inventory.domain.StockTransferLine;
+import com.stockflow.inventory.domain.TransferStatus;
 import com.stockflow.inventory.dto.CreateTransferRequest;
 import com.stockflow.inventory.dto.DocumentLineRequest;
 import com.stockflow.inventory.dto.TransferSummary;
@@ -17,7 +19,13 @@ import com.stockflow.inventory.service.TransferAccess.DraftToEdit;
 import com.stockflow.inventory.service.TransferAccess.LockedWarehouses;
 import com.stockflow.security.Caller;
 import com.stockflow.warehouse.domain.Warehouse;
+import com.stockflow.warehouse.repository.WarehouseRepository;
 import com.stockflow.warehouse.service.WarehouseAccessService;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -26,6 +34,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,27 +47,83 @@ public class TransferService {
     private final StockTransferRepository transfers;
     private final TransferAccess access;
     private final WarehouseAccessService warehouseAccess;
+    private final WarehouseRepository warehouses;
     private final LineSkuLoader lineSkuLoader;
     private final TransferViews views;
     private final Clock clock;
 
     public TransferService(StockTransferRepository transfers, TransferAccess access,
-            WarehouseAccessService warehouseAccess, LineSkuLoader lineSkuLoader, TransferViews views, Clock clock) {
+            WarehouseAccessService warehouseAccess, WarehouseRepository warehouses, LineSkuLoader lineSkuLoader,
+            TransferViews views, Clock clock) {
         this.transfers = transfers;
         this.access = access;
         this.warehouseAccess = warehouseAccess;
+        this.warehouses = warehouses;
         this.lineSkuLoader = lineSkuLoader;
         this.views = views;
         this.clock = clock;
     }
 
-    /** Mới tạo nhất trước. Phạm vi lọc ngay trong câu truy vấn (research R6). */
+    /**
+     * Bộ lọc danh sách; null nghĩa là không lọc theo tiêu chí đó. from, to là ngày trên phiếu, gồm cả hai đầu.
+     * hasLoss true là phiếu có dòng nhận thiếu, false cũng là không lọc.
+     */
+    public record TransferFilter(String q, Long fromWarehouseId, Long toWarehouseId, TransferStatus status,
+            LocalDate from, LocalDate to, Boolean hasLoss) {
+    }
+
+    /**
+     * Mới tạo nhất trước. Phạm vi lọc ngay trong câu truy vấn, nên lọc theo kho không được phân không phải lỗi: chỉ ra
+     * những phiếu người gọi vốn xem được (research R6).
+     */
     @Transactional(readOnly = true)
-    public Page<TransferSummary> list(Caller caller, int page, int size) {
+    public Page<TransferSummary> list(Caller caller, TransferFilter filter, int page, int size) {
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         PageRequest pageable = PageRequest.of(Math.max(page, 0), safeSize, Sort.by(Sort.Direction.DESC, "id"));
-        Page<StockTransfer> result = transfers.findAll(access.visibleTo(caller), pageable);
+        Page<StockTransfer> result = transfers.findAll(access.visibleTo(caller).and(toSpecification(filter)), pageable);
         return new PageImpl<>(views.summaries(result.getContent()), pageable, result.getTotalElements());
+    }
+
+    private static Specification<StockTransfer> toSpecification(TransferFilter filter) {
+        Specification<StockTransfer> spec = DocumentFilters.<StockTransfer>equal("status", filter.status())
+                .and(atWarehouse("fromWarehouse", filter.fromWarehouseId()))
+                .and(atWarehouse("toWarehouse", filter.toWarehouseId()))
+                .and(DocumentFilters.codeContains(filter.q()))
+                .and(DocumentFilters.documentDateBetween(filter.from(), filter.to()));
+        return Boolean.TRUE.equals(filter.hasLoss()) ? spec.and(TransferService::hasLoss) : spec;
+    }
+
+    private static Specification<StockTransfer> atWarehouse(String end, Long warehouseId) {
+        return (root, query, cb) -> warehouseId == null ? cb.conjunction()
+                : cb.equal(root.get(end).get("id"), warehouseId);
+    }
+
+    /** exists chứ không phải join, để phiếu thiếu nhiều dòng vẫn chỉ hiện một lần. */
+    private static Predicate hasLoss(Root<StockTransfer> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
+        Subquery<Integer> lossLines = query.subquery(Integer.class);
+        Root<StockTransferLine> line = lossLines.from(StockTransferLine.class);
+        lossLines.select(cb.literal(1)).where(cb.equal(line.get("transfer"), root), cb.isNotNull(line.get("lossReason")));
+        return cb.exists(lossLines);
+    }
+
+    /**
+     * Các kho có trên những phiếu người gọi xem được, sắp theo mã, cho bộ lọc danh sách. Gồm cả kho đã ngừng để tìm phiếu
+     * cũ, và không lộ thêm kho nào ngoài các phiếu đó (research R7).
+     */
+    @Transactional(readOnly = true)
+    public List<WarehouseRef> filterWarehouses(Caller caller) {
+        Specification<StockTransfer> visible = access.visibleTo(caller);
+        Specification<Warehouse> onVisibleTransfers = (root, query, cb) -> cb.or(
+                root.get("id").in(endsOf(visible, "fromWarehouse", query, cb)),
+                root.get("id").in(endsOf(visible, "toWarehouse", query, cb)));
+        return warehouses.findAll(onVisibleTransfers, Sort.by("code")).stream().map(WarehouseRef::of).toList();
+    }
+
+    private static Subquery<Long> endsOf(Specification<StockTransfer> visible, String end, CriteriaQuery<?> query,
+            CriteriaBuilder cb) {
+        Subquery<Long> ids = query.subquery(Long.class);
+        Root<StockTransfer> transfer = ids.from(StockTransfer.class);
+        return ids.select(transfer.get(end).get("id")).where(visible.toPredicate(transfer, query, cb));
     }
 
     @Transactional(readOnly = true)

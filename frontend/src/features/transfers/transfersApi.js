@@ -13,9 +13,18 @@ export const TRANSFER_STATUS_LABELS = {
 
 const transferPath = (id) => `/api/stock-transfers/${encodeURIComponent(id)}`;
 
-export function listTransfers({ page = 0, size = 20 }, signal) {
+/** filters: { q, fromWarehouseId, toWarehouseId, status, hasLoss, from, to }; giá trị rỗng là không lọc. */
+export function listTransfers({ page = 0, size = 20, ...filters }, signal) {
   const params = new URLSearchParams({ page: String(page), size: String(size) });
+  for (const [name, value] of Object.entries(filters)) {
+    if (value) params.set(name, value);
+  }
   return api(`/api/stock-transfers?${params}`, { signal });
+}
+
+/** Các kho có trên những phiếu người dùng xem được, gồm cả kho đã ngừng; dùng cho bộ lọc. */
+export function listFilterWarehouses(signal) {
+  return api('/api/stock-transfers/warehouses', { signal });
 }
 
 export function getTransfer(id, signal) {

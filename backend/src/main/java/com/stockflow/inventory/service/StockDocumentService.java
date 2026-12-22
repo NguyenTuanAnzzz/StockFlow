@@ -22,7 +22,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Locale;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -36,10 +35,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class StockDocumentService {
 
     public static final int MAX_PAGE_SIZE = 100;
-
-    /** Ngày xa hơn thì database không lưu được; không phiếu nào nằm ngoài khoảng này. */
-    private static final LocalDate FIRST_DAY = LocalDate.of(1, 1, 1);
-    private static final LocalDate LAST_DAY = LocalDate.of(9999, 12, 31);
 
     private final StockDocumentRepository documents;
     private final StockRepository stock;
@@ -71,10 +66,6 @@ public class StockDocumentService {
     /** Mới tạo nhất trước. Phạm vi kho lọc ngay trong câu truy vấn (research R7). */
     @Transactional(readOnly = true)
     public Page<DocumentSummary> list(Caller caller, DocumentFilter filter, int page, int size) {
-        if (filter.from() != null && filter.to() != null && filter.from().isAfter(filter.to())) {
-            throw ApiException.fieldError(ErrorCode.VALIDATION_FAILED, "to",
-                    "Ngày kết thúc phải từ ngày bắt đầu trở đi");
-        }
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         PageRequest pageable = PageRequest.of(Math.max(page, 0), safeSize, Sort.by(Sort.Direction.DESC, "id"));
         Specification<StockDocument> spec = toSpecification(filter);
@@ -141,34 +132,10 @@ public class StockDocumentService {
     }
 
     private static Specification<StockDocument> toSpecification(DocumentFilter filter) {
-        Specification<StockDocument> spec = equal("kind", filter.kind())
-                .and(equal("reason", filter.reason()))
-                .and(equal("status", filter.status()));
-        if (filter.q() != null && !filter.q().isBlank()) {
-            // locate chứ không phải like, nên % và _ người dùng gõ chỉ là chữ thường. Số phiếu luôn viết hoa.
-            String part = filter.q().strip().toUpperCase(Locale.ROOT);
-            spec = spec.and((root, query, cb) -> cb.greaterThan(cb.locate(root.get("code"), part), 0));
-        }
-        if (filter.from() != null) {
-            LocalDate from = withinRange(filter.from());
-            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("documentDate"), from));
-        }
-        if (filter.to() != null) {
-            LocalDate to = withinRange(filter.to());
-            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("documentDate"), to));
-        }
-        return spec;
-    }
-
-    /** value null là không lọc. */
-    private static Specification<StockDocument> equal(String field, Object value) {
-        return (root, query, cb) -> value == null ? cb.conjunction() : cb.equal(root.get(field), value);
-    }
-
-    private static LocalDate withinRange(LocalDate day) {
-        if (day.isBefore(FIRST_DAY)) {
-            return FIRST_DAY;
-        }
-        return day.isAfter(LAST_DAY) ? LAST_DAY : day;
+        return DocumentFilters.<StockDocument>equal("kind", filter.kind())
+                .and(DocumentFilters.equal("reason", filter.reason()))
+                .and(DocumentFilters.equal("status", filter.status()))
+                .and(DocumentFilters.codeContains(filter.q()))
+                .and(DocumentFilters.documentDateBetween(filter.from(), filter.to()));
     }
 }

@@ -226,16 +226,16 @@ phiếu ở đủ trạng thái.
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T046 [P] [US4] Test `BT/inventory/TransferListTest.java`:
+- [X] T046 [P] [US4] Test `BT/inventory/TransferListTest.java`:
   - **Lọc:** từng tiêu chí và kết hợp `fromWarehouseId`, `toWarehouseId`, `status`, `from`, `to`, `hasLoss`, `q`; `from` sau `to` → 400; mới nhất trước; chia trang và tổng số đúng; `lossTotal`, `shippedAt` đúng (FR-027, FR-028).
   - **Phạm vi:** người của kho đến không thấy phiếu nháp, đã hủy; lọc theo kho không được phân chỉ ra phiếu được xem, kho không liên quan ra rỗng chứ không lỗi; người thuộc cả hai kho không thấy phiếu lặp (FR-009, SC-005).
   - **Kho cho bộ lọc:** `GET /api/stock-transfers/warehouses` chỉ có kho trên phiếu được xem, có cả kho đã ngừng, không có kho không liên quan (research R7).
-- [ ] T047 [P] [US4] Thêm `GET /api/stock-transfers/warehouses` vào `BT/security/PermissionMatrixTest.java` (khách 401, mọi vai trò 200)
+- [X] T047 [P] [US4] Thêm `GET /api/stock-transfers/warehouses` vào `BT/security/PermissionMatrixTest.java` (khách 401, mọi vai trò 200)
 
 ### Implementation for User Story 4
 
-- [ ] T048 [US4] Bộ lọc đầy đủ và danh sách kho cho bộ lọc trong `BE/inventory/service/TransferService.java`, endpoint trong `BE/inventory/controller/StockTransferController.java`. Làm T046, T047 xanh
-- [ ] T049 [US4] Frontend `FE/features/transfers/TransferListPage.jsx`: ô tìm số phiếu và các bộ lọc giữ trên URL; hiện giờ xuất và tổng hao hụt bằng chữ, không chỉ bằng màu; kết quả rỗng vì bộ lọc có nút bỏ lọc
+- [X] T048 [US4] Bộ lọc đầy đủ và danh sách kho cho bộ lọc trong `BE/inventory/service/TransferService.java`, endpoint trong `BE/inventory/controller/StockTransferController.java`. Làm T046, T047 xanh
+- [X] T049 [US4] Frontend `FE/features/transfers/TransferListPage.jsx`: ô tìm số phiếu và các bộ lọc giữ trên URL; hiện giờ xuất và tổng hao hụt bằng chữ, không chỉ bằng màu; kết quả rỗng vì bộ lọc có nút bỏ lọc
 
 **Checkpoint**: đủ 6 user story; quickstart #18–#21 đạt.
 

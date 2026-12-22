@@ -39,6 +39,36 @@
   width: 100%;
 }
 
+/* Tổng hao hụt trong danh sách phiếu chuyển: chữ đậm màu thường, vì là việc cần xem lại chứ không phải lỗi */
+.cell-loss {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Sáu ô lọc của phiếu chuyển: 3 cột, điện thoại 2 cột. Số ô chia hết nên hai ô ngày luôn nằm cạnh nhau. */
+.document-filters--grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 240px));
+}
+
+.document-filters--grid .document-filters__search,
+.document-filters--grid .link-button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.document-filters--grid .document-filters__search {
+  width: 100%;
+}
+
+@media (max-width: 599px) {
+  .document-filters--grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* Bỏ phiếu nháp: lời giải thích và nút nằm cùng hàng để đọc xong là bấm đúng nút */
 .discard {
   margin-top: var(--space-6);

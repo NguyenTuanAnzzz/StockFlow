@@ -1,6 +1,7 @@
 package com.stockflow.inventory.controller;
 
 import com.stockflow.common.api.PageResponse;
+import com.stockflow.inventory.domain.TransferStatus;
 import com.stockflow.inventory.dto.CreateTransferRequest;
 import com.stockflow.inventory.dto.ReceiveTransferRequest;
 import com.stockflow.inventory.dto.ReturnTransferRequest;
@@ -11,9 +12,11 @@ import com.stockflow.inventory.dto.VersionRequest;
 import com.stockflow.inventory.dto.WarehouseRef;
 import com.stockflow.inventory.service.TransferReceivingService;
 import com.stockflow.inventory.service.TransferService;
+import com.stockflow.inventory.service.TransferService.TransferFilter;
 import com.stockflow.inventory.service.TransferShippingService;
 import com.stockflow.security.Caller;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.function.Function;
 import org.springframework.http.HttpStatus;
@@ -52,9 +55,23 @@ public class StockTransferController {
 
     @GetMapping
     public PageResponse<TransferSummary> list(@AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) Long fromWarehouseId,
+            @RequestParam(required = false) Long toWarehouseId,
+            @RequestParam(required = false) TransferStatus status,
+            @RequestParam(required = false) LocalDate from,
+            @RequestParam(required = false) LocalDate to,
+            @RequestParam(required = false) Boolean hasLoss,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return PageResponse.of(service.list(Caller.from(jwt), page, size), Function.identity());
+        TransferFilter filter = new TransferFilter(q, fromWarehouseId, toWarehouseId, status, from, to, hasLoss);
+        return PageResponse.of(service.list(Caller.from(jwt), filter, page, size), Function.identity());
+    }
+
+    /** Các kho cho bộ lọc danh sách, lấy từ chính những phiếu người gọi xem được. */
+    @GetMapping("/warehouses")
+    public List<WarehouseRef> filterWarehouses(@AuthenticationPrincipal Jwt jwt) {
+        return service.filterWarehouses(Caller.from(jwt));
     }
 
     /** Các kho chọn làm kho đến được, gồm cả kho người gọi không được phân. */

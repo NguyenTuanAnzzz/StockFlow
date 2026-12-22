@@ -194,6 +194,8 @@ class PermissionMatrixTest extends IntegrationTestBase {
                 // Tính năng 4, US1 (T019): mọi vai trò xem phiếu chuyển trong phạm vi kho, chỉ STAFF ghi và chọn kho đến
                 // (FR-008, FR-011; người được phân: TransferScopeTest)
                 row(HttpMethod.GET, "/api/stock-transfers", null, UNAUTHENTICATED, OK, OK, OK),
+                // Tính năng 4, US4 (T047)
+                row(HttpMethod.GET, "/api/stock-transfers/warehouses", null, UNAUTHENTICATED, OK, OK, OK),
                 row(HttpMethod.GET, "/api/stock-transfers/{transfer}", null,
                         UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN),
                 row(HttpMethod.GET, "/api/stock-transfers/destinations", null,

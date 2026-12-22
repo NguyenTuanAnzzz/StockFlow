@@ -1,15 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { describeDocumentListError } from '../../shared/api/documentsApi.js';
 import AppLayout from '../../shared/components/AppLayout.jsx';
 import { formatDateTime, formatDay, formatNumber, personName } from '../../shared/components/documents/format.js';
 import '../../shared/components/documents/documents.css';
 import { withChanges } from '../../shared/listParams.js';
 import { useAuth } from '../auth/AuthContext.jsx';
+import TransferFilters from './TransferFilters.jsx';
 import TransferStatus from './TransferStatus.jsx';
-import { describeTransferError, listTransfers } from './transfersApi.js';
+import { listFilterWarehouses, listTransfers } from './transfersApi.js';
 
-// T028: danh sách phiếu chuyển, mới nhất trước. Server chỉ trả phiếu người dùng được xem (FR-009).
+// T028, T049: danh sách phiếu chuyển, mới nhất trước. Server chỉ trả phiếu người dùng được xem (FR-009).
+// Bộ lọc nằm trên URL; trang chi tiết nhận lại địa chỉ này để nút quay lại không làm mất bộ lọc.
 const PAGE_SIZE = 20;
+const SEARCH_DELAY_MS = 300;
+const NO_FILTERS = {
+  q: '',
+  fromWarehouseId: '',
+  toWarehouseId: '',
+  status: '',
+  hasLoss: '',
+  from: '',
+  to: '',
+};
 
 const LEADS = {
   ADMIN: 'Phiếu chuyển giữa mọi kho.',
@@ -33,13 +46,21 @@ export default function TransferListPage() {
   const [params, setParams] = useSearchParams();
   const page = Math.max(Number.parseInt(params.get('page') ?? '0', 10) || 0, 0);
   const canCreate = user.role === 'STAFF';
+  const filters = Object.fromEntries(Object.keys(NO_FILTERS).map((name) => [name, params.get(name) ?? '']));
+  const { q, fromWarehouseId, toWarehouseId, status, hasLoss, from, to } = filters;
+  const filtered = Object.values(filters).some(Boolean);
+  const rangeInvalid = Boolean(from && to && from > to);
 
+  const [search, setSearch] = useState(q);
+  const [warehouses, setWarehouses] = useState(null);
+  const [warehousesFailed, setWarehousesFailed] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [refresh, setRefresh] = useState(0);
   // Trang chi tiết gửi kèm khi vừa xóa phiếu
-  const [notice] = useState(location.state?.notice ?? '');
+  const [notice, setNotice] = useState(location.state?.notice ?? '');
+  const searchRef = useRef(null);
 
   // Bỏ khỏi lịch sử để tải lại trang không hiện lại thông báo cũ
   useEffect(() => {
@@ -48,23 +69,74 @@ export default function TransferListPage() {
 
   useEffect(() => {
     const controller = new AbortController();
+    setWarehousesFailed(false);
+    listFilterWarehouses(controller.signal)
+      .then(setWarehouses)
+      .catch((err) => {
+        if (err.name !== 'AbortError') setWarehousesFailed(true);
+      });
+    return () => controller.abort();
+  }, [refresh]);
+
+  // Bấm Quay lại đổi q trên URL: ô tìm theo kịp. Giữ dấu cách cuối mà người dùng đang gõ dở.
+  useEffect(() => {
+    setSearch((prev) => (prev.trim() === q ? prev : q));
+  }, [q]);
+
+  // Chờ 300 ms sau lần gõ cuối mới tìm. replace để mỗi lần gõ không thành một mục lịch sử.
+  useEffect(() => {
+    const next = search.trim();
+    if (next === q) return undefined;
+    const timer = setTimeout(() => setParams(withChanges(params, { q: next, page: 0 }), { replace: true }), SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [search, q, params, setParams]);
+
+  useEffect(() => {
+    if (rangeInvalid) {
+      setLoading(false);
+      return undefined;
+    }
+    const controller = new AbortController();
     setLoading(true);
     setError('');
-    listTransfers({ page, size: PAGE_SIZE }, controller.signal)
+    listTransfers(
+      { q, fromWarehouseId, toWarehouseId, status, hasLoss, from, to, page, size: PAGE_SIZE },
+      controller.signal,
+    )
       .then(setResult)
       .catch((err) => {
         if (err.name === 'AbortError') return;
+        // Bỏ kết quả cũ: phiếu của bộ lọc trước nằm dưới bộ lọc mới dễ bị đọc nhầm
         setResult(null);
-        setError(describeTransferError(err).message);
+        setError(describeDocumentListError(err));
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [page, refresh]);
+  }, [q, fromWarehouseId, toWarehouseId, status, hasLoss, from, to, page, rangeInvalid, refresh]);
 
-  const goTo = (next) => setParams(withChanges(params, { page: next }));
-  const transfers = result?.content ?? [];
+  function change(changes, options) {
+    setNotice('');
+    setParams(withChanges(params, { page: 0, ...changes }), options);
+  }
+
+  function clearFilters() {
+    setSearch('');
+    change(NO_FILTERS);
+    // Nút vừa bấm biến mất, đưa con trỏ về chỗ còn dùng được
+    searchRef.current?.focus();
+  }
+
+  // Enter tìm ngay, không chờ
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (search.trim() !== q) change({ q: search.trim() }, { replace: true });
+  }
+
+  const goTo = (next) => change({ page: next });
+  const transfers = rangeInvalid ? [] : (result?.content ?? []);
+  const pastEnd = result?.totalElements > 0;
 
   return (
     <AppLayout>
@@ -86,9 +158,22 @@ export default function TransferListPage() {
         </p>
       )}
 
-      {error && (
+      <TransferFilters
+        filters={filters}
+        filtered={filtered}
+        rangeInvalid={rangeInvalid}
+        warehouses={warehouses}
+        search={search}
+        searchRef={searchRef}
+        onSearchChange={setSearch}
+        onSubmit={handleSubmit}
+        onChange={change}
+        onClear={clearFilters}
+      />
+
+      {((error && !rangeInvalid) || warehousesFailed) && (
         <div className="alert alert--action" role="alert">
-          <p>{error}</p>
+          <p>{error || 'Chưa tải được danh sách kho để lọc.'}</p>
           <button type="button" className="btn btn--secondary" onClick={() => setRefresh((r) => r + 1)}>
             Tải lại
           </button>
@@ -97,12 +182,17 @@ export default function TransferListPage() {
 
       {loading && !result && <p className="message">Đang tải danh sách phiếu…</p>}
 
-      {result && transfers.length === 0 && (
+      {result && !rangeInvalid && transfers.length === 0 && (
         <p className="message" role="status">
-          {describeEmpty(result.totalElements > 0, canCreate)}{' '}
-          {result.totalElements > 0 && (
+          {describeEmpty({ pastEnd, filtered, canCreate })}{' '}
+          {pastEnd && (
             <button type="button" className="link-button" onClick={() => goTo(0)}>
               Về trang đầu
+            </button>
+          )}
+          {!pastEnd && filtered && (
+            <button type="button" className="link-button" onClick={clearFilters}>
+              Bỏ lọc để xem mọi phiếu
             </button>
           )}
         </p>
@@ -141,6 +231,7 @@ export default function TransferListPage() {
                     <td className="nowrap">
                       <TransferStatus status={t.status} />
                       {t.shippedAt && <span className="cell-note">Xuất {formatDateTime(t.shippedAt)}</span>}
+                      {t.lossTotal > 0 && <span className="cell-loss">Hao hụt {formatNumber(t.lossTotal)}</span>}
                     </td>
                     <td>
                       <WarehouseCell warehouse={t.fromWarehouse} />
@@ -189,8 +280,9 @@ export default function TransferListPage() {
   );
 }
 
-function describeEmpty(pastEnd, canCreate) {
+function describeEmpty({ pastEnd, filtered, canCreate }) {
   if (pastEnd) return 'Trang này không còn phiếu nào.';
+  if (filtered) return 'Không có phiếu chuyển nào khớp với bộ lọc.';
   if (canCreate) return 'Chưa có phiếu chuyển nào. Bấm "Lập phiếu chuyển" khi cần đưa hàng sang kho khác.';
   return 'Chưa có phiếu chuyển nào. Phiếu do Nhân viên kho lập sẽ hiện ở đây.';
 }
