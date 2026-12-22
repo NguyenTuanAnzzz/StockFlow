@@ -344,6 +344,45 @@
   min-width: 860px;
 }
 
+/* Bảng tối đa 3 cột: vừa màn hình điện thoại nên không cần cuộn ngang */
+.data-table--fit {
+  min-width: 0;
+}
+
+.data-table--fit .code {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 599px) {
+  .data-table--fit th,
+  .data-table--fit td {
+    padding: var(--space-3) var(--space-2);
+  }
+}
+
+/* Số thẳng cột bên phải để so hàng đơn vị, hàng chục giữa các dòng */
+.data-table .cell-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Nút nằm trong câu báo lỗi, trông như liên kết */
+.link-button {
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: none;
+}
+
+.link-button:hover {
+  color: var(--color-accent-strong);
+}
+
 /* Kho ngừng hoạt động: chữ xám đậm (#4b5563 trên trắng 7.56:1), luôn kèm chữ "Ngừng hoạt động" */
 .status--inactive {
   color: var(--color-text-muted);

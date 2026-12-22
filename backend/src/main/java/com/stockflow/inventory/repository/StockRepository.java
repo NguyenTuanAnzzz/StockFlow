@@ -4,6 +4,10 @@ import com.stockflow.inventory.domain.Stock;
 import com.stockflow.inventory.domain.StockId;
 import java.util.Collection;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
@@ -14,6 +18,10 @@ import org.springframework.data.repository.query.Param;
  * Các hàm ghi chỉ dành cho StockPostingService (research R2).
  */
 public interface StockRepository extends Repository<Stock, StockId> {
+
+    /** Trang tồn kho: nạp sẵn SKU, sản phẩm, kho. Khai báo riêng hàm này để không kéo theo hàm xóa của Spring Data. */
+    @EntityGraph(attributePaths = {"sku.product", "warehouse"})
+    Page<Stock> findAll(Specification<Stock> spec, Pageable pageable);
 
     /** Giới hạn thời gian đợi khóa trong transaction hiện tại (research R4). */
     @Query(value = "select set_config('lock_timeout', '5s', true)", nativeQuery = true)

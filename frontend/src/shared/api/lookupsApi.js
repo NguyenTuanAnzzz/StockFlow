@@ -17,6 +17,11 @@ export function listMyActiveWarehouses(signal) {
   return allPages('/api/warehouses', { status: 'ACTIVE' }, signal);
 }
 
+/** Mọi kho người dùng xem được, kể cả kho đã ngừng hoạt động, để lọc danh sách. */
+export function listReadableWarehouses(signal) {
+  return allPages('/api/warehouses', {}, signal);
+}
+
 export function listActiveSuppliers(signal) {
   return allPages('/api/suppliers', { status: 'ACTIVE' }, signal);
 }

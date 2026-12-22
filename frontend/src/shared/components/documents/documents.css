@@ -170,12 +170,6 @@
   width: 1%;
 }
 
-/* Số thẳng cột bên phải để so hàng đơn vị, hàng chục giữa các dòng */
-.data-table .cell-number {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
 @media (max-width: 599px) {
   .line-table th,
   .line-table td {
@@ -189,21 +183,4 @@
   .line-quantity input {
     width: 84px;
   }
-}
-
-/* Nút nằm trong câu báo lỗi, trông như liên kết */
-.link-button {
-  min-height: 44px;
-  padding: 0 var(--space-1);
-  font: inherit;
-  font-weight: 600;
-  color: var(--color-accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  background: none;
-  border: none;
-}
-
-.link-button:hover {
-  color: var(--color-accent-strong);
 }

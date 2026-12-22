@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import AppLayout from '../../shared/components/AppLayout.jsx';
 import TextField from '../../shared/components/TextField.jsx';
+import { withChanges } from '../../shared/listParams.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { CATALOG_STATUS_LABELS, createProduct, describeCatalogError, listProducts } from './catalogApi.js';
 
@@ -195,15 +196,6 @@ export default function ProductListPage() {
       )}
     </AppLayout>
   );
-}
-
-export function withChanges(params, changes) {
-  const next = new URLSearchParams(params);
-  for (const [key, value] of Object.entries(changes)) {
-    if (value === '' || value === 0) next.delete(key);
-    else next.set(key, String(value));
-  }
-  return next;
 }
 
 function emptyMessage(filtered, canEdit) {

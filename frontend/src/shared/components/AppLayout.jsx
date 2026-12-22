@@ -14,6 +14,7 @@ const NAV = [
   { to: '/admin/warehouses', label: 'Kho', roles: ['ADMIN'] },
   { to: '/my-warehouses', label: 'Kho của tôi', roles: ['MANAGER', 'STAFF'] },
   { to: '/receipts', label: 'Nhập kho', roles: ['ADMIN', 'MANAGER', 'STAFF'] },
+  { to: '/stock', label: 'Tồn kho', roles: ['ADMIN', 'MANAGER', 'STAFF'] },
   { to: '/catalog/products', label: 'Sản phẩm', roles: ['ADMIN', 'MANAGER', 'STAFF'] },
   { to: '/catalog/suppliers', label: 'Nhà cung cấp', roles: ['ADMIN', 'MANAGER', 'STAFF'] },
   { to: '/admin/users', label: 'Tài khoản', roles: ['ADMIN'] },

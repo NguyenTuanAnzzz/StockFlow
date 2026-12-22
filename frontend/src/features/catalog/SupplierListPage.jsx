@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import AppLayout from '../../shared/components/AppLayout.jsx';
+import { withChanges } from '../../shared/listParams.js';
 import { useAuth } from '../auth/AuthContext.jsx';
-import { CatalogStatus, withChanges } from './ProductListPage.jsx';
+import { CatalogStatus } from './ProductListPage.jsx';
 import SupplierFields, { toSupplierBody, validateSupplier } from './SupplierForm.jsx';
 import { CATALOG_STATUS_LABELS, createSupplier, describeCatalogError, listSuppliers } from './catalogApi.js';
 

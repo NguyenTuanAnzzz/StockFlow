@@ -144,19 +144,19 @@ Thứ tự phase theo phụ thuộc, khác số thứ tự story ở một chỗ
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T031 [P] [US3] Test `BT/inventory/StockApiTest.java`:
+- [X] T031 [P] [US3] Test `BT/inventory/StockApiTest.java`:
   - **Phạm vi:** MANAGER, STAFF chỉ thấy kho được phân; `warehouseId` ngoài phạm vi hoặc không tồn tại → 403 cùng nội dung; Admin thấy mọi kho, kho không tồn tại → 404 (FR-034).
   - **Tìm, lọc:** `runfast 42`, `giay` không dấu, `warehouseId`, nhiều `skuId`; chia trang đúng; quá 200 `skuId` → 400 (FR-035).
   - **Nội dung:** tồn khớp phiếu đã xác nhận; SKU về 0 vẫn hiện; SKU chưa có biến động không hiện.
   - **Không sửa được:** `POST`, `PUT`, `PATCH`, `DELETE /api/stock` → 405 (FR-030).
   - **Hiệu năng:** 10.000 dòng tồn sinh bằng SQL, mỗi lần tải dưới 1 giây (SC-006).
-- [ ] T032 [P] [US3] Thêm dòng cho `GET /api/stock` vào `BT/security/PermissionMatrixTest.java` (khách 401, mọi vai trò 200)
+- [X] T032 [P] [US3] Thêm dòng cho `GET /api/stock` vào `BT/security/PermissionMatrixTest.java` (khách 401, mọi vai trò 200)
 
 ### Implementation for User Story 3
 
-- [ ] T033 [US3] `BE/inventory/dto/StockView.java`, `BE/inventory/service/StockQueryService.java` (tìm bằng `CatalogSearch`, lọc phạm vi trong câu truy vấn, nạp sẵn SKU, sản phẩm, kho) và `BE/inventory/controller/StockController.java` với `GET /api/stock`. Làm T031, T032 xanh
-- [ ] T034 [US3] Frontend `FE/features/inventory/inventoryApi.js` và `FE/features/inventory/StockPage.jsx`: tìm chờ 300 ms, lọc kho, chia trang, số lượng căn phải; không có ô sửa số
-- [ ] T035 [US3] Thêm route `/stock` (mọi vai trò) trong `FE/routes/AppRoutes.jsx` và mục menu "Tồn kho" trong `FE/shared/components/AppLayout.jsx`
+- [X] T033 [US3] `BE/inventory/dto/StockView.java`, `BE/inventory/service/StockQueryService.java` (tìm bằng `CatalogSearch`, lọc phạm vi trong câu truy vấn, nạp sẵn SKU, sản phẩm, kho) và `BE/inventory/controller/StockController.java` với `GET /api/stock`. Làm T031, T032 xanh
+- [X] T034 [US3] Frontend `FE/features/inventory/inventoryApi.js` và `FE/features/inventory/StockPage.jsx`: tìm chờ 300 ms, lọc kho, chia trang, số lượng căn phải; không có ô sửa số
+- [X] T035 [US3] Thêm route `/stock` (mọi vai trò) trong `FE/routes/AppRoutes.jsx` và mục menu "Tồn kho" trong `FE/shared/components/AppLayout.jsx`
 
 **Checkpoint**: quickstart #13, #14 chạy được.
 
