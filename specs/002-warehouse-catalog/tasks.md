@@ -274,12 +274,12 @@ này chỉ có frontend.
 
 ### Implementation for User Story 5
 
-- [ ] T054 [US5] Frontend `FE/features/warehouses/MyWarehousesPage.jsx`:
+- [X] T054 [US5] Frontend `FE/features/warehouses/MyWarehousesPage.jsx`:
   - mỗi kho được phân là một khối: mã, tên, địa chỉ, nhãn trạng thái (có "Ngừng hoạt động");
   - danh sách người cùng kho (họ tên, vai trò; không có email, FR-014);
   - trạng thái rỗng "Bạn chưa được phân vào kho nào, hãy liên hệ Admin" (US2 kịch bản 1);
   - có trạng thái đang tải và trạng thái lỗi.
-- [ ] T055 [US5] Thêm route `/my-warehouses` (MANAGER, STAFF) trong `FE/routes/AppRoutes.jsx` và mục menu "Kho của tôi" trong `FE/shared/components/AppLayout.jsx`
+- [X] T055 [US5] Thêm route `/my-warehouses` (MANAGER, STAFF) trong `FE/routes/AppRoutes.jsx` và mục menu "Kho của tôi" trong `FE/shared/components/AppLayout.jsx`
 
 **Checkpoint**: quickstart #6, #7 chạy được trên giao diện.
 

@@ -511,3 +511,9 @@
     max-width: none;
   }
 }
+
+/* Tiêu đề phần con trong một khối, ví dụ "Người cùng kho" dưới thông tin kho */
+.panel__subtitle {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: 1rem;
+}

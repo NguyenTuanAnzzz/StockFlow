@@ -10,6 +10,7 @@ import CreateUserPage from '../features/users/CreateUserPage.jsx';
 import UserDetailPage from '../features/users/UserDetailPage.jsx';
 import UserListPage from '../features/users/UserListPage.jsx';
 import SecurityLogPage from '../features/users/SecurityLogPage.jsx';
+import MyWarehousesPage from '../features/warehouses/MyWarehousesPage.jsx';
 import WarehouseDetailPage from '../features/warehouses/WarehouseDetailPage.jsx';
 import WarehouseListPage from '../features/warehouses/WarehouseListPage.jsx';
 import RequireAuth, { CHANGE_PASSWORD_PATH } from './RequireAuth.jsx';
@@ -56,6 +57,16 @@ export default function AppRoutes() {
       <Route path="/admin/security-events" element={adminOnly(<SecurityLogPage />)} />
       <Route path="/admin/warehouses" element={adminOnly(<WarehouseListPage />)} />
       <Route path="/admin/warehouses/:id" element={adminOnly(<WarehouseDetailPage />)} />
+      <Route
+        path="/my-warehouses"
+        element={
+          <RequireAuth>
+            <RequireRole roles={['MANAGER', 'STAFF']}>
+              <MyWarehousesPage />
+            </RequireRole>
+          </RequireAuth>
+        }
+      />
       <Route path="/catalog/products" element={signedIn(<ProductListPage />)} />
       <Route path="/catalog/products/:id" element={signedIn(<ProductDetailPage />)} />
       <Route path="/catalog/suppliers" element={signedIn(<SupplierListPage />)} />
