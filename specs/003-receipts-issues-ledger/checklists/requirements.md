@@ -33,6 +33,6 @@
 
 - Lần kiểm 1 (2026-12-22): FR-010 và FR-016 chưa nhắc ngoại lệ của phiếu bù ở FR-025, FR-029; đã sửa.
 - Lần kiểm 2 (2026-12-22): đạt hết.
-- Các điểm tài liệu bài toán bỏ ngỏ được chọn mặc định và ghi ở mục Assumptions. Nên chạy `/speckit-clarify` để duyệt
-  trước `/speckit-plan`, nhất là: cách ghi tồn ban đầu; Nhân viên khác cùng kho có được xác nhận phiếu nháp của nhau
-  không; giữ cả hủy và xóa hay chỉ một; SKU ngừng sử dụng còn tồn có được xuất hết không.
+- Lần kiểm 3 (2026-12-22, sau `/speckit-clarify`): 4 câu hỏi đã chốt và ghi vào spec; vẫn đạt hết.
+- Quy tắc "Tồn ban đầu chỉ là biến động đầu tiên của SKU ở kho" (FR-014a) là mặc định suy ra từ câu trả lời thứ nhất, ghi ở
+  mục Assumptions.

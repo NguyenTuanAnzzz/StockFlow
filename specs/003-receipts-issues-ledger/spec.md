@@ -9,6 +9,18 @@
 **Input**: User description: "Tính năng 3 trong docs/bai-toan.md: nhập kho, xuất kho, thẻ kho (theo đúng phạm vi và quy
 tắc nghiệp vụ trong tài liệu đó; không xử lý tiền)"
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Hàng đã có sẵn trong kho trước khi dùng hệ thống thì ghi vào bằng cách nào? → A: Phiếu nhập có thêm loại "Tồn ban
+  đầu", không cần chọn nhà cung cấp.
+- Q: Nhân viên có được sửa và xác nhận phiếu nháp do Nhân viên khác cùng kho tạo không? → A: Được; phiếu ghi rõ ai tạo, ai
+  sửa gần nhất, ai xác nhận.
+- Q: Phiếu nháp không cần nữa thì xử lý thế nào? → A: Có cả hai: hủy thì phiếu còn lưu để tra cứu, xóa thì bỏ hẳn.
+- Q: SKU đã ngừng sử dụng nhưng trong kho còn hàng thì xuất hết bằng cách nào? → A: Quản lý kho cho SKU sử dụng lại trước
+  rồi Nhân viên mới xuất; SKU ngừng sử dụng không nhập, xuất mới được.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Nhân viên nhập hàng vào kho (Priority: P1)
@@ -32,6 +44,11 @@ số lượng, mỗi SKU có một dòng thẻ kho.
 4. **Given** phiếu nháp chưa có dòng hàng nào, **When** xác nhận, **Then** bị từ chối và phiếu vẫn là nháp.
 5. **Given** Quản lý kho hoặc Admin, **When** cố tạo hoặc xác nhận phiếu nhập, **Then** bị từ chối; cả hai vẫn xem được
    phiếu trong phạm vi của mình.
+6. **Given** kho đã có sẵn 30 cái của một SKU trước khi dùng hệ thống và SKU chưa có biến động nào ở kho, **When** Nhân viên
+   lập phiếu nhập loại "Tồn ban đầu" 30 cái và xác nhận, **Then** tồn kho là 30 mà không phải chọn nhà cung cấp, và thẻ kho
+   cho biết dòng đó là tồn ban đầu.
+7. **Given** phiếu nháp do Nhân viên khác cùng kho tạo, **When** Nhân viên sửa rồi xác nhận, **Then** được phép, và phiếu hiện
+   đúng người tạo, người sửa gần nhất, người xác nhận.
 
 ---
 
@@ -155,6 +172,8 @@ kết quả.
 - SKU hoặc sản phẩm bị ngừng sử dụng sau khi tạo phiếu nháp: xác nhận bị từ chối, nêu SKU nào. Nhà cung cấp bị ngừng sử
   dụng sau khi tạo phiếu nhập nháp: cũng bị từ chối.
 - SKU ngừng sử dụng khi còn tồn: tồn kho và thẻ kho vẫn xem được; muốn xuất hết thì Quản lý kho cho sử dụng lại trước.
+- Hai phiếu "Tồn ban đầu" cho cùng SKU ở cùng kho được xác nhận cùng lúc: chỉ một phiếu thành công.
+- Phiếu "Tồn ban đầu" nháp có SKU mà phiếu khác vừa làm phát sinh biến động: xác nhận bị từ chối, nêu SKU nào.
 - Phiếu bù cho SKU hoặc nhà cung cấp đã ngừng sử dụng: vẫn được phép, để sửa được sai sót cũ.
 - Nhân viên bị gỡ khỏi kho khi còn phiếu nháp: mất quyền ngay với phiếu đó; Nhân viên khác của kho làm tiếp được. Kho
   không còn Nhân viên nào thì phiếu nháp chờ tới khi Admin phân người mới.
@@ -195,8 +214,11 @@ kết quả.
 
 **Phiếu nhập**
 
-- **FR-014**: Phiếu nhập MUST có kho, nhà cung cấp, ngày và danh sách dòng hàng. Nhà cung cấp là bắt buộc, trừ phiếu bù cho
-  phiếu xuất.
+- **FR-014**: Phiếu nhập MUST có loại, kho, ngày và danh sách dòng hàng. Loại do Nhân viên chọn là "Nhập từ nhà cung cấp"
+  (mặc định) hoặc "Tồn ban đầu"; phiếu bù cho phiếu xuất mang loại do hệ thống đặt (FR-025). Nhà cung cấp MUST bắt buộc với
+  loại "Nhập từ nhà cung cấp", và MUST NOT có ở hai loại còn lại.
+- **FR-014a**: Phiếu "Tồn ban đầu" MUST chỉ xác nhận được khi mọi SKU trên phiếu chưa có dòng thẻ kho nào ở kho đó. Nếu
+  không, MUST bị từ chối và nêu các SKU đã có biến động.
 - **FR-015**: Xác nhận phiếu nhập MUST làm tồn kho của từng SKU ở kho đó tăng đúng số lượng trên phiếu.
 
 **Phiếu xuất**
@@ -232,7 +254,8 @@ kết quả.
 - **FR-030**: Tồn kho MUST tính theo từng SKU ở từng kho, và MUST chỉ thay đổi khi một phiếu được xác nhận. Hệ thống MUST
   NOT có chức năng sửa trực tiếp tồn kho.
 - **FR-031**: Mỗi dòng của phiếu được xác nhận MUST sinh đúng một dòng thẻ kho gồm: SKU, kho, số lượng tăng hoặc giảm, tồn
-  sau thay đổi, phiếu gốc, người xác nhận, thời điểm xác nhận.
+  sau thay đổi, phiếu gốc, người xác nhận, thời điểm xác nhận. Khi xem thẻ kho, mỗi dòng MUST cho biết loại phiếu nhập hoặc
+  lý do xuất.
 - **FR-032**: Dòng thẻ kho MUST NOT sửa hoặc xóa được.
 - **FR-033**: Với mỗi SKU ở mỗi kho, tổng các dòng thẻ kho MUST luôn bằng tồn kho hiện tại, và tồn sau thay đổi của mỗi
   dòng MUST bằng tồn sau thay đổi của dòng trước cộng số lượng của dòng đó.
@@ -256,7 +279,8 @@ kết quả.
 
 ### Key Entities
 
-- **Phiếu nhập**: số phiếu, kho, nhà cung cấp, ngày, ghi chú, trạng thái, các dòng hàng, người và thời điểm của từng bước;
+- **Phiếu nhập**: số phiếu, loại (từ nhà cung cấp, tồn ban đầu, bù phiếu xuất), kho, nhà cung cấp nếu có, ngày, ghi chú,
+  trạng thái, các dòng hàng, người và thời điểm của từng bước;
   có thể là phiếu bù của một phiếu xuất.
 - **Phiếu xuất**: như phiếu nhập nhưng có lý do thay cho nhà cung cấp; có thể là phiếu bù của một phiếu nhập.
 - **Dòng phiếu**: thuộc một phiếu, gồm một SKU và số lượng.
@@ -285,11 +309,11 @@ kết quả.
   nhập, xuất không cần bước duyệt; Nhân viên tạo phiếu được tự xác nhận phiếu đó.
 - "Hủy" giữ phiếu lại để tra cứu, "Xóa" bỏ hẳn phiếu tạo nhầm; cả hai chỉ dùng cho phiếu nháp. Tài liệu bài toán mục 5.3
   nhắc cả hai nên tính năng này có cả hai. Hủy không bắt buộc ghi lý do.
-- Tài liệu bài toán yêu cầu mọi phiếu nhập có nhà cung cấp, nhưng hàng cộng lại do xuất sai không đến từ nhà cung cấp nào;
-  vì vậy phiếu bù là ngoại lệ duy nhất của quy tắc này.
+- Tài liệu bài toán (mục 5.4) yêu cầu phiếu nhập có nhà cung cấp. Có đúng hai ngoại lệ, vì hàng không đến từ nhà cung cấp
+  nào: phiếu "Tồn ban đầu" và phiếu bù cho phiếu xuất.
 - Bù sai một phiếu bù thì điều chỉnh bằng kiểm kê ở tính năng 6.
-- Hàng đã có trong kho trước khi dùng hệ thống được ghi bằng phiếu nhập thường, có chọn nhà cung cấp. Không có loại phiếu
-  riêng cho tồn ban đầu ở tính năng này.
+- "Tồn ban đầu" chỉ dùng làm biến động đầu tiên của một SKU ở một kho, để không thành đường tăng tồn kho tùy ý. Ghi thừa thì
+  dùng phiếu bù; ghi thiếu thì điều chỉnh bằng kiểm kê ở tính năng 6.
 - Phiếu nháp không giữ chỗ hàng: ai xác nhận trước thì được hàng trước.
 - Tồn kho trên giao diện là số tại lúc tải trang; cập nhật tức thì không cần tải lại thuộc tính năng 8.
 - Ngày và khoảng lọc tính theo giờ Việt Nam.
