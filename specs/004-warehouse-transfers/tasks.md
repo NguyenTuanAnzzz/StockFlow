@@ -130,19 +130,19 @@ phiếu ở đủ trạng thái.
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T031 [P] [US2] Test `BT/inventory/TransferReceiveTest.java`:
+- [X] T031 [P] [US2] Test `BT/inventory/TransferReceiveTest.java`:
   - **Nhận đủ:** tồn 1 nhận 4 → 5; SKU chưa từng có ở kho đến → tồn bằng 4; thẻ kho +4 chiều `IN`, kho đầu kia là kho đi; `receivedBy`, `receivedAt` đúng; kho đi không đổi (FR-019, FR-024).
   - **Danh sách gửi lên:** thiếu SKU → 400 ở `lines`; SKU lạ, SKU trùng → 400 ở `lines[i].skuId`; `receivedQuantity` bỏ trống, -1, 1.5, lớn hơn số chuyển → 400 ở đúng dòng; phiếu vẫn đang chuyển (FR-017, contract "Quy tắc khi nhận hàng").
   - **Trạng thái:** nhận phiếu nháp bởi người thuộc cả hai kho, nhận lại phiếu đã nhận → `TRANSFER_NOT_IN_TRANSIT`, `message` có tên người đã nhận (FR-003).
   - **Ngừng sử dụng:** SKU, sản phẩm ngừng khi hàng đang đi → vẫn nhận được (FR-020).
   - **Tồn ban đầu:** sau khi nhận, phiếu tồn ban đầu cho SKU đó ở kho đến → `OPENING_NOT_FIRST`.
   - **Song song:** hai người cùng nhận → chỉ cộng một lần (FR-022). **Lỗi giữa chừng:** hỏng bước ghi thẻ kho → không gì đổi.
-- [ ] T032 [P] [US2] Thêm `POST /api/stock-transfers/{id}/receive` vào `BT/security/PermissionMatrixTest.java` và bảng của `BT/inventory/TransferScopeTest.java`: người chỉ thuộc kho đi → 403; người thuộc cả hai kho → được (FR-007)
+- [X] T032 [P] [US2] Thêm `POST /api/stock-transfers/{id}/receive` vào `BT/security/PermissionMatrixTest.java` và bảng của `BT/inventory/TransferScopeTest.java`: người chỉ thuộc kho đi → 403; người thuộc cả hai kho → được (FR-007)
 
 ### Implementation for User Story 2
 
-- [ ] T033 [US2] `BE/inventory/dto/ReceiveTransferRequest.java` (`receivedQuantity` là `BigDecimal`) và `BE/inventory/service/TransferReceivingService.java` theo cột "Xác nhận nhận" ở research R3: ghi mọi dòng bằng một câu SQL trước, rồi mới đổi trạng thái, rồi đọc lại phiếu (R5); endpoint trong `BE/inventory/controller/StockTransferController.java`. Áp data-model.md `stock_transfer_line.received_quantity`. Làm T031, T032 xanh
-- [ ] T034 [US2] Frontend `FE/features/transfers/ReceiveForm.jsx`, hiện trong `TransferDetailPage.jsx` khi `canReceive`: số thực nhận điền sẵn bằng số đã chuyển, có hỏi lại, lỗi hiện ở đúng dòng (FR-017, FR-021)
+- [X] T033 [US2] `BE/inventory/dto/ReceiveTransferRequest.java` (`receivedQuantity` là `BigDecimal`) và `BE/inventory/service/TransferReceivingService.java` theo cột "Xác nhận nhận" ở research R3: ghi mọi dòng bằng một câu SQL trước, rồi mới đổi trạng thái, rồi đọc lại phiếu (R5); endpoint trong `BE/inventory/controller/StockTransferController.java`. Áp data-model.md `stock_transfer_line.received_quantity`. Làm T031, T032 xanh
+- [X] T034 [US2] Frontend `FE/features/transfers/ReceiveForm.jsx`, hiện trong `TransferDetailPage.jsx` khi `canReceive`: số thực nhận điền sẵn bằng số đã chuyển, có hỏi lại, lỗi hiện ở đúng dòng (FR-017, FR-021)
 
 **Checkpoint**: MVP hoàn chỉnh: hàng đi từ kho này sang kho kia, thẻ kho hai bên giải thích được.
 

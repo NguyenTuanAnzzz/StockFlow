@@ -135,6 +135,24 @@ class TransferAccess {
         return transfer;
     }
 
+    /** Khóa kho đến rồi khóa phiếu, và chỉ trả về phiếu đang chuyển. Không cần phiên bản: phiếu này không sửa được nữa. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public StockTransfer lockInTransitForReceiving(Caller caller, Long transferId) {
+        TransferEnds ends = requireReadable(caller, transferId);
+        requireStaffOf(caller, ends.toWarehouseId());
+        stock.limitLockWait();
+        warehouseAccess.lockForShare(List.of(ends.toWarehouseId()));
+        StockTransfer transfer = transfers.lockForUpdate(transferId).orElseThrow(() -> notAvailable(caller));
+        if (transfer.getStatus() != TransferStatus.IN_TRANSIT) {
+            throw notInTransit(transfer);
+        }
+        // Lúc đọc phiếu còn nháp, rồi có người đổi kho đến và xuất ngay trước khi khóa được phiếu
+        if (!transfer.getToWarehouse().getId().equals(ends.toWarehouseId())) {
+            throw new ApiException(ErrorCode.STALE_DATA);
+        }
+        return transfer;
+    }
+
     private void requireStaffOf(Caller caller, Long warehouseId) {
         if (caller.role() != Role.STAFF || !warehouseAccess.canRead(caller, warehouseId)) {
             throw new ApiException(ErrorCode.FORBIDDEN);
@@ -151,6 +169,17 @@ class TransferAccess {
                 ? alreadyDone(ErrorCode.DOCUMENT_NOT_DRAFT, "hủy", transfer.getCancelledBy(), transfer.getCancelledAt())
                 : alreadyDone(ErrorCode.DOCUMENT_NOT_DRAFT, "xác nhận xuất", transfer.getShippedBy(),
                         transfer.getShippedAt());
+    }
+
+    private ApiException notInTransit(StockTransfer transfer) {
+        ErrorCode code = ErrorCode.TRANSFER_NOT_IN_TRANSIT;
+        return switch (transfer.getStatus()) {
+            case RECEIVED -> alreadyDone(code, "xác nhận nhận", transfer.getReceivedBy(), transfer.getReceivedAt());
+            case RETURNED -> alreadyDone(code, "nhận lại về kho đi", transfer.getReturnedBy(),
+                    transfer.getReturnedAt());
+            case CANCELLED -> alreadyDone(code, "hủy", transfer.getCancelledBy(), transfer.getCancelledAt());
+            default -> new ApiException(code, "Phiếu chưa được xác nhận xuất");
+        };
     }
 
     private ApiException alreadyDone(ErrorCode code, String step, Long userId, Instant at) {

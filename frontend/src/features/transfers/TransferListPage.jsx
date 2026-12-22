@@ -13,8 +13,8 @@ const PAGE_SIZE = 20;
 
 const LEADS = {
   ADMIN: 'Phiếu chuyển giữa mọi kho.',
-  MANAGER: 'Phiếu chuyển đi từ các kho bạn phụ trách, và phiếu đang chuyển tới các kho đó.',
-  STAFF: 'Phiếu chuyển đi từ các kho bạn được phân, và phiếu đang chuyển tới các kho đó.',
+  MANAGER: 'Phiếu chuyển đi từ các kho bạn phụ trách, và phiếu đã xuất tới các kho đó.',
+  STAFF: 'Phiếu chuyển đi từ các kho bạn được phân, và phiếu đã xuất tới các kho đó.',
 };
 
 function WarehouseCell({ warehouse }) {

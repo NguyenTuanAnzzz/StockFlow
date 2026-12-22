@@ -88,6 +88,25 @@ abstract class TransferTestBase extends InventoryTestBase {
         return read(ship(createTransfer(body)).andExpect(status().isOk()));
     }
 
+    /** Một dòng của lệnh nhận hàng. */
+    static Map<String, Object> received(long sku, Object quantity) {
+        Map<String, Object> line = new LinkedHashMap<>();
+        line.put("skuId", sku);
+        line.put("receivedQuantity", quantity);
+        return line;
+    }
+
+    @SafeVarargs
+    final ResultActions receive(JsonNode transfer, RequestPostProcessor who, Map<String, Object>... lines)
+            throws Exception {
+        return send(HttpMethod.POST, transferPath(transfer) + "/receive", Map.of("lines", List.of(lines)), who);
+    }
+
+    @SafeVarargs
+    final ResultActions receive(JsonNode transfer, Map<String, Object>... lines) throws Exception {
+        return receive(transfer, asReceiver(), lines);
+    }
+
     JsonNode reloadTransfer(JsonNode transfer) throws Exception {
         return read(send(HttpMethod.GET, transferPath(transfer), null, asStaff()).andExpect(status().isOk()));
     }

@@ -2,10 +2,12 @@ package com.stockflow.inventory.controller;
 
 import com.stockflow.common.api.PageResponse;
 import com.stockflow.inventory.dto.CreateTransferRequest;
+import com.stockflow.inventory.dto.ReceiveTransferRequest;
 import com.stockflow.inventory.dto.TransferSummary;
 import com.stockflow.inventory.dto.TransferView;
 import com.stockflow.inventory.dto.VersionRequest;
 import com.stockflow.inventory.dto.WarehouseRef;
+import com.stockflow.inventory.service.TransferReceivingService;
 import com.stockflow.inventory.service.TransferService;
 import com.stockflow.inventory.service.TransferShippingService;
 import com.stockflow.security.Caller;
@@ -35,10 +37,13 @@ public class StockTransferController {
 
     private final TransferService service;
     private final TransferShippingService shipping;
+    private final TransferReceivingService receiving;
 
-    public StockTransferController(TransferService service, TransferShippingService shipping) {
+    public StockTransferController(TransferService service, TransferShippingService shipping,
+            TransferReceivingService receiving) {
         this.service = service;
         this.shipping = shipping;
+        this.receiving = receiving;
     }
 
     @GetMapping
@@ -72,5 +77,12 @@ public class StockTransferController {
     public TransferView ship(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
             @Valid @RequestBody VersionRequest request) {
         return shipping.ship(Caller.from(jwt), id, request.version());
+    }
+
+    @PostMapping("/{id}/receive")
+    @PreAuthorize("hasRole('STAFF')")
+    public TransferView receive(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+            @Valid @RequestBody ReceiveTransferRequest request) {
+        return receiving.receive(Caller.from(jwt), id, request);
     }
 }

@@ -13,6 +13,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -43,6 +44,18 @@ public interface StockTransferRepository
             from StockTransferLine l where l.transfer.id in :ids group by l.transfer.id
             """)
     List<Object[]> sumLines(@Param("ids") Collection<Long> transferIds);
+
+    /**
+     * Ghi số thực nhận cho mọi dòng của phiếu trong một câu lệnh (research R5). Bỏ các entity đang giữ, vì chúng còn số cũ:
+     * nơi gọi phải đọc lại phiếu.
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = """
+            update stock_transfer_line l set received_quantity = v.received_quantity
+            from unnest(cast(:lineIds as bigint[]), cast(:quantities as integer[])) as v(id, received_quantity)
+            where l.id = v.id
+            """, nativeQuery = true)
+    int writeReceived(@Param("lineIds") Long[] lineIds, @Param("quantities") Integer[] quantities);
 
     long countByFromWarehouseIdAndStatus(Long warehouseId, TransferStatus status);
 

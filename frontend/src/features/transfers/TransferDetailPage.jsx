@@ -4,6 +4,8 @@ import AppLayout from '../../shared/components/AppLayout.jsx';
 import { SkuCell } from '../../shared/components/documents/LineEditor.jsx';
 import { formatDateTime, formatDay, formatNumber, personName } from '../../shared/components/documents/format.js';
 import '../../shared/components/documents/documents.css';
+import ReceiveForm from './ReceiveForm.jsx';
+import StepFailure from './StepFailure.jsx';
 import TransferStatus from './TransferStatus.jsx';
 import { describeTransferError, getTransfer, shipTransfer } from './transfersApi.js';
 
@@ -92,7 +94,21 @@ export default function TransferDetailPage() {
           )}
 
           <Facts transfer={transfer} />
-          <Lines transfer={transfer} errors={failure?.lineErrors ?? {}} />
+          {transfer.canReceive ? (
+            <ReceiveForm
+              key={transfer.id}
+              transfer={transfer}
+              onStart={() => setNotice('')}
+              onReceived={(next) => {
+                setTransfer(next);
+                setNotice(`Đã nhận hàng. Tồn ở ${next.toWarehouse.name} đã tăng theo số thực nhận.`);
+                window.scrollTo(0, 0);
+              }}
+              onReload={reload}
+            />
+          ) : (
+            <Lines transfer={transfer} errors={failure?.lineErrors ?? {}} />
+          )}
 
           {transfer.canShip && (
             <ShipAction
@@ -238,18 +254,7 @@ function ShipAction({ transfer, failure, onStart, onFailed, onShipped, onReload 
 
   return (
     <>
-      {failure && (
-        <div className="document-feedback">
-          <div className="alert alert--action" role="alert">
-            <p>{failure.message}</p>
-            {failure.stale && (
-              <button type="button" className="btn btn--secondary" onClick={onReload}>
-                Tải lại
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+      <StepFailure failure={failure} onReload={onReload} />
       <div className="form__actions document-actions">
         <button type="button" className="btn btn--primary" disabled={busy} onClick={ship}>
           {busy ? 'Đang xác nhận…' : 'Xác nhận xuất'}

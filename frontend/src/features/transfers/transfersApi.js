@@ -35,9 +35,18 @@ export function shipTransfer(id, version) {
   return api(`${transferPath(id)}/ship`, { method: 'POST', body: { version } });
 }
 
+/** lines: [{ skuId, receivedQuantity }], đủ mọi SKU trên phiếu. */
+export function receiveTransfer(id, lines) {
+  return api(`${transferPath(id)}/receive`, { method: 'POST', body: { lines } });
+}
+
 /** Cùng dạng kết quả với describeDocumentError; chỉ thêm mã lỗi riêng của phiếu chuyển. */
 export function describeTransferError(error) {
   const described = describeDocumentError(error);
+  if (error?.code === 'TRANSFER_NOT_IN_TRANSIT') {
+    // Server nêu ai đã nhận hoặc nhận lại, và lúc nào
+    return { ...described, message: `${error.message}. Tải lại để xem phiếu.`, stale: true };
+  }
   if (error?.code === 'WAREHOUSE_INACTIVE') {
     return { ...described, message: 'Kho đến đã ngừng hoạt động nên không nhận hàng chuyển tới được.' };
   }

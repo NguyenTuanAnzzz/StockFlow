@@ -101,7 +101,9 @@ class TransferScopeTest extends TransferTestBase {
     static Stream<Arguments> endpoints() {
         return Stream.of(
                 Arguments.of(HttpMethod.GET, "", null),
-                Arguments.of(HttpMethod.POST, "/ship", Map.of("version", 0)));
+                Arguments.of(HttpMethod.POST, "/ship", Map.of("version", 0)),
+                Arguments.of(HttpMethod.POST, "/receive",
+                        Map.of("lines", List.of(Map.of("skuId", 1, "receivedQuantity", 1)))));
     }
 
     private JsonNode refusal(ResultActions result) throws Exception {
@@ -136,6 +138,19 @@ class TransferScopeTest extends TransferTestBase {
 
         moveTo(transfer.get("id").asLong(), "IN_TRANSIT");
         ship(transfer, asReceiver()).andExpect(status().isForbidden());
+    }
+
+    /** Người gửi không tự xác nhận hộ người nhận, trừ khi được phân cả hai kho (FR-007). */
+    @Test
+    void onlyDestinationStaffReceives() throws Exception {
+        moveTo(transfer.get("id").asLong(), "IN_TRANSIT");
+        long sku = transfer.at("/lines/0/skuId").asLong();
+        for (String who : List.of("SOURCE", "SOURCE_MANAGER", "DESTINATION_MANAGER", "ADMIN", "OUTSIDER")) {
+            receive(transfer, as(who), received(sku, 1)).andExpect(status().isForbidden());
+        }
+        assertThat(reloadTransfer(transfer).get("status").asText()).isEqualTo("IN_TRANSIT");
+
+        receive(transfer, as("BOTH"), received(sku, 1)).andExpect(status().isOk());
     }
 
     @Test
