@@ -1,0 +1,44 @@
+package com.stockflow.inventory.repository;
+
+import com.stockflow.inventory.domain.Stock;
+import com.stockflow.inventory.domain.StockId;
+import java.util.Collection;
+import java.util.List;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
+
+/**
+ * Khóa và ghi bằng SQL thuần để luôn đọc số mới nhất từ database, không lấy bản cũ trong bộ nhớ Hibernate.
+ * Các hàm ghi chỉ dành cho StockPostingService (research R2).
+ */
+public interface StockRepository extends Repository<Stock, StockId> {
+
+    /** Giới hạn thời gian đợi khóa trong transaction hiện tại (research R4). */
+    @Query(value = "select set_config('lock_timeout', '5s', true)", nativeQuery = true)
+    String limitLockWait();
+
+    /** Tạo dòng tồn 0 cho SKU chưa từng có ở kho, theo sku_id tăng dần. */
+    @Modifying
+    @Query(value = """
+            insert into stock (warehouse_id, sku_id, quantity)
+            select :warehouseId, id, 0 from sku where id in (:skuIds) order by id
+            on conflict do nothing
+            """, nativeQuery = true)
+    void createMissing(@Param("warehouseId") Long warehouseId, @Param("skuIds") Collection<Long> skuIds);
+
+    /** Khóa để ghi theo sku_id tăng dần. Mỗi dòng: [sku_id, quantity]; SKU chưa có tồn thì không có dòng. */
+    @Query(value = """
+            select sku_id, quantity from stock
+            where warehouse_id = :warehouseId and sku_id in (:skuIds)
+            order by sku_id for update
+            """, nativeQuery = true)
+    List<Object[]> lockQuantities(@Param("warehouseId") Long warehouseId, @Param("skuIds") Collection<Long> skuIds);
+
+    @Modifying
+    @Query(value = "update stock set quantity = :quantity where warehouse_id = :warehouseId and sku_id = :skuId",
+            nativeQuery = true)
+    int setQuantity(@Param("warehouseId") Long warehouseId, @Param("skuId") Long skuId,
+            @Param("quantity") long quantity);
+}

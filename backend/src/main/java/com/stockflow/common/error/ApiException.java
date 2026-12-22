@@ -37,6 +37,11 @@ public class ApiException extends RuntimeException {
                 List.of(new ErrorResponse.FieldError(field, message)));
     }
 
+    /** Nhiều trường cùng lỗi, ví dụ mọi dòng hàng không đủ tồn; message riêng cho cả phiếu. */
+    public static ApiException fieldErrors(ErrorCode code, String message, List<ErrorResponse.FieldError> fieldErrors) {
+        return new ApiException(code, message, null, List.copyOf(fieldErrors));
+    }
+
     public ErrorCode getCode() {
         return code;
     }

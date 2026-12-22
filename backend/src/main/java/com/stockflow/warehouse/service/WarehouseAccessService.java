@@ -10,6 +10,7 @@ import com.stockflow.warehouse.repository.WarehouseRepository;
 import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -50,16 +51,16 @@ public class WarehouseAccessService {
     }
 
     /**
-     * Dành cho tính năng 3 (phiếu nhập, xuất): đọc được kho, đúng vai trò được phép, và kho đang hoạt động (FR-004).
-     * Chưa có nơi nào gọi ở tính năng 2.
+     * Cho thao tác ghi trên kho (phiếu nhập, xuất): đọc được kho, đúng vai trò, và kho đang hoạt động (FR-004).
+     * Giữ khóa chia sẻ tới hết transaction của nơi gọi, để kho không bị cho ngừng giữa chừng (tính năng 3, R8).
      */
-    @Transactional(readOnly = true)
-    public Warehouse requireOperable(Caller caller, Long warehouseId, Set<Role> allowedRoles) {
-        requireReadable(caller, warehouseId);
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Warehouse lockOperable(Caller caller, Long warehouseId, Set<Role> allowedRoles) {
         if (!allowedRoles.contains(caller.role())) {
             throw new ApiException(ErrorCode.FORBIDDEN);
         }
-        Warehouse warehouse = warehouses.findById(warehouseId)
+        requireReadable(caller, warehouseId);
+        Warehouse warehouse = warehouses.lockForShare(warehouseId)
                 .orElseThrow(() -> new ApiException(ErrorCode.WAREHOUSE_NOT_FOUND));
         if (!warehouse.isActive()) {
             throw new ApiException(ErrorCode.FORBIDDEN, "Kho đã ngừng hoạt động, không nhận phiếu mới");

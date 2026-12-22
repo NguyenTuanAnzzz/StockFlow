@@ -30,6 +30,8 @@ class OpenApiContractTest extends IntegrationTestBase {
     private static final Path CONTRACT = Path.of("..", "specs", "001-auth-rbac", "contracts", "auth-api.md");
     private static final Path CONTRACT_WAREHOUSE = Path.of("..", "specs", "002-warehouse-catalog", "contracts",
             "warehouse-catalog-api.md");
+    private static final Path CONTRACT_INVENTORY = Path.of("..", "specs", "003-receipts-issues-ledger", "contracts",
+            "stock-documents-api.md");
     private static final Pattern ROW = Pattern.compile("^\\| (GET|POST|PATCH|PUT|DELETE) \\| `([^`]+)`");
 
     @Autowired
@@ -79,9 +81,15 @@ class OpenApiContractTest extends IntegrationTestBase {
         assertThat(contract).as("đọc được bảng endpoint trong contract").hasSizeGreaterThanOrEqualTo(15);
         assertThat(warehouseContract).as("đọc được bảng endpoint contract tính năng 2").hasSize(30);
 
-        Set<String> expected = new TreeSet<>(contract);
-        expected.addAll(warehouseContract);
-        assertThat(documentedEndpoints()).isEqualTo(expected);
+        Set<String> inventoryContract = contractEndpoints(CONTRACT_INVENTORY);
+        assertThat(inventoryContract).as("đọc được bảng endpoint contract tính năng 3").hasSize(10);
+
+        Set<String> finished = new TreeSet<>(contract);
+        finished.addAll(warehouseContract);
+        Set<String> all = new TreeSet<>(finished);
+        all.addAll(inventoryContract);
+        // Tính năng 3 thêm endpoint dần theo từng phase; T063 đổi thành bằng đúng hợp của ba contract
+        assertThat(documentedEndpoints()).containsAll(finished).isSubsetOf(all);
     }
 
     @Test

@@ -33,8 +33,8 @@ Thứ tự phase theo phụ thuộc, khác số thứ tự story ở một chỗ
 
 **Purpose**: Chuẩn bị chỗ đặt code và phần dùng lại từ tính năng 2
 
-- [ ] T001 Tạo thư mục `BE/inventory/{controller,service,repository,domain,dto}`, `BT/inventory/`, `FE/features/{receipts,issues,inventory}/`, `FE/shared/components/documents/` (git không lưu thư mục rỗng, nên chúng vào commit cùng file đầu tiên)
-- [ ] T002 [P] Đổi `BE/catalog/service/CatalogSearch.java` và các hàm `words`, `contains` thành `public` để gói `inventory` tìm cùng cách (research R8, FR-035); hành vi không đổi, `CatalogSearchTest` vẫn xanh
+- [X] T001 Tạo thư mục `BE/inventory/{controller,service,repository,domain,dto}`, `BT/inventory/`, `FE/features/{receipts,issues,inventory}/`, `FE/shared/components/documents/` (git không lưu thư mục rỗng, nên chúng vào commit cùng file đầu tiên)
+- [X] T002 [P] Đổi `BE/catalog/service/CatalogSearch.java` và các hàm `words`, `contains` thành `public` để gói `inventory` tìm cùng cách (research R8, FR-035); hành vi không đổi, `CatalogSearchTest` vẫn xanh
 
 ---
 
@@ -46,36 +46,36 @@ Thứ tự phase theo phụ thuộc, khác số thứ tự story ở một chỗ
 
 ### Tests nền tảng (viết trước, phải đỏ)
 
-- [ ] T003 [P] Test migration trong `BT/support/InventorySchemaTest.java`:
+- [X] T003 [P] Test migration trong `BT/support/InventorySchemaTest.java`:
   - **Phiếu:** trùng `code`; `reason` không thuộc `kind`; `SUPPLIER` thiếu nhà cung cấp, `OPENING` có nhà cung cấp; `OTHER` thiếu ghi chú; `CONFIRMED` thiếu người xác nhận; `COMPENSATION` thiếu phiếu gốc: đều bị từ chối.
   - **Dòng phiếu:** số lượng 0 và 1.000.001, hai dòng cùng SKU trong một phiếu: bị từ chối.
   - **Tồn kho, thẻ kho:** `quantity` âm, `balance_after` âm, `change` bằng 0, hai dòng thẻ kho cùng một dòng phiếu: bị từ chối.
   - **Trigger:** `update`, `delete`, `truncate` thẻ kho bị từ chối; sửa, xóa phiếu đã xác nhận hoặc đã hủy và dòng của chúng bị từ chối; xóa phiếu nháp thì dòng mất theo (FR-007, FR-032, research R4).
-- [ ] T004 [P] Test ánh xạ lỗi trong `BT/common/error/DocumentErrorMappingTest.java`, dùng controller thử trong thư mục test: JSON sai kiểu ở dòng thứ 3 → `fieldErrors[0].field` là `lines[2].quantity`; trường ở gốc vẫn trả tên như cũ; lỗi đợi khóa quá lâu và lỗi khóa chéo → 409 `RESOURCE_BUSY`; `ApiException` nhiều lỗi dòng trả đủ `fieldErrors` và `message` riêng (research R4, R11)
-- [ ] T005 [P] Test `BT/inventory/StockPostingServiceTest.java` trên PostgreSQL thật (research R2, R3):
+- [X] T004 [P] Test ánh xạ lỗi trong `BT/common/error/DocumentErrorMappingTest.java`, dùng controller thử trong thư mục test: JSON sai kiểu ở dòng thứ 3 → `fieldErrors[0].field` là `lines[2].quantity`; trường ở gốc vẫn trả tên như cũ; lỗi đợi khóa quá lâu và lỗi khóa chéo → 409 `RESOURCE_BUSY`; `ApiException` nhiều lỗi dòng trả đủ `fieldErrors` và `message` riêng (research R4, R11)
+- [X] T005 [P] Test `BT/inventory/StockPostingServiceTest.java` trên PostgreSQL thật (research R2, R3):
   - cộng vào SKU chưa có tồn tạo dòng `stock` và một dòng thẻ kho; cộng, trừ tiếp thì `balance_after` nối đúng (FR-033);
   - trừ quá tồn trả danh sách **mọi** SKU thiếu kèm số cần và số còn, không ghi gì;
   - gọi ngoài transaction bị từ chối;
   - hai transaction ghi cùng hai SKU theo thứ tự ngược nhau, lặp 50 lần: đều hoàn tất, không khóa chéo;
   - thứ tự `id` và `confirmed_at` của thẻ kho cùng tăng.
-- [ ] T006 [P] Test `BT/warehouse/WarehouseLockOperableTest.java`: `lockOperable` cho STAFF được phân → trả kho; STAFF không được phân, kho không tồn tại, MANAGER, ADMIN, kho ngừng hoạt động → 403 `FORBIDDEN`; khi đang giữ khóa, transaction khác cập nhật dòng kho phải đợi (research R8)
-- [ ] T007 Trong `BT/common/OpenApiContractTest.java`, thêm đường dẫn contract tính năng 3: endpoint của tính năng 1, 2 vẫn phải có đủ, và mọi endpoint trong Swagger phải thuộc hợp của ba contract. T063 siết lại thành bằng nhau khi đã đủ 10 endpoint
+- [X] T006 [P] Test `BT/warehouse/WarehouseLockOperableTest.java`: `lockOperable` cho STAFF được phân → trả kho; STAFF không được phân, kho không tồn tại, MANAGER, ADMIN, kho ngừng hoạt động → 403 `FORBIDDEN`; khi đang giữ khóa, transaction khác cập nhật dòng kho phải đợi (research R8)
+- [X] T007 Trong `BT/common/OpenApiContractTest.java`, thêm đường dẫn contract tính năng 3: endpoint của tính năng 1, 2 vẫn phải có đủ, và mọi endpoint trong Swagger phải thuộc hợp của ba contract. T063 siết lại thành bằng nhau khi đã đủ 10 endpoint
 
 ### Implementation nền tảng
 
-- [ ] T008 Viết migration `backend/src/main/resources/db/migration/V3__receipts_issues_ledger.sql`: 4 bảng, 2 sequence, index, CHECK, UNIQUE, FK và trigger, đúng theo mọi mục của data-model.md. Đặt tên rõ ràng cho ràng buộc. Làm T003 xanh
-- [ ] T009 [P] Lỗi: thêm mọi mã ở contract mục "Mã lỗi mới" vào `BE/common/error/ErrorCode.java`; thêm vào `BE/common/error/ApiException.java` hàm tạo lỗi có `message` riêng và nhiều `fieldErrors`; trong `BE/common/error/GlobalExceptionHandler.java` trả đủ đường dẫn trường khi JSON sai kiểu và đổi `PessimisticLockingFailureException` thành `RESOURCE_BUSY`. Làm T004 xanh
-- [ ] T010 [P] Entity phiếu trong `BE/inventory/domain/`: `StockDocument.java` (kế thừa `AuditedEntity`), `StockDocumentLine.java`, `DocumentKind.java`, `DocumentReason.java` (biết `kind` của mình, Nhân viên có được chọn không), `DocumentStatus.java`; `BE/inventory/repository/StockDocumentRepository.java`. Ánh xạ:
+- [X] T008 Viết migration `backend/src/main/resources/db/migration/V3__receipts_issues_ledger.sql`: 4 bảng, 2 sequence, index, CHECK, UNIQUE, FK và trigger, đúng theo mọi mục của data-model.md. Đặt tên rõ ràng cho ràng buộc. Làm T003 xanh
+- [X] T009 [P] Lỗi: thêm mọi mã ở contract mục "Mã lỗi mới" vào `BE/common/error/ErrorCode.java`; thêm vào `BE/common/error/ApiException.java` hàm tạo lỗi có `message` riêng và nhiều `fieldErrors`; trong `BE/common/error/GlobalExceptionHandler.java` trả đủ đường dẫn trường khi JSON sai kiểu và đổi `PessimisticLockingFailureException` thành `RESOURCE_BUSY`. Làm T004 xanh
+- [X] T010 [P] Entity phiếu trong `BE/inventory/domain/`: `StockDocument.java` (kế thừa `AuditedEntity`), `StockDocumentLine.java`, `DocumentKind.java`, `DocumentReason.java` (biết `kind` của mình, Nhân viên có được chọn không), `DocumentStatus.java`; `BE/inventory/repository/StockDocumentRepository.java`. Ánh xạ:
   - data-model.md `stock_document.id`, `stock_document.code`, `stock_document.kind`, `stock_document.reason`, `stock_document.warehouse_id`, `stock_document.supplier_id`;
   - data-model.md `stock_document.document_date`, `stock_document.note`, `stock_document.status`, `stock_document.compensates_id`;
   - data-model.md `stock_document.confirmed_by`, `stock_document.confirmed_at`, `stock_document.cancelled_by`, `stock_document.cancelled_at`;
   - data-model.md `stock_document_line.id`, `stock_document_line.document_id`, `stock_document_line.sku_id`, `stock_document_line.quantity`, `stock_document_line.position`.
-- [ ] T011 [P] Entity `BE/inventory/domain/Stock.java` (khóa ghép), `BE/inventory/domain/StockLedgerEntry.java` (chỉ thêm, không có hàm sửa) và repository tương ứng trong `BE/inventory/repository/`. Ánh xạ:
+- [X] T011 [P] Entity `BE/inventory/domain/Stock.java` (khóa ghép), `BE/inventory/domain/StockLedgerEntry.java` (chỉ thêm, không có hàm sửa) và repository tương ứng trong `BE/inventory/repository/`. Ánh xạ:
   - data-model.md `stock.warehouse_id`, `stock.sku_id`, `stock.quantity`;
   - data-model.md `stock_ledger.id`, `stock_ledger.warehouse_id`, `stock_ledger.sku_id`, `stock_ledger.document_line_id`, `stock_ledger.change`, `stock_ledger.balance_after`, `stock_ledger.confirmed_by`, `stock_ledger.confirmed_at`.
-- [ ] T012 `BE/inventory/service/StockPostingService.java`: hai bước khóa rồi ghi theo research R3 (tạo dòng thiếu, khóa theo `sku_id` tăng dần, đặt `lock_timeout` 5 giây, lấy thời điểm sau khi khóa); bắt buộc chạy trong transaction có sẵn. Làm T005 xanh
-- [ ] T013 [P] Thêm `lockOperable(caller, warehouseId, roles)` vào `BE/warehouse/service/WarehouseAccessService.java` và truy vấn khóa chia sẻ, khóa ghi vào `BE/warehouse/repository/WarehouseRepository.java`: kiểm quyền trước, khóa, rồi kiểm kho đang hoạt động (research R8). Làm T006 xanh; `WarehouseAccessServiceTest` không phải sửa
-- [ ] T014 [P] Luật tầng filter trong `BE/security/SecurityConfig.java`: `POST`, `PATCH`, `DELETE` dưới `/api/stock-documents/**` chỉ cho `STAFF` (research R7). Ma trận quyền ở T020 kiểm luật này
+- [X] T012 `BE/inventory/service/StockPostingService.java`: hai bước khóa rồi ghi theo research R3 (tạo dòng thiếu, khóa theo `sku_id` tăng dần, đặt `lock_timeout` 5 giây, lấy thời điểm sau khi khóa); bắt buộc chạy trong transaction có sẵn. Làm T005 xanh
+- [X] T013 [P] Thêm `lockOperable(caller, warehouseId, roles)` (thay `requireOperable` để sẵn từ tính năng 2, chưa nơi nào dùng) vào `BE/warehouse/service/WarehouseAccessService.java` và truy vấn khóa chia sẻ, khóa ghi vào `BE/warehouse/repository/WarehouseRepository.java`: kiểm quyền trước, khóa, rồi kiểm kho đang hoạt động (research R8). Làm T006 xanh; `WarehouseAccessServiceTest` không phải sửa
+- [X] T014 [P] Luật tầng filter trong `BE/security/SecurityConfig.java`: `POST`, `PATCH`, `DELETE` dưới `/api/stock-documents/**` chỉ cho `STAFF` (research R7). Ma trận quyền ở T020 kiểm luật này
 
 **Checkpoint**: T003–T007 xanh; toàn bộ test tính năng 1, 2 vẫn xanh.
 

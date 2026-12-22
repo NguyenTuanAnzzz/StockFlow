@@ -2,7 +2,7 @@ package com.stockflow.common.error;
 
 import org.springframework.http.HttpStatus;
 
-/** Mọi mã lỗi trả về client (contracts/auth-api.md, contracts/warehouse-catalog-api.md). */
+/** Mọi mã lỗi trả về client (auth-api.md, warehouse-catalog-api.md, stock-documents-api.md). */
 public enum ErrorCode {
 
     VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "Dữ liệu gửi lên không hợp lệ"),
@@ -27,6 +27,7 @@ public enum ErrorCode {
     PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy sản phẩm"),
     SKU_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy SKU"),
     SUPPLIER_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy nhà cung cấp"),
+    DOCUMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy phiếu"),
 
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Thao tác này không được hỗ trợ"),
 
@@ -38,6 +39,14 @@ public enum ErrorCode {
     SKU_IN_USE(HttpStatus.CONFLICT, "SKU đã có trên chứng từ, không thể đổi mã, đơn vị tính hoặc xóa"),
     PRODUCT_HAS_SKUS(HttpStatus.CONFLICT, "Sản phẩm còn SKU, hãy xóa SKU trước"),
     STALE_DATA(HttpStatus.CONFLICT, "Dữ liệu đã được người khác thay đổi, hãy tải lại"),
+    DOCUMENT_NOT_DRAFT(HttpStatus.CONFLICT, "Phiếu không còn là nháp nên không thay đổi được"),
+    DOCUMENT_EMPTY(HttpStatus.CONFLICT, "Phiếu chưa có dòng hàng nào"),
+    CATALOG_INACTIVE(HttpStatus.CONFLICT, "Phiếu có SKU, sản phẩm hoặc nhà cung cấp đã ngừng sử dụng"),
+    INSUFFICIENT_STOCK(HttpStatus.CONFLICT, "Không đủ hàng để xuất"),
+    OPENING_NOT_FIRST(HttpStatus.CONFLICT, "SKU đã có biến động ở kho này, không nhập tồn ban đầu được nữa"),
+    COMPENSATION_NOT_ALLOWED(HttpStatus.CONFLICT, "Không tạo được phiếu bù cho phiếu này"),
+    COMPENSATION_EXCEEDED(HttpStatus.CONFLICT, "Tổng số lượng bù vượt số lượng trên phiếu gốc"),
+    RESOURCE_BUSY(HttpStatus.CONFLICT, "Người khác đang xử lý cùng dữ liệu, vui lòng thử lại"),
 
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Có lỗi xảy ra, vui lòng thử lại");
 

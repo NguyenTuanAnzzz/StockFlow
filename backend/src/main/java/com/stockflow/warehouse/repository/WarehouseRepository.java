@@ -1,10 +1,13 @@
 package com.stockflow.warehouse.repository;
 
 import com.stockflow.warehouse.domain.Warehouse;
+import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -12,6 +15,16 @@ public interface WarehouseRepository extends JpaRepository<Warehouse, Long>, Jpa
 
     /** @param normalizedCode mã đã trim và viết hoa */
     boolean existsByCode(String normalizedCode);
+
+    /** Nhiều người giữ được cùng lúc, nhưng kho không đổi trạng thái được cho tới khi họ xong (tính năng 3, R8). */
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("select w from Warehouse w where w.id = :id")
+    Optional<Warehouse> lockForShare(@Param("id") Long id);
+
+    /** Đợi mọi người đang giữ khóa chia sẻ xong rồi mới đổi kho (tính năng 3, R8). */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select w from Warehouse w where w.id = :id")
+    Optional<Warehouse> lockForUpdate(@Param("id") Long id);
 
     /** Số người được phân ở mỗi kho, một truy vấn cho cả trang. Mỗi dòng: [warehouse_id, count]. */
     @Query(value = """

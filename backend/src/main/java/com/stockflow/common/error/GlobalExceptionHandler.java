@@ -1,5 +1,6 @@
 package com.stockflow.common.error;
 
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
@@ -9,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -54,12 +56,22 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<ErrorResponse> handleUnreadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
         if (ex.getCause() instanceof MismatchedInputException mismatch && !mismatch.getPath().isEmpty()) {
-            String field = mismatch.getPath().get(mismatch.getPath().size() - 1).getFieldName();
-            if (field != null) {
-                return validationFailed(field, request);
-            }
+            return validationFailed(fieldPath(mismatch.getPath()), request);
         }
         return respond(ErrorCode.VALIDATION_FAILED, request);
+    }
+
+    /** Cùng cách viết với lỗi validate của Spring, ví dụ lines[2].quantity (tính năng 3, research R11). */
+    private static String fieldPath(List<JsonMappingException.Reference> path) {
+        StringBuilder field = new StringBuilder();
+        for (JsonMappingException.Reference step : path) {
+            if (step.getFieldName() == null) {
+                field.append('[').append(step.getIndex()).append(']');
+            } else {
+                field.append(field.isEmpty() ? "" : ".").append(step.getFieldName());
+            }
+        }
+        return field.toString();
     }
 
     /** Tham số trên URL sai kiểu, ví dụ ?role=OWNER. */
@@ -81,6 +93,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(OptimisticLockingFailureException.class)
     ResponseEntity<ErrorResponse> handleStale(HttpServletRequest request) {
         return respond(ErrorCode.STALE_DATA, request);
+    }
+
+    /** Đợi khóa quá lâu hoặc bị database hủy vì khóa chéo: chưa ghi gì, thử lại được (tính năng 3, research R4). */
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    ResponseEntity<ErrorResponse> handleBusy(HttpServletRequest request) {
+        return respond(ErrorCode.RESOURCE_BUSY, request);
     }
 
     /**

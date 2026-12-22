@@ -31,6 +31,9 @@ public class SecurityConfig {
     /** Đường dẫn danh mục (contracts/warehouse-catalog-api.md): ghi chỉ dành cho MANAGER. */
     static final String[] CATALOG_PATHS = {"/api/products/**", "/api/skus/**", "/api/suppliers/**"};
 
+    /** Phiếu nhập, xuất (contracts/stock-documents-api.md): ghi chỉ dành cho STAFF. */
+    static final String DOCUMENT_PATHS = "/api/stock-documents/**";
+
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, AuthErrorHandlers errorHandlers,
             JsonErrorWriter errorWriter, CookieProperties cookieProperties) throws Exception {
@@ -62,6 +65,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, CATALOG_PATHS).hasRole("MANAGER")
                         .requestMatchers(HttpMethod.PATCH, CATALOG_PATHS).hasRole("MANAGER")
                         .requestMatchers(HttpMethod.DELETE, CATALOG_PATHS).hasRole("MANAGER")
+                        // Phiếu: Admin và Quản lý kho chỉ xem (tính năng 3, FR-002)
+                        .requestMatchers(HttpMethod.POST, DOCUMENT_PATHS).hasRole("STAFF")
+                        .requestMatchers(HttpMethod.PATCH, DOCUMENT_PATHS).hasRole("STAFF")
+                        .requestMatchers(HttpMethod.DELETE, DOCUMENT_PATHS).hasRole("STAFF")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs
                         .bearerTokenResolver(bearerTokenResolver())
