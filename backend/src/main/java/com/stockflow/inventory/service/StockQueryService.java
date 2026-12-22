@@ -13,6 +13,7 @@ import com.stockflow.inventory.domain.Stock;
 import com.stockflow.inventory.dto.DocumentRef;
 import com.stockflow.inventory.dto.LedgerView;
 import com.stockflow.inventory.dto.StockView;
+import com.stockflow.inventory.dto.TransferLedgerRef;
 import com.stockflow.inventory.dto.WarehouseRef;
 import com.stockflow.inventory.repository.LedgerRow;
 import com.stockflow.inventory.repository.StockLedgerRepository;
@@ -123,8 +124,12 @@ public class StockQueryService {
     }
 
     private static LedgerView.Entry entry(LedgerRow row, Map<Long, UserRef> users) {
-        return new LedgerView.Entry(row.id(), row.change(), row.balanceAfter(),
-                new DocumentRef(row.documentId(), row.documentCode(), row.kind(), row.status()), row.reason(),
+        DocumentRef document = row.documentId() == null ? null
+                : new DocumentRef(row.documentId(), row.documentCode(), row.kind(), row.status());
+        TransferLedgerRef transfer = row.transferId() == null ? null
+                : new TransferLedgerRef(row.transferId(), row.transferCode(), row.leg(), new WarehouseRef(
+                        row.otherWarehouseId(), row.otherWarehouseCode(), row.otherWarehouseName()));
+        return new LedgerView.Entry(row.id(), row.change(), row.balanceAfter(), document, row.reason(), transfer,
                 UserRefLookup.pick(users, row.confirmedBy()), row.confirmedAt());
     }
 

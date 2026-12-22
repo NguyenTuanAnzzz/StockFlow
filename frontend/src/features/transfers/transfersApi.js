@@ -1,0 +1,45 @@
+import { api } from '../../shared/api/client.js';
+import { describeDocumentError } from '../../shared/api/documentsApi.js';
+
+// Gọi API phiếu chuyển (specs/004-warehouse-transfers/contracts/stock-transfers-api.md).
+
+export const TRANSFER_STATUS_LABELS = {
+  DRAFT: 'Nháp',
+  IN_TRANSIT: 'Đang chuyển',
+  RECEIVED: 'Đã nhận',
+  RETURNED: 'Đã trả về',
+  CANCELLED: 'Đã hủy',
+};
+
+const transferPath = (id) => `/api/stock-transfers/${encodeURIComponent(id)}`;
+
+export function listTransfers({ page = 0, size = 20 }, signal) {
+  const params = new URLSearchParams({ page: String(page), size: String(size) });
+  return api(`/api/stock-transfers?${params}`, { signal });
+}
+
+export function getTransfer(id, signal) {
+  return api(transferPath(id), { signal });
+}
+
+/** Mọi kho đang hoạt động, gồm cả kho người dùng không được phân; chỉ có mã và tên (FR-011). */
+export function listDestinations(signal) {
+  return api('/api/stock-transfers/destinations', { signal });
+}
+
+export function createTransfer(body) {
+  return api('/api/stock-transfers', { method: 'POST', body });
+}
+
+export function shipTransfer(id, version) {
+  return api(`${transferPath(id)}/ship`, { method: 'POST', body: { version } });
+}
+
+/** Cùng dạng kết quả với describeDocumentError; chỉ thêm mã lỗi riêng của phiếu chuyển. */
+export function describeTransferError(error) {
+  const described = describeDocumentError(error);
+  if (error?.code === 'WAREHOUSE_INACTIVE') {
+    return { ...described, message: 'Kho đến đã ngừng hoạt động nên không nhận hàng chuyển tới được.' };
+  }
+  return described;
+}

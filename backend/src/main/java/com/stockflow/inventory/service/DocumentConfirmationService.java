@@ -15,15 +15,11 @@ import com.stockflow.inventory.repository.StockLedgerRepository;
 import com.stockflow.inventory.service.StockPostingService.LockedStock;
 import com.stockflow.inventory.service.StockPostingService.Movement;
 import com.stockflow.inventory.service.StockPostingService.PostingResult;
-import com.stockflow.inventory.service.StockPostingService.Shortage;
 import com.stockflow.security.Caller;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -81,27 +77,11 @@ public class DocumentConfirmationService {
                         receiving ? line.getQuantity() : -line.getQuantity()))
                 .toList(), caller.id());
         if (!result.posted()) {
-            throw insufficientStock(lines, result.shortages());
+            throw StockShortages.toException(lines.stream().map(StockDocumentLine::getSku).toList(),
+                    result.shortages());
         }
         document.confirm(caller.id(), result.confirmedAt());
         return views.detail(documents.saveAndFlush(document));
-    }
-
-    /** Nêu mọi SKU thiếu cùng lúc, để Nhân viên sửa phiếu một lần là đủ (FR-018). */
-    private static ApiException insufficientStock(List<StockDocumentLine> lines, List<Shortage> shortages) {
-        Map<Long, Shortage> bySku = shortages.stream()
-                .collect(Collectors.toMap(Shortage::skuId, Function.identity()));
-        List<FieldError> errors = new ArrayList<>();
-        for (int i = 0; i < lines.size(); i++) {
-            Sku sku = lines.get(i).getSku();
-            Shortage shortage = bySku.get(sku.getId());
-            if (shortage != null) {
-                errors.add(new FieldError("lines[" + i + "].quantity", "%s: cần %d, còn %d"
-                        .formatted(sku.getCode(), shortage.required(), shortage.available())));
-            }
-        }
-        return ApiException.fieldErrors(ErrorCode.INSUFFICIENT_STOCK,
-                "Không đủ hàng để xuất " + errors.size() + " SKU", errors);
     }
 
     /** Chỉ đúng khi đã giữ khóa tồn kho: phiếu cùng SKU chạy song song đã ghi xong thẻ kho (FR-014a, research R6). */

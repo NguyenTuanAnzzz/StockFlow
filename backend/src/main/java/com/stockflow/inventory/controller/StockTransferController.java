@@ -1,0 +1,76 @@
+package com.stockflow.inventory.controller;
+
+import com.stockflow.common.api.PageResponse;
+import com.stockflow.inventory.dto.CreateTransferRequest;
+import com.stockflow.inventory.dto.TransferSummary;
+import com.stockflow.inventory.dto.TransferView;
+import com.stockflow.inventory.dto.VersionRequest;
+import com.stockflow.inventory.dto.WarehouseRef;
+import com.stockflow.inventory.service.TransferService;
+import com.stockflow.inventory.service.TransferShippingService;
+import com.stockflow.security.Caller;
+import jakarta.validation.Valid;
+import java.util.List;
+import java.util.function.Function;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * /api/stock-transfers (contracts/stock-transfers-api.md). Mọi vai trò đọc trong phạm vi hai đầu kho; ghi chỉ STAFF, chặn
+ * ở SecurityConfig, @PreAuthorize là lớp thứ hai.
+ */
+@RestController
+@RequestMapping("/api/stock-transfers")
+public class StockTransferController {
+
+    private final TransferService service;
+    private final TransferShippingService shipping;
+
+    public StockTransferController(TransferService service, TransferShippingService shipping) {
+        this.service = service;
+        this.shipping = shipping;
+    }
+
+    @GetMapping
+    public PageResponse<TransferSummary> list(@AuthenticationPrincipal Jwt jwt,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return PageResponse.of(service.list(Caller.from(jwt), page, size), Function.identity());
+    }
+
+    /** Các kho chọn làm kho đến được, gồm cả kho người gọi không được phân. */
+    @GetMapping("/destinations")
+    @PreAuthorize("hasRole('STAFF')")
+    public List<WarehouseRef> destinations() {
+        return service.destinations();
+    }
+
+    @GetMapping("/{id}")
+    public TransferView get(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        return service.get(Caller.from(jwt), id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('STAFF')")
+    public TransferView create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CreateTransferRequest request) {
+        return service.create(Caller.from(jwt), request);
+    }
+
+    @PostMapping("/{id}/ship")
+    @PreAuthorize("hasRole('STAFF')")
+    public TransferView ship(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+            @Valid @RequestBody VersionRequest request) {
+        return shipping.ship(Caller.from(jwt), id, request.version());
+    }
+}

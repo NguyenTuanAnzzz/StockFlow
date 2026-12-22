@@ -54,10 +54,16 @@ public interface StockLedgerRepository extends Repository<StockLedgerEntry, Long
      */
     @Query(value = """
             select new com.stockflow.inventory.repository.LedgerRow(e.id, e.change, e.balanceAfter,
-                    d.id, d.code, d.kind, d.status, d.reason, e.confirmedBy, e.confirmedAt)
+                    d.id, d.code, d.kind, d.status, d.reason,
+                    t.id, t.code, e.transferLeg, w.id, w.code, w.name, e.confirmedBy, e.confirmedAt)
             from StockLedgerEntry e
-            join StockDocumentLine l on l.id = e.documentLineId
-            join l.document d
+            left join StockDocumentLine l on l.id = e.documentLineId
+            left join l.document d
+            left join StockTransferLine tl on tl.id = e.transferLineId
+            left join tl.transfer t
+            left join Warehouse w on w.id = case
+                when e.transferLeg = com.stockflow.inventory.domain.TransferLeg.IN then t.fromWarehouse.id
+                else t.toWarehouse.id end
             where e.warehouseId = :warehouseId and e.skuId = :skuId
                 and e.confirmedAt >= :from and e.confirmedAt < :until
             order by e.id

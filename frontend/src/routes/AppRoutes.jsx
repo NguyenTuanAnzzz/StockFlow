@@ -14,6 +14,9 @@ import IssueListPage from '../features/issues/IssueListPage.jsx';
 import ReceiptCreatePage from '../features/receipts/ReceiptCreatePage.jsx';
 import ReceiptDetailPage from '../features/receipts/ReceiptDetailPage.jsx';
 import ReceiptListPage from '../features/receipts/ReceiptListPage.jsx';
+import TransferCreatePage from '../features/transfers/TransferCreatePage.jsx';
+import TransferDetailPage from '../features/transfers/TransferDetailPage.jsx';
+import TransferListPage from '../features/transfers/TransferListPage.jsx';
 import CreateUserPage from '../features/users/CreateUserPage.jsx';
 import UserDetailPage from '../features/users/UserDetailPage.jsx';
 import UserListPage from '../features/users/UserListPage.jsx';
@@ -90,6 +93,9 @@ export default function AppRoutes() {
       <Route path="/issues" element={signedIn(<IssueListPage />)} />
       <Route path="/issues/new" element={staffOnly(<IssueCreatePage />)} />
       <Route path="/issues/:id" element={signedIn(<IssueDetailPage />)} />
+      <Route path="/transfers" element={signedIn(<TransferListPage />)} />
+      <Route path="/transfers/new" element={staffOnly(<TransferCreatePage />)} />
+      <Route path="/transfers/:id" element={signedIn(<TransferDetailPage />)} />
       <Route path="/stock" element={signedIn(<StockPage />)} />
       <Route path="/stock/:warehouseId/:skuId" element={signedIn(<LedgerPage />)} />
       <Route path="/catalog/products" element={signedIn(<ProductListPage />)} />

@@ -80,43 +80,43 @@ phiếu ở đủ trạng thái.
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T013 [P] [US1] Test `BT/inventory/TransferCreateTest.java`, kèm lớp nền `BT/inventory/TransferTestBase.java` (mở rộng `InventoryTestBase`, tạo nhanh hai kho, người của từng kho, phiếu ở từng trạng thái, và dọn dữ liệu phiếu chuyển):
+- [X] T013 [P] [US1] Test `BT/inventory/TransferCreateTest.java`, kèm lớp nền `BT/inventory/TransferTestBase.java` (mở rộng `InventoryTestBase`, tạo nhanh hai kho, người của từng kho, phiếu ở từng trạng thái, và dọn dữ liệu phiếu chuyển):
   - **Tạo:** 201, `DRAFT`, số `CK-…`, tồn hai kho chưa đổi; không dòng vẫn lưu được; bỏ trống ngày thì là hôm nay theo giờ Việt Nam; `stockQuantity` đúng tồn ở kho đi (FR-001, FR-002, FR-004, FR-016).
   - **Validate:** kho đến trùng kho đi, không tồn tại; `quantity` là 0, 1.5, 1000001; SKU trùng, không tồn tại; 201 dòng; ngày mai; ghi chú 501 ký tự: đều 400 ở đúng trường (FR-032).
   - **Ngừng sử dụng:** kho đến ngừng → 409 `WAREHOUSE_INACTIVE` ở `toWarehouseId`; kho đi ngừng → 403; SKU, sản phẩm ngừng → `CATALOG_INACTIVE` (FR-015).
   - **Chọn kho đến:** `GET /api/stock-transfers/destinations` có kho không được phân, không có kho đã ngừng, mỗi phần tử chỉ có `id`, `code`, `name` (FR-011).
-- [ ] T014 [P] [US1] Test `BT/inventory/TransferShipTest.java`:
+- [X] T014 [P] [US1] Test `BT/inventory/TransferShipTest.java`:
   - **Xuất:** tồn 10 chuyển 4 → kho đi 6, thẻ kho -4 chiều `OUT`, kho đến không đổi; `shippedBy`, `shippedAt` đúng (FR-006, FR-013, FR-024).
   - **Từ chối, phiếu vẫn nháp:** thiếu 2 trong 3 SKU → `INSUFFICIENT_STOCK` nêu đủ 2 SKU với số cần và số còn, không SKU nào bị trừ; phiếu rỗng → `DOCUMENT_EMPTY`; `version` cũ → `STALE_DATA`; kho đến, SKU ngừng sau khi tạo (FR-014, FR-015, FR-026).
   - **Đã xuất:** xuất lại → `DOCUMENT_NOT_DRAFT`, `message` có tên người xuất (FR-005, FR-022).
   - **Lỗi giữa chừng:** làm hỏng bước ghi thẻ kho → tồn, thẻ kho, phiếu không đổi (FR-022).
-- [ ] T015 [P] [US1] Test chạy song song `BT/inventory/TransferShipConcurrencyTest.java`: một phiếu xuất hai lần cùng lúc → chỉ trừ một lần; 50 phiếu gồm phiếu xuất và phiếu chuyển tranh 10 cái, lặp 20 lần → luôn đúng 10 phiếu được, tồn bằng 0 (SC-004); hai phiếu ngược chiều cùng các SKU, lặp nhiều lần → đều hoàn tất, không khóa chéo; xuất cùng lúc với cho kho đến ngừng → không bao giờ có phiếu đang chuyển tới kho đã ngừng (spec, Edge Cases)
-- [ ] T016 [P] [US1] Test phạm vi `BT/inventory/TransferScopeTest.java`, dạng bảng theo vai trò × đầu kho × trạng thái, để story sau thêm thao tác:
+- [X] T015 [P] [US1] Test chạy song song `BT/inventory/TransferShipConcurrencyTest.java`: một phiếu xuất hai lần cùng lúc → chỉ trừ một lần; 50 phiếu gồm phiếu xuất và phiếu chuyển tranh 10 cái, lặp 20 lần → luôn đúng 10 phiếu được, tồn bằng 0 (SC-004); hai phiếu ngược chiều cùng các SKU, lặp nhiều lần → đều hoàn tất, không khóa chéo; xuất cùng lúc với cho kho đến ngừng → không bao giờ có phiếu đang chuyển tới kho đã ngừng (spec, Edge Cases)
+- [X] T016 [P] [US1] Test phạm vi `BT/inventory/TransferScopeTest.java`, dạng bảng theo vai trò × đầu kho × trạng thái, để story sau thêm thao tác:
   - người của kho đến đọc phiếu nháp, người ngoài hai kho đọc phiếu bất kỳ, và phiếu không tồn tại → 403 với **body giống hệt nhau** (bỏ qua `timestamp`, `path`); Admin với phiếu không tồn tại → 404 (FR-009, FR-010);
   - người chỉ thuộc kho đến không lập, không xuất được phiếu của kho đi; danh sách chỉ có phiếu được xem; bị gỡ khỏi kho → 403 ngay (FR-007, SC-005);
   - xem được phiếu không mở thêm quyền xem tồn, thẻ kho của kho đầu kia (FR-012).
-- [ ] T017 [P] [US1] Test `BT/inventory/TransferClosingAndUsageTest.java`:
+- [X] T017 [P] [US1] Test `BT/inventory/TransferClosingAndUsageTest.java`:
   - **Đóng kho:** kho đi của phiếu nháp, kho đi và kho đến của phiếu đang chuyển → 409 `WAREHOUSE_NOT_EMPTY` nêu đúng lý do; kho đến của phiếu nháp vẫn đóng được (FR-030).
   - **SKU đã dùng:** SKU có trên phiếu chuyển nháp → `used=true`, không đổi mã, không xóa được (FR-031).
-- [ ] T018 [P] [US1] Test `BT/inventory/TransferLedgerTest.java`: thẻ kho ở kho đi có dòng `transfer` với `leg` là `OUT`, đúng số phiếu và kho đầu kia, `document` và `reason` là null; dòng của phiếu nhập, xuất có `transfer` là null và không đổi gì khác; tổng số dòng, tồn đầu và cuối kỳ đúng khi trộn hai loại (FR-025, research R10)
-- [ ] T019 [P] [US1] Thêm dòng vào `BT/security/PermissionMatrixTest.java` cho `GET`, `POST /api/stock-transfers`, `GET /api/stock-transfers/{id}`, `GET /api/stock-transfers/destinations`, `POST /api/stock-transfers/{id}/ship`: khách 401; ghi và `destinations` thì ADMIN, MANAGER 403 kể cả khi body rỗng (FR-008)
+- [X] T018 [P] [US1] Test `BT/inventory/TransferLedgerTest.java`: thẻ kho ở kho đi có dòng `transfer` với `leg` là `OUT`, đúng số phiếu và kho đầu kia, `document` và `reason` là null; dòng của phiếu nhập, xuất có `transfer` là null và không đổi gì khác; tổng số dòng, tồn đầu và cuối kỳ đúng khi trộn hai loại (FR-025, research R10)
+- [X] T019 [P] [US1] Thêm dòng vào `BT/security/PermissionMatrixTest.java` cho `GET`, `POST /api/stock-transfers`, `GET /api/stock-transfers/{id}`, `GET /api/stock-transfers/destinations`, `POST /api/stock-transfers/{id}/ship`: khách 401; ghi và `destinations` thì ADMIN, MANAGER 403 kể cả khi body rỗng (FR-008)
 
 ### Implementation for User Story 1
 
-- [ ] T020 [P] [US1] DTO trong `BE/inventory/dto/`: `CreateTransferRequest`, `TransferSummary`, `TransferView`, `TransferLineView`, `TransferLedgerRef`; thêm trường `transfer` vào `LedgerView.Entry`, theo contract. Dòng hàng dùng lại `DocumentLineRequest`. Validate theo data-model.md `stock_transfer.note`, `stock_transfer.document_date`, `stock_transfer_line.quantity`
-- [ ] T021 [US1] `BE/inventory/service/TransferAccess.java` (xem, thao tác theo từng đầu kho, khóa phiếu, câu báo lỗi có tên người đã xử lý) và `BE/inventory/service/TransferViews.java` (tính `canShip`, `canReceive`, `canReturn`, `stockQuantity` chỉ khi nháp), theo research R6
-- [ ] T022 [US1] `BE/inventory/service/TransferService.java`: tạo phiếu (khóa hai kho, kiểm quy tắc lưu, cấp số `CK-…`), chi tiết, danh sách cơ bản mới nhất trước lọc phạm vi trong câu truy vấn, danh sách kho đến; không N+1
-- [ ] T023 [US1] `BE/inventory/service/TransferShippingService.java`: đúng thứ tự khóa và kiểm của cột "Xác nhận xuất" ở research R3. Tồn kho chỉ ghi qua `StockPostingService`
-- [ ] T024 [US1] Thẻ kho: đổi truy vấn trong `BE/inventory/repository/StockLedgerRepository.java` sang left join hai loại phiếu, `BE/inventory/repository/LedgerRow.java` và `BE/inventory/service/StockQueryService.java` trả trường `transfer`. Làm T018 xanh; `LedgerApiTest` không sửa và vẫn xanh, kể cả phần hiệu năng
-- [ ] T025 [P] [US1] Bean `BE/inventory/service/TransferWarehouseClosingCheck.java` và `BE/inventory/service/TransferSkuUsageCheck.java` (research R8). Làm T017 xanh
-- [ ] T026 [US1] Controller `BE/inventory/controller/StockTransferController.java` với 5 endpoint ở T019. Làm T013–T016, T019 xanh
-- [ ] T027 [P] [US1] Frontend `FE/features/transfers/transfersApi.js`: gọi các endpoint phiếu chuyển, nhãn tiếng Việt của trạng thái, và đổi mã lỗi thành câu tiếng Việt, dùng lại `describeDocumentError` cho mã lỗi chung
-- [ ] T028 [US1] Frontend trong `FE/features/transfers/`:
+- [X] T020 [P] [US1] DTO trong `BE/inventory/dto/`: `CreateTransferRequest`, `TransferSummary`, `TransferView`, `TransferLineView`, `TransferLedgerRef`; thêm trường `transfer` vào `LedgerView.Entry`, theo contract. Dòng hàng dùng lại `DocumentLineRequest`. Validate theo data-model.md `stock_transfer.note`, `stock_transfer.document_date`, `stock_transfer_line.quantity`
+- [X] T021 [US1] `BE/inventory/service/TransferAccess.java` (xem, thao tác theo từng đầu kho, khóa phiếu, câu báo lỗi có tên người đã xử lý) và `BE/inventory/service/TransferViews.java` (tính `canShip`, `canReceive`, `canReturn`, `stockQuantity` chỉ khi nháp), theo research R6
+- [X] T022 [US1] `BE/inventory/service/TransferService.java`: tạo phiếu (khóa hai kho, kiểm quy tắc lưu, cấp số `CK-…`), chi tiết, danh sách cơ bản mới nhất trước lọc phạm vi trong câu truy vấn, danh sách kho đến; không N+1
+- [X] T023 [US1] `BE/inventory/service/TransferShippingService.java`: đúng thứ tự khóa và kiểm của cột "Xác nhận xuất" ở research R3. Tồn kho chỉ ghi qua `StockPostingService`
+- [X] T024 [US1] Thẻ kho: đổi truy vấn trong `BE/inventory/repository/StockLedgerRepository.java` sang left join hai loại phiếu, `BE/inventory/repository/LedgerRow.java` và `BE/inventory/service/StockQueryService.java` trả trường `transfer`. Làm T018 xanh; `LedgerApiTest` không sửa và vẫn xanh, kể cả phần hiệu năng
+- [X] T025 [P] [US1] Bean `BE/inventory/service/TransferWarehouseClosingCheck.java` và `BE/inventory/service/TransferSkuUsageCheck.java` (research R8). Làm T017 xanh
+- [X] T026 [US1] Controller `BE/inventory/controller/StockTransferController.java` với 5 endpoint ở T019. Làm T013–T016, T019 xanh
+- [X] T027 [P] [US1] Frontend `FE/features/transfers/transfersApi.js`: gọi các endpoint phiếu chuyển, nhãn tiếng Việt của trạng thái, và đổi mã lỗi thành câu tiếng Việt, dùng lại `describeDocumentError` cho mã lỗi chung
+- [X] T028 [US1] Frontend trong `FE/features/transfers/`:
   - `TransferListPage.jsx`: bảng phiếu chia trang, có kho đi, kho đến, trạng thái, giờ xuất;
   - `TransferCreatePage.jsx`: chọn kho đi (kho được phân), kho đến (mọi kho trừ kho đi), dòng hàng bằng `LineEditor` với cột tồn ở kho đi (FR-016);
   - `TransferDetailPage.jsx`: thông tin phiếu, người và thời điểm từng bước, nút "Xác nhận xuất" khi `canShip`, có hỏi lại (FR-021), khóa nút khi đang gửi, `STALE_DATA` có nút "Tải lại".
-- [ ] T029 [US1] Thêm route `/transfers`, `/transfers/new` (chỉ STAFF), `/transfers/:id` trong `FE/routes/AppRoutes.jsx` và mục menu "Chuyển kho" trong `FE/shared/components/AppLayout.jsx`
-- [ ] T030 [US1] `FE/features/inventory/LedgerPage.jsx`: dòng từ phiếu chuyển ghi "Chuyển đi", "Chuyển đến" hoặc "Hàng trả về" kèm kho đầu kia, số phiếu liên kết tới `/transfers/:id` (FR-025)
+- [X] T029 [US1] Thêm route `/transfers`, `/transfers/new` (chỉ STAFF), `/transfers/:id` trong `FE/routes/AppRoutes.jsx` và mục menu "Chuyển kho" trong `FE/shared/components/AppLayout.jsx`
+- [X] T030 [US1] `FE/features/inventory/LedgerPage.jsx`: dòng từ phiếu chuyển ghi "Chuyển đi", "Chuyển đến" hoặc "Hàng trả về" kèm kho đầu kia, số phiếu liên kết tới `/transfers/:id` (FR-025)
 
 **Checkpoint**: lập phiếu và xuất đi chạy từ đầu tới cuối; mọi test của phase xanh.
 

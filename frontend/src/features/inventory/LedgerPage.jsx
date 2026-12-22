@@ -18,6 +18,12 @@ import './inventory.css';
 const PAGE_SIZE = 20;
 const RECENT_DAYS = 30;
 
+const TRANSFER_LEG_TEXT = {
+  OUT: (warehouse) => `Chuyển đi, tới ${warehouse}`,
+  IN: (warehouse) => `Chuyển đến, từ ${warehouse}`,
+  RETURN: (warehouse) => `Hàng trả về, không giao được tới ${warehouse}`,
+};
+
 /** Lùi n ngày, tính trên ngày thuần nên không lệch múi giờ. */
 function daysBefore(day, n) {
   const date = new Date(`${day}T00:00:00Z`);
@@ -208,13 +214,7 @@ export default function LedgerPage() {
                   {rows.map((entry) => (
                     <tr key={entry.id}>
                       <td>
-                        <Link
-                          className="row-link nowrap"
-                          to={documentPagePath(entry.document)}
-                        >
-                          {entry.document.code}
-                        </Link>
-                        <span className="cell-sub">{REASON_LABELS[entry.reason] ?? entry.reason}</span>
+                        <EntrySource entry={entry} />
                       </td>
                       <td>
                         {formatDateTime(entry.confirmedAt)}
@@ -257,6 +257,23 @@ export default function LedgerPage() {
         </div>
       )}
     </AppLayout>
+  );
+}
+
+/** Phiếu sinh ra dòng thẻ kho: phiếu nhập, xuất kèm lý do, hoặc phiếu chuyển kèm kho ở đầu kia (FR-025 tính năng 4). */
+function EntrySource({ entry }) {
+  const { transfer, document } = entry;
+  return (
+    <>
+      <Link className="row-link nowrap" to={transfer ? `/transfers/${transfer.id}` : documentPagePath(document)}>
+        {(transfer ?? document).code}
+      </Link>
+      <span className="cell-sub">
+        {transfer
+          ? TRANSFER_LEG_TEXT[transfer.leg](transfer.otherWarehouse.name)
+          : (REASON_LABELS[entry.reason] ?? entry.reason)}
+      </span>
+    </>
   );
 }
 

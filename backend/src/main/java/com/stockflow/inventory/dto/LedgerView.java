@@ -22,8 +22,12 @@ public record LedgerView(WarehouseRef warehouse, SkuRef sku, long currentQuantit
         }
     }
 
-    /** @param change dương là nhập, âm là xuất */
+    /**
+     * Mỗi dòng đến từ một phiếu: hoặc document cùng reason, hoặc transfer; phần kia là null.
+     *
+     * @param change dương là nhập, âm là xuất
+     */
     public record Entry(Long id, int change, long balanceAfter, DocumentRef document, DocumentReason reason,
-            UserRef confirmedBy, Instant confirmedAt) {
+            TransferLedgerRef transfer, UserRef confirmedBy, Instant confirmedAt) {
     }
 }

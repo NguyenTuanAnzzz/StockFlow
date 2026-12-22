@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.stockflow.support.IntegrationTestBase;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -44,6 +45,7 @@ class PermissionMatrixTest extends IntegrationTestBase {
     private long supplierId;
     /** Dùng chung cho mọi dòng của bảng, vì không dòng nào làm đổi phiếu. */
     private static Long documentId;
+    private static Long transferId;
 
     @BeforeEach
     void users() {
@@ -59,6 +61,14 @@ class PermissionMatrixTest extends IntegrationTestBase {
                     values (?, 'RECEIPT', 'OPENING', ?, current_date, ?, now(), ?, now()) returning id
                     """, Long.class, "T" + System.nanoTime(), createWarehouse("MXD"), staffId, staffId);
         }
+        if (transferId == null) {
+            transferId = jdbc.queryForObject("""
+                    insert into stock_transfer (code, from_warehouse_id, to_warehouse_id, document_date,
+                            created_by, created_at, updated_by, updated_at)
+                    values (?, ?, ?, current_date, ?, now(), ?, now()) returning id
+                    """, Long.class, "T" + System.nanoTime(), createWarehouse("MXD"), createWarehouse("MXD"), staffId,
+                    staffId);
+        }
         productId = insertProduct("Sản phẩm ma trận");
         emptyProductId = insertProduct("Sản phẩm chưa có SKU");
         skuId = jdbc.queryForObject("""
@@ -73,6 +83,13 @@ class PermissionMatrixTest extends IntegrationTestBase {
                 insert into warehouse (code, name, address, created_by, created_at, updated_by, updated_at)
                 values (?, 'Kho ma trận', 'Địa chỉ', ?, now(), ?, now()) returning id
                 """, Long.class, code.substring(0, Math.min(code.length(), 20)), adminId(), adminId());
+    }
+
+    /** Mỗi dòng ma trận tạo một kho; để lại thì các lớp test đọc danh sách kho theo trang sẽ không thấy kho của mình. */
+    @AfterEach
+    void removeWarehouse() {
+        jdbc.update("delete from warehouse_assignment where warehouse_id = ?", warehouseId);
+        jdbc.update("delete from warehouse where id = ?", warehouseId);
     }
 
     private long insertProduct(String name) {
@@ -173,6 +190,16 @@ class PermissionMatrixTest extends IntegrationTestBase {
                 row(HttpMethod.POST, "/api/stock-documents/{document}/cancel", "{}",
                         UNAUTHENTICATED, FORBIDDEN, FORBIDDEN, BAD_REQUEST),
                 row(HttpMethod.DELETE, "/api/stock-documents/{document}", null,
+                        UNAUTHENTICATED, FORBIDDEN, FORBIDDEN, BAD_REQUEST),
+                // Tính năng 4, US1 (T019): mọi vai trò xem phiếu chuyển trong phạm vi kho, chỉ STAFF ghi và chọn kho đến
+                // (FR-008, FR-011; người được phân: TransferScopeTest)
+                row(HttpMethod.GET, "/api/stock-transfers", null, UNAUTHENTICATED, OK, OK, OK),
+                row(HttpMethod.GET, "/api/stock-transfers/{transfer}", null,
+                        UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN),
+                row(HttpMethod.GET, "/api/stock-transfers/destinations", null,
+                        UNAUTHENTICATED, FORBIDDEN, FORBIDDEN, OK),
+                row(HttpMethod.POST, "/api/stock-transfers", "{}", UNAUTHENTICATED, FORBIDDEN, FORBIDDEN, BAD_REQUEST),
+                row(HttpMethod.POST, "/api/stock-transfers/{transfer}/ship", "{}",
                         UNAUTHENTICATED, FORBIDDEN, FORBIDDEN, BAD_REQUEST));
     }
 
@@ -203,7 +230,8 @@ class PermissionMatrixTest extends IntegrationTestBase {
                 .replace("{emptyProduct}", String.valueOf(emptyProductId))
                 .replace("{sku}", String.valueOf(skuId))
                 .replace("{supplier}", String.valueOf(supplierId))
-                .replace("{document}", String.valueOf(documentId)));
+                .replace("{document}", String.valueOf(documentId))
+                .replace("{transfer}", String.valueOf(transferId)));
         if (body != null) {
             req.contentType(MediaType.APPLICATION_JSON).content(body.replace("{newCode}", uniqueSkuCode()));
         }
