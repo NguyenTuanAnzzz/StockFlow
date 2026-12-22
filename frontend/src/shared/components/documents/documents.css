@@ -155,6 +155,18 @@
   margin-top: var(--space-2);
 }
 
+/* Nhắc chứ không phải lỗi: chữ đậm màu thường, để màu đỏ chỉ dành cho chỗ phải sửa */
+.line-warning {
+  margin: var(--space-2) 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Màn hẹp không đủ chỗ cho 4 cột, nên tồn hiện tại chuyển xuống dưới tên hàng */
+.line-stock-inline {
+  display: none;
+}
+
 .line-quantity {
   flex-direction: row;
   align-items: center;
@@ -174,6 +186,14 @@
   .line-table th,
   .line-table td {
     padding: var(--space-3) var(--space-2);
+  }
+
+  .line-stock-column {
+    display: none;
+  }
+
+  .line-stock-inline {
+    display: block;
   }
 
   .line-quantity {

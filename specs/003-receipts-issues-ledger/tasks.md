@@ -170,15 +170,15 @@ Thứ tự phase theo phụ thuộc, khác số thứ tự story ở một chỗ
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T036 [P] [US2] Test `BT/inventory/IssueApiTest.java`: số `PX-…`; đủ 4 lý do; `OTHER` thiếu ghi chú → 400 ở `note` (FR-016, FR-017); gửi `supplierId` hoặc lý do của phiếu nhập → 400; lưu nháp với số lớn hơn tồn được phép; `stockQuantity` trong chi tiết đúng (FR-019)
-- [ ] T037 [P] [US2] Test `BT/inventory/IssueConfirmTest.java`: tồn 10 xuất 4 → 6, thẻ kho -4; thiếu 2 trong 3 SKU → `INSUFFICIENT_STOCK` nêu đủ 2 SKU với số cần và số còn, không SKU nào bị trừ; SKU chưa từng có tồn → còn 0; phiếu nháp lúc tạo đủ, lúc xác nhận thiếu → từ chối, vẫn là nháp (FR-018, FR-020, FR-022)
-- [ ] T038 [P] [US2] Test chạy song song `BT/inventory/IssueConcurrencyTest.java`: còn 1 cái, hai phiếu cùng lúc → đúng một phiếu được; 50 phiếu tranh 10 cái, lặp 20 lần → luôn đúng 10 phiếu được, tồn bằng 0 (SC-002); một phiếu xác nhận hai lần cùng lúc → chỉ trừ một lần; nhập và xuất cùng SKU cùng lúc → tổng thẻ kho bằng tồn
+- [X] T036 [P] [US2] Test `BT/inventory/IssueApiTest.java`: số `PX-…`; đủ 4 lý do; `OTHER` thiếu ghi chú → 400 ở `note` (FR-016, FR-017); gửi `supplierId` hoặc lý do của phiếu nhập → 400; lưu nháp với số lớn hơn tồn được phép; `stockQuantity` trong chi tiết đúng (FR-019)
+- [X] T037 [P] [US2] Test `BT/inventory/IssueConfirmTest.java`: tồn 10 xuất 4 → 6, thẻ kho -4; thiếu 2 trong 3 SKU → `INSUFFICIENT_STOCK` nêu đủ 2 SKU với số cần và số còn, không SKU nào bị trừ; SKU chưa từng có tồn → còn 0; phiếu nháp lúc tạo đủ, lúc xác nhận thiếu → từ chối, vẫn là nháp (FR-018, FR-020, FR-022)
+- [X] T038 [P] [US2] Test chạy song song `BT/inventory/IssueConcurrencyTest.java`: còn 1 cái, hai phiếu cùng lúc → đúng một phiếu được; 50 phiếu tranh 10 cái, lặp 20 lần → luôn đúng 10 phiếu được, tồn bằng 0 (SC-002); một phiếu xác nhận hai lần cùng lúc → chỉ trừ một lần; nhập và xuất cùng SKU cùng lúc → tổng thẻ kho bằng tồn
 
 ### Implementation for User Story 2
 
-- [ ] T039 [US2] Bổ sung phiếu xuất vào `BE/inventory/service/StockDocumentService.java` (lý do, ghi chú bắt buộc, `stockQuantity`) và `BE/inventory/service/DocumentConfirmationService.java` (trừ tồn, `INSUFFICIENT_STOCK` theo dòng). Làm T036–T038 xanh
-- [ ] T040 [US2] Frontend `FE/features/issues/IssueListPage.jsx`, `IssueCreatePage.jsx`, `IssueDetailPage.jsx`, dùng lại `FE/shared/components/documents/`: chọn lý do; cột tồn hiện tại lấy từ `GET /api/stock`, tải lại khi đổi kho (FR-019); cảnh báo bằng chữ khi số xuất lớn hơn tồn nhưng vẫn lưu được; lỗi thiếu hàng hiện ở từng dòng
-- [ ] T041 [US2] Thêm route `/issues`, `/issues/new` (chỉ STAFF), `/issues/:id` trong `FE/routes/AppRoutes.jsx` và mục menu "Xuất kho" trong `FE/shared/components/AppLayout.jsx`
+- [X] T039 [US2] Bổ sung phiếu xuất vào `BE/inventory/service/StockDocumentService.java` (lý do, ghi chú bắt buộc, `stockQuantity`) và `BE/inventory/service/DocumentConfirmationService.java` (trừ tồn, `INSUFFICIENT_STOCK` theo dòng). Làm T036–T038 xanh
+- [X] T040 [US2] Frontend `FE/features/issues/IssueListPage.jsx`, `IssueCreatePage.jsx`, `IssueDetailPage.jsx`, dùng lại `FE/shared/components/documents/`: chọn lý do; cột tồn hiện tại lấy từ `GET /api/stock`, tải lại khi đổi kho (FR-019); cảnh báo bằng chữ khi số xuất lớn hơn tồn nhưng vẫn lưu được; lỗi thiếu hàng hiện ở từng dòng
+- [X] T041 [US2] Thêm route `/issues`, `/issues/new` (chỉ STAFF), `/issues/:id` trong `FE/routes/AppRoutes.jsx` và mục menu "Xuất kho" trong `FE/shared/components/AppLayout.jsx`
 
 **Checkpoint**: nhập, xuất, xem tồn chạy được; quickstart #7–#9 đạt.
 

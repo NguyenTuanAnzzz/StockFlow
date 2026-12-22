@@ -46,4 +46,7 @@ public interface StockDocumentRepository
 
     @Query(value = "select nextval('receipt_number_seq')", nativeQuery = true)
     long nextReceiptNumber();
+
+    @Query(value = "select nextval('issue_number_seq')", nativeQuery = true)
+    long nextIssueNumber();
 }

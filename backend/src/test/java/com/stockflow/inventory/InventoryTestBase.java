@@ -130,6 +130,16 @@ abstract class InventoryTestBase extends IntegrationTestBase {
         return body;
     }
 
+    @SafeVarargs
+    final Map<String, Object> issue(Map<String, Object>... lines) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("kind", "ISSUE");
+        body.put("reason", "CUSTOMER");
+        body.put("warehouseId", warehouse);
+        body.put("lines", List.of(lines));
+        return body;
+    }
+
     /** Body PATCH giữ nguyên mọi thứ của phiếu, chỉ thay dòng hàng. */
     @SafeVarargs
     final Map<String, Object> patch(JsonNode document, Map<String, Object>... lines) {

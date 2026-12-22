@@ -19,8 +19,17 @@ import './documents.css';
  * Chi tiết một phiếu. canEdit (Nhân viên kho) và phiếu còn nháp thì hiện form sửa kèm nút xác nhận, còn lại chỉ xem.
  * text: câu chữ riêng của phiếu nhập hoặc phiếu xuất, gồm backLabel, wrongKind, reasonLabel, linesTitle, confirmLabel,
  * confirmEffect(document), confirmed.
+ * showStock: form sửa có cột tồn hiện tại ở kho của phiếu (FR-019).
  */
-export default function DocumentDetail({ kind, basePath, canEdit, Fields, validateFields, text }) {
+export default function DocumentDetail({
+  kind,
+  basePath,
+  canEdit,
+  Fields,
+  validateFields,
+  showStock = false,
+  text,
+}) {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -111,6 +120,7 @@ export default function DocumentDetail({ kind, basePath, canEdit, Fields, valida
               document={document}
               Fields={Fields}
               validateFields={validateFields}
+              showStock={showStock}
               text={text}
               onChanged={(next, message) => {
                 setDocument(next);
@@ -129,7 +139,7 @@ export default function DocumentDetail({ kind, basePath, canEdit, Fields, valida
   );
 }
 
-function DraftEditor({ document, Fields, validateFields, text, onChanged, onReload }) {
+function DraftEditor({ document, Fields, validateFields, showStock, text, onChanged, onReload }) {
   const form = useDocumentForm(valuesOf(document), document.lines, validateFields);
   const [error, setError] = useState(null);
   const [savedNotice, setSavedNotice] = useState('');
@@ -230,6 +240,7 @@ function DraftEditor({ document, Fields, validateFields, text, onChanged, onRelo
       form={form}
       Fields={Fields}
       supplier={document.supplier}
+      stockWarehouseId={showStock ? String(document.warehouse.id) : undefined}
       linesTitle={text.linesTitle}
       busy={Boolean(busy)}
       onSubmit={() => exclusively(save)}

@@ -24,6 +24,11 @@ public enum DocumentReason {
         return kinds.contains(kind);
     }
 
+    /** "Lý do khác" không nói lên điều gì nếu thiếu ghi chú (FR-017). */
+    public boolean requiresNote() {
+        return this == OTHER;
+    }
+
     /** COMPENSATION chỉ do hệ thống đặt khi tạo phiếu bù (FR-025). */
     public boolean selectableByStaff() {
         return this != COMPENSATION;

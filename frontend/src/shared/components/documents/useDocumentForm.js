@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MAX_NOTE, MAX_QUANTITY } from '../../api/documentsApi.js';
+import { MAX_NOTE, MAX_QUANTITY, reasonNeedsNote } from '../../api/documentsApi.js';
 import { formatNumber, todayInVietnam } from './format.js';
 
 const QUANTITY_ERROR = `Số lượng là số nguyên từ 1 đến ${formatNumber(MAX_QUANTITY)}`;
@@ -25,7 +25,7 @@ export const valuesOf = (document) => ({
 
 /**
  * Nội dung đang nhập của một phiếu, dùng cho cả tạo và sửa.
- * validateFields: kiểm phần riêng của phiếu nhập hoặc phiếu xuất, trả về { tên ô: câu lỗi }.
+ * validateFields (có thể bỏ trống): kiểm phần riêng của loại phiếu, trả về { tên ô: câu lỗi }.
  */
 export function useDocumentForm(initialValues, initialLines, validateFields) {
   const [values, setValues] = useState(initialValues);
@@ -40,6 +40,8 @@ export function useDocumentForm(initialValues, initialLines, validateFields) {
     setErrors((prev) => {
       const next = { ...prev };
       Object.keys(patch).forEach((field) => delete next[field]);
+      // Đổi lý do có thể làm ghi chú hết bắt buộc
+      if ('reason' in patch) delete next.note;
       return next;
     });
   }
@@ -56,7 +58,8 @@ export function useDocumentForm(initialValues, initialLines, validateFields) {
   }
 
   function validate() {
-    const fieldErrors = { ...validateFields(values) };
+    const fieldErrors = { ...validateFields?.(values) };
+    if (reasonNeedsNote(values.reason) && !values.note.trim()) fieldErrors.note = 'Vui lòng ghi rõ lý do';
     if (!values.documentDate) fieldErrors.documentDate = 'Vui lòng chọn ngày';
     else if (values.documentDate > todayInVietnam()) fieldErrors.documentDate = 'Ngày trên phiếu không được ở tương lai';
     if (values.note.trim().length > MAX_NOTE) fieldErrors.note = `Ghi chú tối đa ${MAX_NOTE} ký tự`;

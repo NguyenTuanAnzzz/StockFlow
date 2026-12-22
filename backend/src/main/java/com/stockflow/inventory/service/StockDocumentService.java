@@ -102,18 +102,21 @@ public class StockDocumentService {
     public DocumentView create(Caller caller, CreateDocumentRequest request) {
         stock.limitLockWait();
         Warehouse warehouse = warehouseAccess.lockOperable(caller, request.warehouseId(), DocumentAccess.OPERATORS);
-        if (request.kind() != DocumentKind.RECEIPT) {
-            // Phiếu xuất tới ở US2 (T039)
-            throw ApiException.fieldError(ErrorCode.VALIDATION_FAILED, "kind", "Chưa hỗ trợ phiếu xuất");
-        }
         LocalDate date = request.documentDate() == null ? BusinessTime.today(clock) : request.documentDate();
         Content content = new Content(request.reason(), request.supplierId(), date, request.note(), request.lines());
 
-        StockDocument document = StockDocument.create("PN-%06d".formatted(documents.nextReceiptNumber()),
-                request.kind(), warehouse, null);
+        StockDocument document = StockDocument.create(nextCode(request.kind()), request.kind(), warehouse, null);
         apply(document, content);
         document.markCreated(caller.id(), BusinessTime.now(clock));
         return views.detail(documents.saveAndFlush(document));
+    }
+
+    /** Phiếu nhập và phiếu xuất đánh số riêng: PN-000001, PX-000001. */
+    private String nextCode(DocumentKind kind) {
+        return switch (kind) {
+            case RECEIPT -> "PN-%06d".formatted(documents.nextReceiptNumber());
+            case ISSUE -> "PX-%06d".formatted(documents.nextIssueNumber());
+        };
     }
 
     /** Lưu toàn bộ phần sửa được. updated_at luôn đổi, nên version tăng cả khi chỉ dòng hàng đổi (research R10). */
@@ -131,6 +134,9 @@ public class StockDocumentService {
         List<FieldError> errors = new ArrayList<>();
         if (!content.reason().selectableByStaff() || !content.reason().allowedFor(document.getKind())) {
             errors.add(new FieldError("reason", "Loại này không dùng được cho phiếu"));
+        }
+        if (content.reason().requiresNote() && content.note() == null) {
+            errors.add(new FieldError("note", "Vui lòng ghi rõ lý do"));
         }
         if (content.documentDate().isAfter(BusinessTime.today(clock))) {
             errors.add(new FieldError("documentDate", "Ngày trên phiếu không được ở tương lai"));

@@ -7,6 +7,9 @@ import SupplierDetailPage from '../features/catalog/SupplierDetailPage.jsx';
 import SupplierListPage from '../features/catalog/SupplierListPage.jsx';
 import HomePage from '../features/home/HomePage.jsx';
 import StockPage from '../features/inventory/StockPage.jsx';
+import IssueCreatePage from '../features/issues/IssueCreatePage.jsx';
+import IssueDetailPage from '../features/issues/IssueDetailPage.jsx';
+import IssueListPage from '../features/issues/IssueListPage.jsx';
 import ReceiptCreatePage from '../features/receipts/ReceiptCreatePage.jsx';
 import ReceiptDetailPage from '../features/receipts/ReceiptDetailPage.jsx';
 import ReceiptListPage from '../features/receipts/ReceiptListPage.jsx';
@@ -83,6 +86,9 @@ export default function AppRoutes() {
       <Route path="/receipts" element={signedIn(<ReceiptListPage />)} />
       <Route path="/receipts/new" element={staffOnly(<ReceiptCreatePage />)} />
       <Route path="/receipts/:id" element={signedIn(<ReceiptDetailPage />)} />
+      <Route path="/issues" element={signedIn(<IssueListPage />)} />
+      <Route path="/issues/new" element={staffOnly(<IssueCreatePage />)} />
+      <Route path="/issues/:id" element={signedIn(<IssueDetailPage />)} />
       <Route path="/stock" element={signedIn(<StockPage />)} />
       <Route path="/catalog/products" element={signedIn(<ProductListPage />)} />
       <Route path="/catalog/products/:id" element={signedIn(<ProductDetailPage />)} />

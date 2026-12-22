@@ -22,6 +22,9 @@ export const MAX_LINES = 200;
 export const MAX_QUANTITY = 1_000_000;
 export const MAX_NOTE = 500;
 
+/** "Lý do khác" phải kèm ghi chú (FR-017). */
+export const reasonNeedsNote = (reason) => reason === 'OTHER';
+
 const documentPath = (id) => `/api/stock-documents/${encodeURIComponent(id)}`;
 
 export function listDocuments({ kind, page = 0, size = 20 }, signal) {

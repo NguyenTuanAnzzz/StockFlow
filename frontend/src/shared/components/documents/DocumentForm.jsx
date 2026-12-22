@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import TextField from '../TextField.jsx';
-import { MAX_NOTE } from '../../api/documentsApi.js';
+import { MAX_NOTE, reasonNeedsNote } from '../../api/documentsApi.js';
 import LineEditor from './LineEditor.jsx';
 import { todayInVietnam } from './format.js';
 import './documents.css';
@@ -9,8 +9,20 @@ import './documents.css';
  * Form của một phiếu, dùng cho cả tạo và sửa.
  * Fields: phần riêng của phiếu nhập hoặc phiếu xuất. extraFields: ô chỉ có khi tạo (chọn kho). actions: các nút cuối form.
  * feedback: lỗi hoặc kết quả, đặt sát các nút vì phiếu dài thì đầu trang đã trôi khỏi màn hình.
+ * stockWarehouseId: có thì hiện tồn hiện tại ở kho đó; chuỗi rỗng là chưa chọn kho; bỏ trống là không hiện.
  */
-export default function DocumentForm({ form, Fields, supplier, extraFields, linesTitle, busy, onSubmit, feedback, actions }) {
+export default function DocumentForm({
+  form,
+  Fields,
+  supplier,
+  extraFields,
+  linesTitle,
+  stockWarehouseId,
+  busy,
+  onSubmit,
+  feedback,
+  actions,
+}) {
   const formRef = useRef(null);
 
   // Ô đang khóa không nhận con trỏ được, nên chờ gửi xong
@@ -52,7 +64,11 @@ export default function DocumentForm({ form, Fields, supplier, extraFields, line
             <TextField
               id="document-note"
               label="Ghi chú"
-              hint={`Không bắt buộc, tối đa ${MAX_NOTE} ký tự.`}
+              hint={
+                reasonNeedsNote(form.values.reason)
+                  ? `Bắt buộc với "Lý do khác", tối đa ${MAX_NOTE} ký tự.`
+                  : `Không bắt buộc, tối đa ${MAX_NOTE} ký tự.`
+              }
               multiline
               rows={2}
               value={form.values.note}
@@ -68,7 +84,13 @@ export default function DocumentForm({ form, Fields, supplier, extraFields, line
         <h2 id="document-lines-title" className="panel__title">
           {linesTitle}
         </h2>
-        <LineEditor lines={form.lines} setLines={form.setLines} disabled={busy} />
+        <LineEditor
+          lines={form.lines}
+          setLines={form.setLines}
+          disabled={busy}
+          stockWarehouseId={stockWarehouseId}
+          stockRefreshKey={form.errorRound}
+        />
         {form.errors.lines && (
           <p className="field__error" role="alert">
             {form.errors.lines}
