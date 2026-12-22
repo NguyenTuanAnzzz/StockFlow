@@ -46,16 +46,19 @@ public interface StockTransferRepository
     List<Object[]> sumLines(@Param("ids") Collection<Long> transferIds);
 
     /**
-     * Ghi số thực nhận cho mọi dòng của phiếu trong một câu lệnh (research R5). Bỏ các entity đang giữ, vì chúng còn số cũ:
-     * nơi gọi phải đọc lại phiếu.
+     * Ghi số thực nhận và hao hụt cho mọi dòng của phiếu trong một câu lệnh (research R5). Bỏ các entity đang giữ, vì
+     * chúng còn số cũ: nơi gọi phải đọc lại phiếu.
      */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = """
-            update stock_transfer_line l set received_quantity = v.received_quantity
-            from unnest(cast(:lineIds as bigint[]), cast(:quantities as integer[])) as v(id, received_quantity)
+            update stock_transfer_line l
+            set received_quantity = v.received_quantity, loss_reason = v.loss_reason, loss_note = v.loss_note
+            from unnest(cast(:lineIds as bigint[]), cast(:quantities as integer[]), cast(:lossReasons as text[]),
+                        cast(:lossNotes as text[])) as v(id, received_quantity, loss_reason, loss_note)
             where l.id = v.id
             """, nativeQuery = true)
-    int writeReceived(@Param("lineIds") Long[] lineIds, @Param("quantities") Integer[] quantities);
+    int writeReceived(@Param("lineIds") Long[] lineIds, @Param("quantities") Integer[] quantities,
+            @Param("lossReasons") String[] lossReasons, @Param("lossNotes") String[] lossNotes);
 
     long countByFromWarehouseIdAndStatus(Long warehouseId, TransferStatus status);
 

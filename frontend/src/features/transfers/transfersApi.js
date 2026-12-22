@@ -35,7 +35,16 @@ export function shipTransfer(id, version) {
   return api(`${transferPath(id)}/ship`, { method: 'POST', body: { version } });
 }
 
-/** lines: [{ skuId, receivedQuantity }], đủ mọi SKU trên phiếu. */
+export const LOSS_REASON_LABELS = {
+  MISSING: 'Thất lạc',
+  DAMAGED: 'Hư hỏng',
+  SHORT_SHIPPED: 'Kho đi giao thiếu',
+  OTHER: 'Lý do khác',
+};
+
+export const MAX_LOSS_NOTE = 200;
+
+/** lines: [{ skuId, receivedQuantity, lossReason?, lossNote? }], đủ mọi SKU trên phiếu; lý do chỉ có ở dòng nhận thiếu. */
 export function receiveTransfer(id, lines) {
   return api(`${transferPath(id)}/receive`, { method: 'POST', body: { lines } });
 }

@@ -3,6 +3,7 @@ package com.stockflow.inventory.service;
 import com.stockflow.common.error.ApiException;
 import com.stockflow.common.error.ErrorCode;
 import com.stockflow.common.error.ErrorResponse.FieldError;
+import com.stockflow.inventory.domain.LossReason;
 import com.stockflow.inventory.domain.StockTransfer;
 import com.stockflow.inventory.domain.StockTransferLine;
 import com.stockflow.inventory.domain.TransferLeg;
@@ -40,7 +41,7 @@ public class TransferReceivingService {
         this.views = views;
     }
 
-    private record Received(Long lineId, Long skuId, int quantity) {
+    private record Received(Long lineId, Long skuId, int quantity, LossReason lossReason, String lossNote) {
     }
 
     @Transactional
@@ -55,9 +56,12 @@ public class TransferReceivingService {
         LockedStock locked = posting.lock(warehouseId, movements.stream().map(Movement::skuId).toList(), true);
         PostingResult result = posting.post(locked, movements, caller.id(), TransferLeg.IN);
 
-        // Trigger chỉ cho ghi số thực nhận khi phiếu còn Đang chuyển, nên phải ghi trước khi đổi trạng thái (research R5)
+        // Trigger chỉ cho ghi số thực nhận và hao hụt khi phiếu còn Đang chuyển, nên phải ghi trước khi đổi trạng thái (research R5)
         transfers.writeReceived(received.stream().map(Received::lineId).toArray(Long[]::new),
-                received.stream().map(Received::quantity).toArray(Integer[]::new));
+                received.stream().map(Received::quantity).toArray(Integer[]::new),
+                received.stream().map(line -> line.lossReason() == null ? null : line.lossReason().name())
+                        .toArray(String[]::new),
+                received.stream().map(Received::lossNote).toArray(String[]::new));
         StockTransfer written = transfers.findWithLinesById(id).orElseThrow();
         written.receive(caller.id(), result.confirmedAt());
         return views.detail(caller, transfers.saveAndFlush(written));
@@ -80,10 +84,10 @@ public class TransferReceivingService {
             if (quantity > line.getQuantity()) {
                 errors.add(new FieldError("lines[" + i + "].receivedQuantity",
                         "Số thực nhận không được lớn hơn số đã chuyển là " + line.getQuantity()));
-            } else if (quantity < line.getQuantity()) {
-                errors.add(new FieldError("lines[" + i + "].lossReason", "Nhận thiếu phải có lý do"));
+            } else {
+                checkLoss(i, quantity < line.getQuantity(), each, errors);
             }
-            received.add(new Received(line.getId(), each.skuId(), quantity));
+            received.add(new Received(line.getId(), each.skuId(), quantity, each.lossReason(), each.lossNote()));
         }
         if (!waiting.isEmpty()) {
             errors.add(new FieldError("lines", "Thiếu số thực nhận của " + String.join(", ",
@@ -93,5 +97,20 @@ public class TransferReceivingService {
             throw ApiException.fieldErrors(ErrorCode.VALIDATION_FAILED, "Số thực nhận chưa hợp lệ", errors);
         }
         return received;
+    }
+
+    /** Nhận thiếu phải có lý do, "Lý do khác" phải có ghi chú, nhận đủ thì không có cả hai (FR-018). */
+    private static void checkLoss(int index, boolean isShort, ReceiveTransferRequest.Line line,
+            List<FieldError> errors) {
+        String field = "lines[" + index + "].";
+        if (isShort && line.lossReason() == null) {
+            errors.add(new FieldError(field + "lossReason", "Nhận thiếu phải có lý do"));
+        } else if (isShort && line.lossReason() == LossReason.OTHER && line.lossNote() == null) {
+            errors.add(new FieldError(field + "lossNote", "Lý do khác phải kèm ghi chú"));
+        } else if (!isShort && line.lossReason() != null) {
+            errors.add(new FieldError(field + "lossReason", "Nhận đủ thì không ghi lý do hao hụt"));
+        } else if (!isShort && line.lossNote() != null) {
+            errors.add(new FieldError(field + "lossNote", "Nhận đủ thì không ghi chú hao hụt"));
+        }
     }
 }

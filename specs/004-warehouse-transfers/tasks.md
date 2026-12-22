@@ -156,7 +156,7 @@ phiếu ở đủ trạng thái.
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T035 [P] [US3] Test `BT/inventory/TransferLossTest.java`:
+- [X] T035 [P] [US3] Test `BT/inventory/TransferLossTest.java`:
   - **Nhận thiếu:** 20 nhận 18 `DAMAGED` → tồn +18, `lossQuantity` là 2, đúng lý do và ghi chú; đủ 4 lý do; phiếu trộn dòng đủ và dòng thiếu (FR-018, FR-023, FR-029).
   - **Nhận 0:** mọi dòng 0 → `RECEIVED`, kho đến không đổi, không sinh dòng tồn hay dòng thẻ kho; một dòng 0 trong phiếu nhiều dòng (FR-024).
   - **Validate:** thiếu không có lý do; `OTHER` thiếu ghi chú; ghi chú 201 ký tự; nhận đủ mà gửi lý do hoặc ghi chú; lý do lạ: đều 400 ở đúng dòng, phiếu vẫn đang chuyển (FR-018).
@@ -164,8 +164,8 @@ phiếu ở đủ trạng thái.
 
 ### Implementation for User Story 3
 
-- [ ] T036 [US3] Bổ sung lý do và ghi chú hao hụt vào `BE/inventory/dto/ReceiveTransferRequest.java`, `BE/inventory/service/TransferReceivingService.java` và `BE/inventory/service/TransferViews.java`, theo data-model.md `stock_transfer_line.loss_reason`, `stock_transfer_line.loss_note`. Làm T035 xanh
-- [ ] T037 [US3] Frontend: `FE/features/transfers/ReceiveForm.jsx` hiện ô lý do và ghi chú ở dòng nhận thiếu, hỏi lại nêu tổng hao hụt (FR-021); `TransferDetailPage.jsx` của phiếu đã nhận hiện số chuyển, thực nhận, hao hụt, lý do, ghi chú từng dòng (FR-029)
+- [X] T036 [US3] Bổ sung lý do và ghi chú hao hụt vào `BE/inventory/dto/ReceiveTransferRequest.java`, `BE/inventory/service/TransferReceivingService.java` và `BE/inventory/service/TransferViews.java`, theo data-model.md `stock_transfer_line.loss_reason`, `stock_transfer_line.loss_note`. Làm T035 xanh
+- [X] T037 [US3] Frontend: `FE/features/transfers/ReceiveForm.jsx` hiện ô lý do và ghi chú ở dòng nhận thiếu, hỏi lại nêu tổng hao hụt (FR-021); `TransferDetailPage.jsx` của phiếu đã nhận hiện số chuyển, thực nhận, hao hụt, lý do, ghi chú từng dòng (FR-029)
 
 **Checkpoint**: quickstart #11–#14 chạy được.
 

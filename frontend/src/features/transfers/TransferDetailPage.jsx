@@ -4,6 +4,7 @@ import AppLayout from '../../shared/components/AppLayout.jsx';
 import { SkuCell } from '../../shared/components/documents/LineEditor.jsx';
 import { formatDateTime, formatDay, formatNumber, personName } from '../../shared/components/documents/format.js';
 import '../../shared/components/documents/documents.css';
+import ReceivedLines from './ReceivedLines.jsx';
 import ReceiveForm from './ReceiveForm.jsx';
 import StepFailure from './StepFailure.jsx';
 import TransferStatus from './TransferStatus.jsx';
@@ -101,11 +102,13 @@ export default function TransferDetailPage() {
               onStart={() => setNotice('')}
               onReceived={(next) => {
                 setTransfer(next);
-                setNotice(`Đã nhận hàng. Tồn ở ${next.toWarehouse.name} đã tăng theo số thực nhận.`);
+                setNotice(receivedNotice(next));
                 window.scrollTo(0, 0);
               }}
               onReload={reload}
             />
+          ) : transfer.status === 'RECEIVED' ? (
+            <ReceivedLines transfer={transfer} />
           ) : (
             <Lines transfer={transfer} errors={failure?.lineErrors ?? {}} />
           )}
@@ -135,6 +138,14 @@ export default function TransferDetailPage() {
       )}
     </AppLayout>
   );
+}
+
+function receivedNotice({ lines, toWarehouse }) {
+  const stock = lines.some((line) => line.receivedQuantity > 0)
+    ? `Đã nhận hàng. Tồn ở ${toWarehouse.name} đã tăng theo số thực nhận.`
+    : `Đã xác nhận không nhận được hàng nào. Tồn ở ${toWarehouse.name} không đổi.`;
+  const lossTotal = lines.reduce((sum, line) => sum + line.lossQuantity, 0);
+  return lossTotal > 0 ? `${stock} Hao hụt tổng cộng ${formatNumber(lossTotal)}.` : stock;
 }
 
 function Facts({ transfer }) {

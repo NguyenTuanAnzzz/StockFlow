@@ -256,6 +256,42 @@
   width: 1%;
 }
 
+/* Nhận thiếu: ô lý do nằm ở hàng ngay dưới, bỏ đường kẻ giữa hai hàng để thấy là cùng một mặt hàng */
+.line-table .line-row--short td {
+  border-bottom: none;
+}
+
+.line-loss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3) var(--space-4);
+}
+
+.line-loss__amount {
+  flex: 1 0 100%;
+  margin: 0;
+  font-weight: 600;
+}
+
+.line-loss__reason {
+  flex: 0 1 220px;
+}
+
+.line-loss__note {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.line-loss__note input {
+  width: 100%;
+}
+
+.line-warning__note {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 599px) {
   .line-table th,
   .line-table td {
@@ -276,5 +312,9 @@
 
   .line-quantity input {
     width: 84px;
+  }
+
+  .line-loss__reason {
+    flex-basis: 100%;
   }
 }
