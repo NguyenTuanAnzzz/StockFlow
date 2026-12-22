@@ -5,9 +5,16 @@ import LineEditor from './LineEditor.jsx';
 import { todayInVietnam } from './format.js';
 import './documents.css';
 
+function noteHint(reason) {
+  if (reason === 'COMPENSATION') return `Bắt buộc. Ghi phiếu gốc sai ở đâu, tối đa ${MAX_NOTE} ký tự.`;
+  if (reasonNeedsNote(reason)) return `Bắt buộc với "Lý do khác", tối đa ${MAX_NOTE} ký tự.`;
+  return `Không bắt buộc, tối đa ${MAX_NOTE} ký tự.`;
+}
+
 /**
  * Form của một phiếu, dùng cho cả tạo và sửa.
- * Fields: phần riêng của phiếu nhập hoặc phiếu xuất. extraFields: ô chỉ có khi tạo (chọn kho). actions: các nút cuối form.
+ * Fields: phần riêng của phiếu nhập hoặc phiếu xuất, phiếu bù không có. extraFields: ô chỉ có khi tạo (chọn kho).
+ * lineEditor: bảng dòng hàng thay cho bảng chọn SKU tự do, dùng cho phiếu bù. actions: các nút cuối form.
  * feedback: lỗi hoặc kết quả, đặt sát các nút vì phiếu dài thì đầu trang đã trôi khỏi màn hình.
  * stockWarehouseId: có thì hiện tồn hiện tại ở kho đó; chuỗi rỗng là chưa chọn kho; bỏ trống là không hiện.
  */
@@ -16,7 +23,9 @@ export default function DocumentForm({
   Fields,
   supplier,
   extraFields,
+  infoTitle = 'Thông tin phiếu',
   linesTitle,
+  lineEditor,
   stockWarehouseId,
   busy,
   onSubmit,
@@ -39,17 +48,19 @@ export default function DocumentForm({
     <form ref={formRef} noValidate onSubmit={handleSubmit}>
       <section className="panel panel--wide" aria-labelledby="document-info-title">
         <h2 id="document-info-title" className="panel__title">
-          Thông tin phiếu
+          {infoTitle}
         </h2>
         <div className="document-fields">
           {extraFields}
-          <Fields
-            values={form.values}
-            errors={form.errors}
-            onChange={form.change}
-            currentSupplier={supplier}
-            disabled={busy}
-          />
+          {Fields && (
+            <Fields
+              values={form.values}
+              errors={form.errors}
+              onChange={form.change}
+              currentSupplier={supplier}
+              disabled={busy}
+            />
+          )}
           <TextField
             id="document-date"
             label="Ngày trên phiếu"
@@ -64,11 +75,7 @@ export default function DocumentForm({
             <TextField
               id="document-note"
               label="Ghi chú"
-              hint={
-                reasonNeedsNote(form.values.reason)
-                  ? `Bắt buộc với "Lý do khác", tối đa ${MAX_NOTE} ký tự.`
-                  : `Không bắt buộc, tối đa ${MAX_NOTE} ký tự.`
-              }
+              hint={noteHint(form.values.reason)}
               multiline
               rows={2}
               value={form.values.note}
@@ -84,13 +91,15 @@ export default function DocumentForm({
         <h2 id="document-lines-title" className="panel__title">
           {linesTitle}
         </h2>
-        <LineEditor
-          lines={form.lines}
-          setLines={form.setLines}
-          disabled={busy}
-          stockWarehouseId={stockWarehouseId}
-          stockRefreshKey={form.errorRound}
-        />
+        {lineEditor ?? (
+          <LineEditor
+            lines={form.lines}
+            setLines={form.setLines}
+            disabled={busy}
+            stockWarehouseId={stockWarehouseId}
+            stockRefreshKey={form.errorRound}
+          />
+        )}
         {form.errors.lines && (
           <p className="field__error" role="alert">
             {form.errors.lines}

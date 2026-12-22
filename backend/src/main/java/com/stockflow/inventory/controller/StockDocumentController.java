@@ -2,11 +2,13 @@ package com.stockflow.inventory.controller;
 
 import com.stockflow.common.api.PageResponse;
 import com.stockflow.inventory.domain.DocumentKind;
+import com.stockflow.inventory.dto.CreateCompensationRequest;
 import com.stockflow.inventory.dto.CreateDocumentRequest;
 import com.stockflow.inventory.dto.DocumentSummary;
 import com.stockflow.inventory.dto.DocumentView;
 import com.stockflow.inventory.dto.UpdateDocumentRequest;
 import com.stockflow.inventory.dto.VersionRequest;
+import com.stockflow.inventory.service.CompensationService;
 import com.stockflow.inventory.service.DocumentConfirmationService;
 import com.stockflow.inventory.service.StockDocumentService;
 import com.stockflow.inventory.service.StockDocumentService.DocumentFilter;
@@ -37,10 +39,13 @@ public class StockDocumentController {
 
     private final StockDocumentService service;
     private final DocumentConfirmationService confirmation;
+    private final CompensationService compensation;
 
-    public StockDocumentController(StockDocumentService service, DocumentConfirmationService confirmation) {
+    public StockDocumentController(StockDocumentService service, DocumentConfirmationService confirmation,
+            CompensationService compensation) {
         this.service = service;
         this.confirmation = confirmation;
+        this.compensation = compensation;
     }
 
     @GetMapping
@@ -76,5 +81,14 @@ public class StockDocumentController {
     public DocumentView confirm(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
             @Valid @RequestBody VersionRequest request) {
         return confirmation.confirm(Caller.from(jwt), id, request.version());
+    }
+
+    /** Lập phiếu bù cho phiếu {id}; trả về phiếu bù ở trạng thái nháp. */
+    @PostMapping("/{id}/compensations")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('STAFF')")
+    public DocumentView compensate(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+            @Valid @RequestBody CreateCompensationRequest request) {
+        return compensation.create(Caller.from(jwt), id, request);
     }
 }

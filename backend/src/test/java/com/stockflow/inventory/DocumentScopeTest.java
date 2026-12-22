@@ -38,7 +38,8 @@ class DocumentScopeTest extends InventoryTestBase {
                 Arguments.of(HttpMethod.GET, "", null),
                 Arguments.of(HttpMethod.PATCH, "",
                         Map.of("reason", "OPENING", "documentDate", "2026-01-01", "lines", List.of(), "version", 0)),
-                Arguments.of(HttpMethod.POST, "/confirm", Map.of("version", 0)));
+                Arguments.of(HttpMethod.POST, "/confirm", Map.of("version", 0)),
+                Arguments.of(HttpMethod.POST, "/compensations", Map.of("note", "Ghi nhầm", "lines", List.of())));
     }
 
     private JsonNode bodyWithoutTimeAndPath(ResultActions result) throws Exception {

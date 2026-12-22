@@ -165,7 +165,10 @@ class PermissionMatrixTest extends IntegrationTestBase {
                 row(HttpMethod.GET, "/api/stock", null, UNAUTHENTICATED, OK, OK, OK),
                 // US4 (T043): MANAGER, STAFF ở đây không được phân vào kho (người được phân: LedgerApiTest)
                 row(HttpMethod.GET, "/api/warehouses/{warehouse}/skus/{sku}/ledger", null,
-                        UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN));
+                        UNAUTHENTICATED, OK, FORBIDDEN, FORBIDDEN),
+                // US5 (T048): chỉ STAFF lập phiếu bù
+                row(HttpMethod.POST, "/api/stock-documents/{document}/compensations", "{}",
+                        UNAUTHENTICATED, FORBIDDEN, FORBIDDEN, BAD_REQUEST));
     }
 
     private static Arguments managerOnly(HttpMethod method, String path, String body, int manager) {

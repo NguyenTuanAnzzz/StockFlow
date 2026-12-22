@@ -9,8 +9,13 @@ export const REASON_LABELS = {
   INTERNAL: 'Dùng nội bộ',
   DAMAGED: 'Hàng hỏng',
   OTHER: 'Lý do khác',
-  COMPENSATION: 'Phiếu bù',
+  COMPENSATION: 'Bù phiếu sai',
 };
+
+const DOCUMENT_PAGES = { RECEIPT: '/receipts', ISSUE: '/issues' };
+
+/** Trang chi tiết của một phiếu; ref cần có kind và id. */
+export const documentPagePath = (ref) => `${DOCUMENT_PAGES[ref.kind]}/${ref.id}`;
 
 export const DOCUMENT_STATUS_LABELS = {
   DRAFT: 'Nháp',
@@ -22,8 +27,8 @@ export const MAX_LINES = 200;
 export const MAX_QUANTITY = 1_000_000;
 export const MAX_NOTE = 500;
 
-/** "Lý do khác" phải kèm ghi chú (FR-017). */
-export const reasonNeedsNote = (reason) => reason === 'OTHER';
+/** "Lý do khác" và phiếu bù phải kèm ghi chú (FR-017, FR-029). */
+export const reasonNeedsNote = (reason) => reason === 'OTHER' || reason === 'COMPENSATION';
 
 const documentPath = (id) => `/api/stock-documents/${encodeURIComponent(id)}`;
 
@@ -48,7 +53,12 @@ export function confirmDocument(id, version) {
   return api(`${documentPath(id)}/confirm`, { method: 'POST', body: { version } });
 }
 
-const LINE_FIELD = /^lines\[(\d+)\]/;
+/** Lập phiếu bù nháp cho phiếu id. Loại phiếu, kho và lý do do server đặt theo phiếu gốc (FR-025). */
+export function createCompensation(id, { documentDate, note, lines }) {
+  return api(`${documentPath(id)}/compensations`, { method: 'POST', body: { documentDate, note, lines } });
+}
+
+const LINE_FIELD =/^lines\[(\d+)\]/;
 
 /**
  * Chuyển lỗi của server thành { message, fieldErrors, lineErrors, stale } để hiện đúng chỗ.
@@ -74,6 +84,10 @@ export function describeDocumentError(error) {
       return result('Có SKU đã từng nhập hoặc xuất ở kho này nên không khai tồn ban đầu được nữa. Bỏ các dòng báo lỗi.');
     case 'INSUFFICIENT_STOCK':
       return result('Kho không đủ hàng. Xem số còn lại ở từng dòng.');
+    case 'COMPENSATION_EXCEEDED':
+      return result('Số lượng bù vượt số còn bù được. Sửa các dòng báo lỗi rồi xác nhận lại.');
+    case 'COMPENSATION_NOT_ALLOWED':
+      return result(`${error.message}.`);
     case 'DOCUMENT_EMPTY':
       return result('Phiếu chưa có dòng hàng nào nên chưa xác nhận được.');
     case 'STALE_DATA':

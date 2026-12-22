@@ -5,9 +5,11 @@ import {
   REASON_LABELS,
   confirmDocument,
   describeDocumentError,
+  documentPagePath,
   getDocument,
   updateDocument,
 } from '../../api/documentsApi.js';
+import CompensationSection, { CompensationLines } from './CompensationForm.jsx';
 import DocumentForm from './DocumentForm.jsx';
 import { DocumentStatus } from './DocumentList.jsx';
 import { SkuCell } from './LineEditor.jsx';
@@ -80,6 +82,8 @@ export default function DocumentDetail({
   const wrongKind = document && document.kind !== kind;
   const error = wrongKind ? text.wrongKind : loadError;
   const editing = canEdit && document?.status === 'DRAFT';
+  const compensable = canEdit && document?.status === 'CONFIRMED' && !document.compensates;
+  const Editor = document?.compensates ? CompensationDraftEditor : DraftEditor;
 
   return (
     <AppLayout>
@@ -117,8 +121,10 @@ export default function DocumentDetail({
             </p>
           )}
 
+          <RelatedDocuments document={document} />
+
           {editing ? (
-            <DraftEditor
+            <Editor
               key={revision}
               document={document}
               Fields={Fields}
@@ -134,6 +140,7 @@ export default function DocumentDetail({
           ) : (
             <ReadOnlyDocument document={document} text={text} />
           )}
+          {compensable && <CompensationSection original={document} />}
 
           <History document={document} />
         </>
@@ -142,8 +149,74 @@ export default function DocumentDetail({
   );
 }
 
-function DraftEditor({ document, Fields, validateFields, showStock, text, onChanged, onReload }) {
-  const form = useDocumentForm(valuesOf(document), document.lines, validateFields);
+/** Phiếu gốc và các phiếu bù, liên kết hai chiều (FR-028). */
+function RelatedDocuments({ document }) {
+  const groups = [
+    ['Phiếu gốc', document.compensates ? [document.compensates] : []],
+    ['Phiếu bù', document.compensations],
+  ].filter(([, refs]) => refs.length > 0);
+  if (groups.length === 0) return null;
+  return (
+    <section className="panel panel--wide panel--spaced" aria-labelledby="related-title">
+      <h2 id="related-title" className="panel__title">
+        Phiếu liên quan
+      </h2>
+      <dl className="facts">
+        {groups.map(([label, refs]) => (
+          <div key={label} className="facts__row">
+            <dt className="related-label">{label}</dt>
+            <dd>
+              {refs.map((ref) => (
+                <span key={ref.id} className="related-document">
+                  <Link className="row-link" to={documentPagePath(ref)}>
+                    {ref.code}
+                  </Link>
+                  <DocumentStatus status={ref.status} />
+                </span>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/** Sửa phiếu bù cần các dòng của phiếu gốc để biết còn bù được bao nhiêu, nên tải phiếu gốc trước. */
+function CompensationDraftEditor(props) {
+  const { id, code } = props.document.compensates;
+  const [original, setOriginal] = useState(null);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setError('');
+    getDocument(id, controller.signal)
+      .then(setOriginal)
+      .catch((err) => {
+        if (err.name !== 'AbortError') setError(describeDocumentError(err).message);
+      });
+    return () => controller.abort();
+  }, [id, attempt]);
+
+  if (error) {
+    return (
+      <div className="alert alert--action" role="alert">
+        <p>Chưa tải được phiếu gốc nên chưa sửa được phiếu bù. {error}</p>
+        <button type="button" className="btn btn--secondary" onClick={() => setAttempt((n) => n + 1)}>
+          Tải lại
+        </button>
+      </div>
+    );
+  }
+  if (!original) return <p className="message">Đang tải phiếu gốc {code}…</p>;
+  return <DraftEditor {...props} Fields={undefined} validateFields={undefined} original={original} />;
+}
+
+/** original: phiếu gốc, chỉ có khi đang sửa phiếu bù. */
+function DraftEditor({ document, original, Fields, validateFields, showStock, text, onChanged, onReload }) {
+  const form = useDocumentForm(valuesOf(document), document.lines, validateFields, original?.lines);
   const [error, setError] = useState(null);
   const [savedNotice, setSavedNotice] = useState('');
   const [busy, setBusy] = useState('');
@@ -191,13 +264,14 @@ function DraftEditor({ document, Fields, validateFields, showStock, text, onChan
 
   async function confirm() {
     if (!readyToSend()) return;
-    if (form.lines.length === 0) {
+    const lineCount = form.content.lines.length;
+    if (lineCount === 0) {
       setError(describeDocumentError({ code: 'DOCUMENT_EMPTY' }));
       return;
     }
     const question = [
       `Xác nhận phiếu ${document.code}?`,
-      text.confirmEffect(document, form.lines.length),
+      text.confirmEffect(document, lineCount),
       form.dirty ? 'Thay đổi chưa lưu sẽ được lưu trước.' : '',
       'Phiếu đã xác nhận thì không sửa hay xóa được nữa.',
     ];
@@ -244,7 +318,10 @@ function DraftEditor({ document, Fields, validateFields, showStock, text, onChan
       Fields={Fields}
       supplier={document.supplier}
       stockWarehouseId={showStock ? String(document.warehouse.id) : undefined}
-      linesTitle={text.linesTitle}
+      linesTitle={original ? 'Hàng cần bù' : text.linesTitle}
+      lineEditor={
+        original && <CompensationLines form={form} issuing={document.kind === 'ISSUE'} disabled={Boolean(busy)} />
+      }
       busy={Boolean(busy)}
       onSubmit={() => exclusively(save)}
       feedback={feedback}
@@ -316,6 +393,12 @@ function ReadOnlyDocument({ document, text }) {
                     </td>
                     <td className="cell-number">
                       {formatNumber(line.quantity)} {line.unit}
+                      {line.originalQuantity !== null && (
+                        <span className="cell-note">Phiếu gốc {formatNumber(line.originalQuantity)}</span>
+                      )}
+                      {line.originalQuantity === null && line.compensatedQuantity > 0 && (
+                        <span className="cell-note">Đã bù {formatNumber(line.compensatedQuantity)}</span>
+                      )}
                     </td>
                     <td className="cell-number muted">
                       {formatNumber(line.stockQuantity)} {line.unit}

@@ -65,6 +65,20 @@
   display: contents;
 }
 
+/* Mỗi phiếu liên quan một hàng cao 44px cho ngón tay, nên nhãn cũng cao bằng để chữ thẳng hàng */
+.related-document,
+.related-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  min-height: 44px;
+}
+
+.related-label {
+  align-self: start;
+}
+
 /* Ô tìm SKU. Danh sách nổi trên trang nên có bóng (DESIGN.md: bóng chỉ cho lớp nổi) */
 .sku-picker {
   max-width: 480px;

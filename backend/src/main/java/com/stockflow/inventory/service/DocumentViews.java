@@ -6,6 +6,7 @@ import com.stockflow.common.persistence.UserRefLookup;
 import com.stockflow.inventory.domain.StockDocument;
 import com.stockflow.inventory.domain.StockDocumentLine;
 import com.stockflow.inventory.dto.DocumentLineView;
+import com.stockflow.inventory.dto.DocumentRef;
 import com.stockflow.inventory.dto.DocumentSummary;
 import com.stockflow.inventory.dto.DocumentView;
 import com.stockflow.inventory.dto.SupplierRef;
@@ -18,6 +19,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 /** Đổi phiếu thành dữ liệu trả về. Tên người, số dòng, tồn hiện tại đều lấy bằng một truy vấn cho cả danh sách. */
@@ -41,20 +43,30 @@ class DocumentViews {
         List<Long> skuIds = d.getLines().stream().map(line -> line.getSku().getId()).toList();
         Map<Long, Long> quantities = skuIds.isEmpty() ? Map.of()
                 : toMap(stock.findQuantities(d.getWarehouse().getId(), skuIds));
+        StockDocument original = d.getCompensates();
+        Map<Long, Integer> originalQuantities = original == null ? Map.of() : quantitiesOf(original);
+        Map<Long, Long> compensated = toMap(documents.sumCompensated(original == null ? d.getId() : original.getId()));
         return new DocumentView(d.getId(), d.getCode(), d.getKind(), d.getReason(), d.getStatus(),
                 WarehouseRef.of(d.getWarehouse()), SupplierRef.of(d.getSupplier()), d.getDocumentDate(), d.getNote(),
-                d.getLines().stream().map(line -> line(line, quantities)).toList(),
-                null, List.of(), d.getVersion(),
+                d.getLines().stream().map(line -> line(line, quantities, originalQuantities, compensated)).toList(),
+                DocumentRef.of(original), documents.findCompensations(d.getId()), d.getVersion(),
                 UserRefLookup.pick(users, d.getCreatedBy()), d.getCreatedAt(),
                 UserRefLookup.pick(users, d.getUpdatedBy()), d.getUpdatedAt(),
                 UserRefLookup.pick(users, d.getConfirmedBy()), d.getConfirmedAt(),
                 UserRefLookup.pick(users, d.getCancelledBy()), d.getCancelledAt());
     }
 
-    private static DocumentLineView line(StockDocumentLine line, Map<Long, Long> quantities) {
+    private static DocumentLineView line(StockDocumentLine line, Map<Long, Long> quantities,
+            Map<Long, Integer> originalQuantities, Map<Long, Long> compensated) {
         Sku sku = line.getSku();
         return new DocumentLineView(sku.getId(), sku.getCode(), sku.getProduct().getName(), sku.getVariant(),
-                sku.getUnit(), sku.isUsable(), line.getQuantity(), quantities.getOrDefault(sku.getId(), 0L), null, 0);
+                sku.getUnit(), sku.isUsable(), line.getQuantity(), quantities.getOrDefault(sku.getId(), 0L),
+                originalQuantities.get(sku.getId()), compensated.getOrDefault(sku.getId(), 0L));
+    }
+
+    private static Map<Long, Integer> quantitiesOf(StockDocument document) {
+        return document.getLines().stream()
+                .collect(Collectors.toMap(line -> line.getSku().getId(), StockDocumentLine::getQuantity));
     }
 
     List<DocumentSummary> summaries(List<StockDocument> list) {

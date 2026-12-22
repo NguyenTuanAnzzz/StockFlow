@@ -217,20 +217,20 @@ Thứ tự phase theo phụ thuộc, khác số thứ tự story ở một chỗ
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T047 [P] [US5] Test `BT/inventory/CompensationApiTest.java`:
+- [X] T047 [P] [US5] Test `BT/inventory/CompensationApiTest.java`:
   - **Tạo:** từ phiếu nhập ra phiếu xuất, từ phiếu xuất ra phiếu nhập không cần nhà cung cấp; cùng kho; `reason` là `COMPENSATION`; hai phiếu hiện liên kết tới nhau (FR-025, FR-028).
   - **Từ chối lúc tạo:** phiếu gốc còn nháp, đã hủy hoặc là phiếu bù → `COMPENSATION_NOT_ALLOWED`; thiếu ghi chú, SKU không có trên phiếu gốc → 400 ở đúng trường (FR-026, FR-029).
   - **Sửa phiếu bù nháp:** `PATCH` thêm SKU ngoài phiếu gốc, bỏ ghi chú, đổi `reason` → 400.
   - **Xác nhận:** gốc 20 đã bù 2, bù thêm 19 → `COMPENSATION_EXCEEDED`, bù thêm 18 thì được; làm tồn âm → `INSUFFICIENT_STOCK`; SKU và nhà cung cấp đã ngừng vẫn bù được (FR-011, FR-027).
   - **Số đã bù:** `originalQuantity`, `compensatedQuantity` đúng, phiếu bù nháp và đã hủy không tính.
   - **Hai phiếu bù cùng lúc:** mỗi phiếu 15 trên gốc 20 → đúng một phiếu được.
-- [ ] T048 [P] [US5] Thêm dòng cho `POST /api/stock-documents/{id}/compensations` vào `BT/security/PermissionMatrixTest.java` và vào bảng của `BT/inventory/DocumentScopeTest.java`
+- [X] T048 [P] [US5] Thêm dòng cho `POST /api/stock-documents/{id}/compensations` vào `BT/security/PermissionMatrixTest.java` và vào bảng của `BT/inventory/DocumentScopeTest.java`
 
 ### Implementation for User Story 5
 
-- [ ] T049 [US5] `BE/inventory/dto/CreateCompensationRequest.java`, `BE/inventory/service/CompensationService.java` (tạo phiếu bù, tính số đã bù) và endpoint trong `BE/inventory/controller/StockDocumentController.java` (research R5)
-- [ ] T050 [US5] Bổ sung phiếu bù vào `BE/inventory/service/StockDocumentService.java` (quy tắc sửa, `compensates`, `compensations`) và `BE/inventory/service/DocumentConfirmationService.java` (khóa phiếu gốc, kiểm tổng bù, miễn kiểm ngừng sử dụng). Làm T047, T048 xanh
-- [ ] T051 [US5] Frontend: `FE/shared/components/documents/CompensationForm.jsx` và nút "Tạo phiếu bù" trong `DocumentDetail.jsx`, chỉ hiện với STAFF trên phiếu đã xác nhận không phải phiếu bù; hiện số gốc, đã bù, còn bù được; khối liên kết hai chiều giữa phiếu gốc và phiếu bù
+- [X] T049 [US5] `BE/inventory/dto/CreateCompensationRequest.java`, `BE/inventory/service/CompensationService.java` (tạo phiếu bù, tính số đã bù) và endpoint trong `BE/inventory/controller/StockDocumentController.java` (research R5)
+- [X] T050 [US5] Bổ sung phiếu bù vào `BE/inventory/service/StockDocumentService.java` (quy tắc sửa, `compensates`, `compensations`) và `BE/inventory/service/DocumentConfirmationService.java` (khóa phiếu gốc, kiểm tổng bù, miễn kiểm ngừng sử dụng). Làm T047, T048 xanh
+- [X] T051 [US5] Frontend: `FE/shared/components/documents/CompensationForm.jsx` và nút "Tạo phiếu bù" trong `DocumentDetail.jsx`, chỉ hiện với STAFF trên phiếu đã xác nhận không phải phiếu bù; hiện số gốc, đã bù, còn bù được; khối liên kết hai chiều giữa phiếu gốc và phiếu bù
 
 **Checkpoint**: quickstart #17, #18 chạy được.
 

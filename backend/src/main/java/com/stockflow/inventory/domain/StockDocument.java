@@ -161,6 +161,10 @@ public class StockDocument extends AuditedEntity {
         return status == DocumentStatus.DRAFT;
     }
 
+    public boolean isCompensation() {
+        return compensates != null;
+    }
+
     public Long getId() {
         return id;
     }

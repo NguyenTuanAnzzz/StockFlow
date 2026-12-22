@@ -4,8 +4,6 @@ import { formatNumber, todayInVietnam } from './format.js';
 
 const QUANTITY_ERROR = `Số lượng là số nguyên từ 1 đến ${formatNumber(MAX_QUANTITY)}`;
 
-const toLines = (lines) => lines.map((line) => ({ ...line, quantity: String(line.quantity), error: '' }));
-
 const toContent = (values, lines) => ({
   reason: values.reason,
   supplierId: values.supplierId ? Number(values.supplierId) : null,
@@ -26,14 +24,28 @@ export const valuesOf = (document) => ({
 /**
  * Nội dung đang nhập của một phiếu, dùng cho cả tạo và sửa.
  * validateFields (có thể bỏ trống): kiểm phần riêng của loại phiếu, trả về { tên ô: câu lỗi }.
+ * originalLines: chỉ có với phiếu bù, là các dòng của phiếu gốc. Form luôn hiện đủ các dòng đó, dòng để trống số lượng
+ * nghĩa là không bù và không được gửi đi.
  */
-export function useDocumentForm(initialValues, initialLines, validateFields) {
+export function useDocumentForm(initialValues, initialLines, validateFields, originalLines) {
+  const toLines = (lines) => {
+    if (!originalLines) return lines.map((line) => ({ ...line, quantity: String(line.quantity), error: '' }));
+    const quantities = new Map(lines.map((line) => [line.skuId, String(line.quantity)]));
+    return originalLines.map((line) => ({
+      ...line,
+      originalQuantity: line.quantity,
+      quantity: quantities.get(line.skuId) ?? '',
+      error: '',
+    }));
+  };
+  const toSend = (lines) => (originalLines ? lines.filter((line) => line.quantity.trim() !== '') : lines);
+
   const [values, setValues] = useState(initialValues);
   const [lines, setLines] = useState(() => toLines(initialLines));
   const [errors, setErrors] = useState({});
   // Tăng mỗi lần có lỗi mới, để form đưa con trỏ tới ô lỗi đầu tiên
   const [errorRound, setErrorRound] = useState(0);
-  const [saved, setSaved] = useState(() => JSON.stringify(toContent(initialValues, toLines(initialLines))));
+  const [saved, setSaved] = useState(() => JSON.stringify(toContent(initialValues, toSend(toLines(initialLines)))));
 
   function change(patch) {
     setValues((prev) => ({ ...prev, ...patch }));
@@ -50,10 +62,13 @@ export function useDocumentForm(initialValues, initialLines, validateFields) {
     setErrors((prev) => ({ ...prev, [field]: undefined }));
   }
 
-  /** Hiện lỗi server trả về. Vị trí dòng đúng vì form bị khóa trong lúc gửi. */
+  /** Hiện lỗi server trả về. lineErrors tính theo các dòng đã gửi; vị trí đúng vì form bị khóa trong lúc gửi. */
   function showErrors({ fieldErrors, lineErrors }) {
     setErrors(fieldErrors);
-    setLines((prev) => prev.map((line, index) => ({ ...line, error: lineErrors[index] ?? '' })));
+    setLines((prev) => {
+      const sent = toSend(prev);
+      return prev.map((line) => ({ ...line, error: lineErrors[sent.indexOf(line)] ?? '' }));
+    });
     setErrorRound((round) => round + 1);
   }
 
@@ -65,7 +80,7 @@ export function useDocumentForm(initialValues, initialLines, validateFields) {
     if (values.note.trim().length > MAX_NOTE) fieldErrors.note = `Ghi chú tối đa ${MAX_NOTE} ký tự`;
 
     const lineErrors = {};
-    lines.forEach((line, index) => {
+    toSend(lines).forEach((line, index) => {
       const quantity = line.quantity.trim();
       if (!/^\d+$/.test(quantity) || Number(quantity) < 1 || Number(quantity) > MAX_QUANTITY) {
         lineErrors[index] = QUANTITY_ERROR;
@@ -82,10 +97,10 @@ export function useDocumentForm(initialValues, initialLines, validateFields) {
     setValues(nextValues);
     setLines(nextLines);
     setErrors({});
-    setSaved(JSON.stringify(toContent(nextValues, nextLines)));
+    setSaved(JSON.stringify(toContent(nextValues, toSend(nextLines))));
   }
 
-  const content = toContent(values, lines);
+  const content = toContent(values, toSend(lines));
   return {
     values,
     lines,

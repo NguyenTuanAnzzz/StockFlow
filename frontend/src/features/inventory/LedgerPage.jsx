@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { REASON_LABELS } from '../../shared/api/documentsApi.js';
+import { REASON_LABELS, documentPagePath } from '../../shared/api/documentsApi.js';
 import AppLayout from '../../shared/components/AppLayout.jsx';
 import {
   formatChange,
@@ -17,8 +17,6 @@ import './inventory.css';
 // Khoảng ngày nằm trên URL: không có range là 30 ngày gần nhất, "all" là toàn bộ, "custom" là theo from, to.
 const PAGE_SIZE = 20;
 const RECENT_DAYS = 30;
-
-const DOCUMENT_PATHS = { RECEIPT: '/receipts', ISSUE: '/issues' };
 
 /** Lùi n ngày, tính trên ngày thuần nên không lệch múi giờ. */
 function daysBefore(day, n) {
@@ -212,7 +210,7 @@ export default function LedgerPage() {
                       <td>
                         <Link
                           className="row-link nowrap"
-                          to={`${DOCUMENT_PATHS[entry.document.kind]}/${entry.document.id}`}
+                          to={documentPagePath(entry.document)}
                         >
                           {entry.document.code}
                         </Link>

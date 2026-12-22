@@ -38,15 +38,18 @@ public class DocumentConfirmationService {
     private final StockLedgerRepository ledger;
     private final SkuRepository skus;
     private final DocumentAccess access;
+    private final CompensationService compensation;
     private final StockPostingService posting;
     private final DocumentViews views;
 
     public DocumentConfirmationService(StockDocumentRepository documents, StockLedgerRepository ledger,
-            SkuRepository skus, DocumentAccess access, StockPostingService posting, DocumentViews views) {
+            SkuRepository skus, DocumentAccess access, CompensationService compensation, StockPostingService posting,
+            DocumentViews views) {
         this.documents = documents;
         this.ledger = ledger;
         this.skus = skus;
         this.access = access;
+        this.compensation = compensation;
         this.posting = posting;
         this.views = views;
     }
@@ -61,7 +64,12 @@ public class DocumentConfirmationService {
         List<Long> skuIds = lines.stream().map(line -> line.getSku().getId()).toList();
         // nạp SKU và sản phẩm của mọi dòng trong một truy vấn, thay vì từng dòng
         skus.findWithProductByIdIn(skuIds);
-        DocumentCatalogCheck.requireUsable(document.getSupplier(), lines.stream().map(StockDocumentLine::getSku).toList());
+        if (document.isCompensation()) {
+            compensation.requireWithinOriginal(document);
+        } else {
+            DocumentCatalogCheck.requireUsable(document.getSupplier(),
+                    lines.stream().map(StockDocumentLine::getSku).toList());
+        }
 
         boolean receiving = document.getKind() == DocumentKind.RECEIPT;
         LockedStock locked = posting.lock(document.getWarehouse().getId(), skuIds, receiving);

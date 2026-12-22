@@ -2,6 +2,7 @@ package com.stockflow.inventory.repository;
 
 import com.stockflow.inventory.domain.DocumentStatus;
 import com.stockflow.inventory.domain.StockDocument;
+import com.stockflow.inventory.dto.DocumentRef;
 import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
@@ -37,6 +38,22 @@ public interface StockDocumentRepository
     /** Số dòng của mỗi phiếu, một truy vấn cho cả trang. Mỗi dòng: [document_id, count]. */
     @Query("select l.document.id, count(l) from StockDocumentLine l where l.document.id in :ids group by l.document.id")
     List<Object[]> countLines(@Param("ids") Collection<Long> documentIds);
+
+    /** Các phiếu bù của một phiếu, mọi trạng thái, theo thứ tự lập (FR-028). */
+    @Query("""
+            select new com.stockflow.inventory.dto.DocumentRef(d.id, d.code, d.kind, d.status)
+            from StockDocument d where d.compensates.id = :originalId order by d.id
+            """)
+    List<DocumentRef> findCompensations(@Param("originalId") Long originalId);
+
+    /** Tổng đã bù của từng SKU, chỉ tính phiếu bù đã xác nhận (FR-026). Mỗi dòng: [sku_id, sum]. */
+    @Query("""
+            select l.sku.id, sum(l.quantity) from StockDocumentLine l
+            where l.document.compensates.id = :originalId
+              and l.document.status = com.stockflow.inventory.domain.DocumentStatus.CONFIRMED
+            group by l.sku.id
+            """)
+    List<Object[]> sumCompensated(@Param("originalId") Long originalId);
 
     long countByWarehouseIdAndStatus(Long warehouseId, DocumentStatus status);
 
