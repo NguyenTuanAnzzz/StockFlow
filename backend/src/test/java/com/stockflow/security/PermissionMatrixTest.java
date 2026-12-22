@@ -206,6 +206,13 @@ class PermissionMatrixTest extends IntegrationTestBase {
                         UNAUTHENTICATED, FORBIDDEN, FORBIDDEN, BAD_REQUEST),
                 // Tính năng 4, US6 (T039): chỉ STAFF nhận lại hàng
                 row(HttpMethod.POST, "/api/stock-transfers/{transfer}/return", "{}",
+                        UNAUTHENTICATED, FORBIDDEN, FORBIDDEN, BAD_REQUEST),
+                // Tính năng 4, US5 (T043): chỉ STAFF sửa, hủy, xóa phiếu nháp
+                row(HttpMethod.PATCH, "/api/stock-transfers/{transfer}", "{}",
+                        UNAUTHENTICATED, FORBIDDEN, FORBIDDEN, BAD_REQUEST),
+                row(HttpMethod.POST, "/api/stock-transfers/{transfer}/cancel", "{}",
+                        UNAUTHENTICATED, FORBIDDEN, FORBIDDEN, BAD_REQUEST),
+                row(HttpMethod.DELETE, "/api/stock-transfers/{transfer}", null,
                         UNAUTHENTICATED, FORBIDDEN, FORBIDDEN, BAD_REQUEST));
     }
 

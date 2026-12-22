@@ -123,13 +123,32 @@ class TransferAccess {
     public StockTransfer lockDraft(Caller caller, Long transferId, Long version) {
         TransferEnds ends = requireReadable(caller, transferId);
         lockWarehouses(caller, ends.fromWarehouseId(), ends.toWarehouseId());
+        StockTransfer transfer = lockDraftRow(caller, transferId, version);
+        // Kho đến có thể vừa được đổi giữa lúc đọc và lúc khóa phiếu: khi đó kho đang khóa không phải kho đến thật.
+        if (!transfer.getToWarehouse().getId().equals(ends.toWarehouseId())) {
+            throw new ApiException(ErrorCode.STALE_DATA);
+        }
+        return transfer;
+    }
+
+    /** Phiếu nháp đang sửa và kho đến mới, đã khóa; to là null nếu kho đó không tồn tại. */
+    record DraftToEdit(StockTransfer transfer, Warehouse to) {
+    }
+
+    /** Như {@link #lockDraft}, nhưng khóa kho đến sắp ghi vào phiếu thay cho kho đến đang ghi trên phiếu. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public DraftToEdit lockDraftToEdit(Caller caller, Long transferId, Long version, Long newToId) {
+        TransferEnds ends = requireReadable(caller, transferId);
+        LockedWarehouses warehouses = lockWarehouses(caller, ends.fromWarehouseId(), newToId);
+        return new DraftToEdit(lockDraftRow(caller, transferId, version), warehouses.to());
+    }
+
+    private StockTransfer lockDraftRow(Caller caller, Long transferId, Long version) {
         StockTransfer transfer = transfers.lockForUpdate(transferId).orElseThrow(() -> notAvailable(caller));
         if (transfer.getStatus() != TransferStatus.DRAFT) {
             throw notDraft(transfer);
         }
-        // Kho đến có thể vừa được đổi giữa lúc đọc và lúc khóa phiếu: khi đó kho đang khóa không phải kho đến thật.
-        if (!Objects.equals(transfer.getVersion(), version)
-                || !transfer.getToWarehouse().getId().equals(ends.toWarehouseId())) {
+        if (!Objects.equals(transfer.getVersion(), version)) {
             throw new ApiException(ErrorCode.STALE_DATA);
         }
         return transfer;

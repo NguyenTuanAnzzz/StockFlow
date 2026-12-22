@@ -6,6 +6,7 @@ import com.stockflow.inventory.dto.ReceiveTransferRequest;
 import com.stockflow.inventory.dto.ReturnTransferRequest;
 import com.stockflow.inventory.dto.TransferSummary;
 import com.stockflow.inventory.dto.TransferView;
+import com.stockflow.inventory.dto.UpdateTransferRequest;
 import com.stockflow.inventory.dto.VersionRequest;
 import com.stockflow.inventory.dto.WarehouseRef;
 import com.stockflow.inventory.service.TransferReceivingService;
@@ -19,7 +20,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -71,6 +74,28 @@ public class StockTransferController {
     @PreAuthorize("hasRole('STAFF')")
     public TransferView create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CreateTransferRequest request) {
         return service.create(Caller.from(jwt), request);
+    }
+
+    @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('STAFF')")
+    public TransferView update(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+            @Valid @RequestBody UpdateTransferRequest request) {
+        return service.update(Caller.from(jwt), id, request);
+    }
+
+    @PostMapping("/{id}/cancel")
+    @PreAuthorize("hasRole('STAFF')")
+    public TransferView cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+            @Valid @RequestBody VersionRequest request) {
+        return service.cancel(Caller.from(jwt), id, request.version());
+    }
+
+    /** version nằm trên URL vì nhiều proxy bỏ body của DELETE. */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('STAFF')")
+    public void delete(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @RequestParam Long version) {
+        service.delete(Caller.from(jwt), id, version);
     }
 
     @PostMapping("/{id}/ship")

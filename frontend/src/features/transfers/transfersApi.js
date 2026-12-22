@@ -31,8 +31,23 @@ export function createTransfer(body) {
   return api('/api/stock-transfers', { method: 'POST', body });
 }
 
+/** body: { toWarehouseId, documentDate, note, lines, version }. Kho đi không đổi được sau khi lập (FR-004). */
+export function updateTransfer(id, body) {
+  return api(transferPath(id), { method: 'PATCH', body });
+}
+
 export function shipTransfer(id, version) {
   return api(`${transferPath(id)}/ship`, { method: 'POST', body: { version } });
+}
+
+/** Bỏ phiếu nháp nhưng vẫn giữ lại để tra. */
+export function cancelTransfer(id, version) {
+  return api(`${transferPath(id)}/cancel`, { method: 'POST', body: { version } });
+}
+
+/** Xóa hẳn phiếu nháp. */
+export function deleteTransfer(id, version) {
+  return api(`${transferPath(id)}?version=${encodeURIComponent(version)}`, { method: 'DELETE' });
 }
 
 export const LOSS_REASON_LABELS = {

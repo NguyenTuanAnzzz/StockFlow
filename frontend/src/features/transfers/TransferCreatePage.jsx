@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { listMyActiveWarehouses } from '../../shared/api/lookupsApi.js';
 import AppLayout from '../../shared/components/AppLayout.jsx';
-import DocumentForm from '../../shared/components/documents/DocumentForm.jsx';
 import { emptyValues, useDocumentForm } from '../../shared/components/documents/useDocumentForm.js';
+import TransferForm, { WarehouseSelect } from './TransferForm.jsx';
 import { createTransfer, describeTransferError, listDestinations } from './transfersApi.js';
 
 // T028: Nhân viên kho đi lập phiếu chuyển nháp (US1). Tồn ở kho đi chỉ để tham khảo, server kiểm lại lúc xuất (FR-016).
@@ -111,10 +111,26 @@ function CreateForm({ sources, destinations }) {
   }
 
   return (
-    <DocumentForm
+    <TransferForm
       form={form}
-      linesTitle="Hàng chuyển"
-      stockWarehouseId={fromId}
+      sourceId={fromId}
+      sourceField={
+        <WarehouseSelect
+          id="transfer-from"
+          label="Kho đi"
+          hint="Hàng được lấy từ kho này. Chỉ gồm các kho bạn được phân."
+          placeholder={sources.length > 1 ? 'Chọn kho đi' : ''}
+          warehouses={sources}
+          value={fromId}
+          onChange={changeSource}
+          error={form.errors.fromWarehouseId}
+          disabled={saving}
+        />
+      }
+      destinations={destinations}
+      destinationPlaceholder="Chọn kho đến"
+      toId={toId}
+      onToChange={setToId}
       busy={saving}
       onSubmit={save}
       feedback={
@@ -124,71 +140,11 @@ function CreateForm({ sources, destinations }) {
           </p>
         )
       }
-      extraFields={
-        <>
-          <WarehouseSelect
-            id="transfer-from"
-            label="Kho đi"
-            hint="Hàng được lấy từ kho này. Chỉ gồm các kho bạn được phân."
-            placeholder={sources.length > 1 ? 'Chọn kho đi' : ''}
-            warehouses={sources}
-            value={fromId}
-            onChange={changeSource}
-            error={form.errors.fromWarehouseId}
-            disabled={saving}
-          />
-          <WarehouseSelect
-            id="transfer-to"
-            label="Kho đến"
-            hint="Nhân viên ở kho này sẽ xác nhận nhận hàng."
-            placeholder="Chọn kho đến"
-            warehouses={destinations.filter((w) => String(w.id) !== fromId)}
-            value={toId}
-            onChange={(id) => {
-              setToId(id);
-              form.clearError('toWarehouseId');
-            }}
-            error={form.errors.toWarehouseId}
-            disabled={saving}
-          />
-        </>
-      }
       actions={
         <button type="submit" className="btn btn--primary" disabled={saving}>
           {saving ? 'Đang lưu…' : 'Lưu phiếu nháp'}
         </button>
       }
     />
-  );
-}
-
-function WarehouseSelect({ id, label, hint, placeholder, warehouses, value, onChange, error, disabled }) {
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <select
-        id={id}
-        value={value}
-        disabled={disabled}
-        aria-invalid={error ? 'true' : undefined}
-        aria-describedby={error ? `${id}-error` : `${id}-hint`}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        {placeholder && <option value="">{placeholder}</option>}
-        {warehouses.map((w) => (
-          <option key={w.id} value={w.id}>
-            {w.code}, {w.name}
-          </option>
-        ))}
-      </select>
-      <p id={`${id}-hint`} className="field__hint">
-        {hint}
-      </p>
-      {error && (
-        <p id={`${id}-error`} className="field__error" role="alert">
-          {error}
-        </p>
-      )}
-    </div>
   );
 }

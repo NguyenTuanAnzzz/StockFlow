@@ -10,8 +10,10 @@ import com.stockflow.inventory.dto.CreateTransferRequest;
 import com.stockflow.inventory.dto.DocumentLineRequest;
 import com.stockflow.inventory.dto.TransferSummary;
 import com.stockflow.inventory.dto.TransferView;
+import com.stockflow.inventory.dto.UpdateTransferRequest;
 import com.stockflow.inventory.dto.WarehouseRef;
 import com.stockflow.inventory.repository.StockTransferRepository;
+import com.stockflow.inventory.service.TransferAccess.DraftToEdit;
 import com.stockflow.inventory.service.TransferAccess.LockedWarehouses;
 import com.stockflow.security.Caller;
 import com.stockflow.warehouse.domain.Warehouse;
@@ -27,7 +29,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Lập và đọc phiếu chuyển. Phiếu nháp không ảnh hưởng tồn kho; xác nhận xuất ở TransferShippingService. */
+/** Đọc, lập, sửa và bỏ phiếu chuyển. Phiếu nháp không ảnh hưởng tồn kho; xác nhận xuất ở TransferShippingService. */
 @Service
 public class TransferService {
 
@@ -82,6 +84,29 @@ public class TransferService {
         write(transfer, warehouses.to(), date, request.note(), request.lines());
         transfer.markCreated(caller.id(), BusinessTime.now(clock));
         return views.detail(caller, transfers.saveAndFlush(transfer));
+    }
+
+    @Transactional
+    public TransferView update(Caller caller, Long id, UpdateTransferRequest request) {
+        DraftToEdit draft = access.lockDraftToEdit(caller, id, request.version(), request.toWarehouseId());
+        write(draft.transfer(), draft.to(), request.documentDate(), request.note(), request.lines());
+        // Đổi updated_at cũng làm version tăng khi chỉ có dòng hàng thay đổi
+        draft.transfer().markUpdated(caller.id(), BusinessTime.now(clock));
+        return views.detail(caller, transfers.saveAndFlush(draft.transfer()));
+    }
+
+    /** Phiếu hủy vẫn xem được ở kho đi, chỉ không dùng tiếp được nữa (FR-005, FR-009). */
+    @Transactional
+    public TransferView cancel(Caller caller, Long id, Long version) {
+        StockTransfer transfer = access.lockDraft(caller, id, version);
+        transfer.cancel(caller.id(), BusinessTime.now(clock));
+        return views.detail(caller, transfers.saveAndFlush(transfer));
+    }
+
+    /** Xóa hẳn phiếu nháp cùng các dòng. Số phiếu lấy từ sequence nên không bao giờ dùng lại (FR-002). */
+    @Transactional
+    public void delete(Caller caller, Long id, Long version) {
+        transfers.delete(access.lockDraft(caller, id, version));
     }
 
     /** Kiểm quy tắc lưu (contract "Quy tắc khi lưu nháp"), gom hết lỗi rồi mới báo, sau đó ghi vào phiếu. */

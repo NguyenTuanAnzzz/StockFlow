@@ -202,17 +202,17 @@ phiếu ở đủ trạng thái.
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T042 [P] [US5] Test `BT/inventory/TransferDraftTest.java`:
+- [X] T042 [P] [US5] Test `BT/inventory/TransferDraftTest.java`:
   - **Sửa:** đổi kho đến, ngày, ghi chú, thêm bớt dòng trong một lần; chỉ đổi dòng cũng tăng `version`; đồng nghiệp cùng kho đi sửa được; gửi `fromWarehouseId` không làm đổi kho đi; validate như khi tạo (FR-004).
   - **Hủy:** `CANCELLED`, có người và thời điểm, kho đi vẫn xem được. **Xóa:** 204, biến mất, số không dùng lại, SKU chỉ có trên phiếu đó thành chưa dùng (FR-002, FR-031).
   - **Từ chối:** `version` thiếu → 400, cũ → `STALE_DATA`; phiếu đang chuyển, đã nhận, đã trả về, đã hủy → `DOCUMENT_NOT_DRAFT` cho cả ba thao tác (FR-005, FR-026).
   - **Song song:** xuất cùng lúc với sửa, với hủy, với xóa → chỉ một thao tác thành công, tồn khớp kết quả (spec, Edge Cases).
-- [ ] T043 [P] [US5] Thêm `PATCH`, `DELETE /api/stock-transfers/{id}` và `POST /api/stock-transfers/{id}/cancel` vào `BT/security/PermissionMatrixTest.java` và bảng của `BT/inventory/TransferScopeTest.java`
+- [X] T043 [P] [US5] Thêm `PATCH`, `DELETE /api/stock-transfers/{id}` và `POST /api/stock-transfers/{id}/cancel` vào `BT/security/PermissionMatrixTest.java` và bảng của `BT/inventory/TransferScopeTest.java`
 
 ### Implementation for User Story 5
 
-- [ ] T044 [US5] `BE/inventory/dto/UpdateTransferRequest.java`; sửa, hủy, xóa trong `BE/inventory/service/TransferService.java`, endpoint trong `BE/inventory/controller/StockTransferController.java`. Làm T042, T043 xanh
-- [ ] T045 [US5] Frontend `FE/features/transfers/TransferDetailPage.jsx`: form sửa phiếu nháp dùng chung với trang lập phiếu (tách `TransferForm.jsx`), đang sửa dở mà xác nhận xuất thì lưu trước; nút "Hủy phiếu", "Xóa phiếu" có hỏi lại và nói rõ khác nhau
+- [X] T044 [US5] `BE/inventory/dto/UpdateTransferRequest.java`; sửa, hủy, xóa trong `BE/inventory/service/TransferService.java`, endpoint trong `BE/inventory/controller/StockTransferController.java`. Làm T042, T043 xanh
+- [X] T045 [US5] Frontend `FE/features/transfers/TransferDetailPage.jsx`: form sửa phiếu nháp dùng chung với trang lập phiếu (tách `TransferForm.jsx`), đang sửa dở mà xác nhận xuất thì lưu trước; nút "Hủy phiếu", "Xóa phiếu" có hỏi lại và nói rõ khác nhau
 
 **Checkpoint**: quickstart #4, #4a, #7, #17 chạy được.
 

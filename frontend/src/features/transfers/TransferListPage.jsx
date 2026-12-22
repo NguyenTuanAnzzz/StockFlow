@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import AppLayout from '../../shared/components/AppLayout.jsx';
 import { formatDateTime, formatDay, formatNumber, personName } from '../../shared/components/documents/format.js';
 import '../../shared/components/documents/documents.css';
@@ -29,6 +29,7 @@ function WarehouseCell({ warehouse }) {
 export default function TransferListPage() {
   const { user } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const page = Math.max(Number.parseInt(params.get('page') ?? '0', 10) || 0, 0);
   const canCreate = user.role === 'STAFF';
@@ -37,6 +38,13 @@ export default function TransferListPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [refresh, setRefresh] = useState(0);
+  // Trang chi tiết gửi kèm khi vừa xóa phiếu
+  const [notice] = useState(location.state?.notice ?? '');
+
+  // Bỏ khỏi lịch sử để tải lại trang không hiện lại thông báo cũ
+  useEffect(() => {
+    if (location.state?.notice) navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+  }, [location, navigate]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -71,6 +79,12 @@ export default function TransferListPage() {
           </Link>
         )}
       </div>
+
+      {notice && (
+        <p className="success" role="status">
+          {notice}
+        </p>
+      )}
 
       {error && (
         <div className="alert alert--action" role="alert">

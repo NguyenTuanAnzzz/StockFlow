@@ -104,7 +104,11 @@ class TransferScopeTest extends TransferTestBase {
                 Arguments.of(HttpMethod.POST, "/ship", Map.of("version", 0)),
                 Arguments.of(HttpMethod.POST, "/receive",
                         Map.of("lines", List.of(Map.of("skuId", 1, "receivedQuantity", 1)))),
-                Arguments.of(HttpMethod.POST, "/return", Map.of("reason", "Xe hỏng")));
+                Arguments.of(HttpMethod.POST, "/return", Map.of("reason", "Xe hỏng")),
+                Arguments.of(HttpMethod.PATCH, "", Map.of("toWarehouseId", 1, "documentDate", "2026-01-01",
+                        "lines", List.of(), "version", 0)),
+                Arguments.of(HttpMethod.POST, "/cancel", Map.of("version", 0)),
+                Arguments.of(HttpMethod.DELETE, "?version=0", null));
     }
 
     private JsonNode refusal(ResultActions result) throws Exception {
@@ -166,6 +170,19 @@ class TransferScopeTest extends TransferTestBase {
         assertThat(reloadTransfer(shipped)).isEqualTo(shipped);
 
         sendBack(shipped, as("BOTH"), "Xe hỏng").andExpect(status().isOk());
+    }
+
+    /** Kho đến thấy phiếu đang chuyển nhưng câu trả lời là không có quyền, không phải "phiếu không còn là nháp" (FR-007). */
+    @Test
+    void seeingATransferAtTheDestinationDoesNotAllowChangingIt() throws Exception {
+        moveTo(transfer.get("id").asLong(), "IN_TRANSIT");
+        Map<String, Object> edit = Map.of("toWarehouseId", destination, "documentDate", "2026-01-01",
+                "lines", List.of(), "version", 0);
+        send(HttpMethod.PATCH, transferPath(transfer), edit, asReceiver()).andExpect(status().isForbidden());
+        send(HttpMethod.POST, transferPath(transfer) + "/cancel", Map.of("version", 0), asReceiver())
+                .andExpect(status().isForbidden());
+        send(HttpMethod.DELETE, transferPath(transfer) + "?version=0", null, asReceiver())
+                .andExpect(status().isForbidden());
     }
 
     @Test

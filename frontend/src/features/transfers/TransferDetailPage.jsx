@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import AppLayout from '../../shared/components/AppLayout.jsx';
+import DiscardDraft from '../../shared/components/documents/DiscardDraft.jsx';
 import { SkuCell } from '../../shared/components/documents/LineEditor.jsx';
 import { formatDateTime, formatDay, formatNumber, personName } from '../../shared/components/documents/format.js';
 import '../../shared/components/documents/documents.css';
 import ReceivedLines from './ReceivedLines.jsx';
 import ReceiveForm from './ReceiveForm.jsx';
 import ReturnForm from './ReturnForm.jsx';
-import StepFailure from './StepFailure.jsx';
+import TransferDraftEditor from './TransferDraftEditor.jsx';
 import TransferStatus from './TransferStatus.jsx';
-import { describeTransferError, getTransfer, shipTransfer } from './transfersApi.js';
+import { cancelTransfer, deleteTransfer, describeTransferError, getTransfer } from './transfersApi.js';
 
 // T028: chi tiết phiếu chuyển. Nút nào hiện là theo canShip... của server, vì quyền phụ thuộc đầu kho và trạng thái.
 export default function TransferDetailPage() {
@@ -19,8 +20,8 @@ export default function TransferDetailPage() {
   const [transfer, setTransfer] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [notice, setNotice] = useState(location.state?.notice ?? '');
-  // Lỗi của lần xác nhận gần nhất; lineErrors tính theo thứ tự dòng trên phiếu
-  const [failure, setFailure] = useState(null);
+  // Tăng lên để form nháp nạp lại từ bản mới nhất
+  const [revision, setRevision] = useState(0);
   // Danh sách gửi kèm địa chỉ đang xem; mở thẳng trang này thì không có
   const [listPath] = useState(location.state?.listPath ?? '/transfers');
 
@@ -33,8 +34,8 @@ export default function TransferDetailPage() {
       getTransfer(id, signal)
         .then((data) => {
           setTransfer(data);
+          setRevision((r) => r + 1);
           setLoadError('');
-          setFailure(null);
         })
         .catch((err) => {
           if (err.name === 'AbortError') return;
@@ -60,6 +61,9 @@ export default function TransferDetailPage() {
     setNotice('');
     return load();
   }
+
+  // canShip chỉ có ở phiếu nháp, và cũng là quyền sửa, hủy, xóa (contract, TransferView)
+  const editing = transfer?.canShip;
 
   return (
     <AppLayout>
@@ -95,8 +99,23 @@ export default function TransferDetailPage() {
             </p>
           )}
 
-          <Facts transfer={transfer} />
-          {transfer.canReceive ? (
+          {!editing && <Facts transfer={transfer} />}
+          {editing ? (
+            <TransferDraftEditor
+              key={revision}
+              transfer={transfer}
+              onStart={() => setNotice('')}
+              onSaved={setTransfer}
+              onShipped={(next) => {
+                setTransfer(next);
+                setNotice(
+                  `Đã xác nhận xuất. Tồn ở ${next.fromWarehouse.name} đã giảm, hàng đang trên đường tới ${next.toWarehouse.name}.`,
+                );
+                window.scrollTo(0, 0);
+              }}
+              onReload={reload}
+            />
+          ) : transfer.canReceive ? (
             <ReceiveForm
               key={transfer.id}
               transfer={transfer}
@@ -111,25 +130,23 @@ export default function TransferDetailPage() {
           ) : transfer.status === 'RECEIVED' ? (
             <ReceivedLines transfer={transfer} />
           ) : (
-            <Lines transfer={transfer} errors={failure?.lineErrors ?? {}} />
+            <Lines transfer={transfer} />
           )}
 
-          {transfer.canShip && (
-            <ShipAction
-              transfer={transfer}
-              failure={failure}
-              onStart={() => {
-                setNotice('');
-                setFailure(null);
-              }}
-              onFailed={setFailure}
-              onShipped={(next) => {
-                setTransfer(next);
-                setNotice(
-                  `Đã xác nhận xuất. Tồn ở ${next.fromWarehouse.name} đã giảm, hàng đang trên đường tới ${next.toWarehouse.name}.`,
-                );
+          {editing && (
+            <DiscardDraft
+              key={`discard-${revision}`}
+              code={transfer.code}
+              onCancel={async () => {
+                setTransfer(await cancelTransfer(transfer.id, transfer.version));
+                setNotice('Đã hủy phiếu. Tồn kho không thay đổi.');
                 window.scrollTo(0, 0);
               }}
+              onDelete={async () => {
+                await deleteTransfer(transfer.id, transfer.version);
+                navigate(listPath, { replace: true, state: { notice: `Đã xóa phiếu ${transfer.code}.` } });
+              }}
+              describeError={describeTransferError}
               onReload={reload}
             />
           )}
@@ -194,7 +211,7 @@ function Facts({ transfer }) {
 }
 
 /** Tồn ở kho đi chỉ có khi phiếu còn nháp, vì sau đó người của kho đến cũng xem được phiếu (FR-012, FR-016). */
-function Lines({ transfer, errors }) {
+function Lines({ transfer }) {
   const showStock = transfer.status === 'DRAFT';
   return (
     <section className="section section--spaced" aria-labelledby="lines-title">
@@ -223,11 +240,10 @@ function Lines({ transfer, errors }) {
               </tr>
             </thead>
             <tbody>
-              {transfer.lines.map((line, index) => (
+              {transfer.lines.map((line) => (
                 <tr key={line.skuId}>
                   <td>
                     <SkuCell line={line} />
-                    {errors[index] && <p className="field__error line-error">{errors[index]}</p>}
                   </td>
                   <td className="cell-number">
                     {formatNumber(line.quantity)} {line.unit}
@@ -244,49 +260,6 @@ function Lines({ transfer, errors }) {
         </div>
       )}
     </section>
-  );
-}
-
-function ShipAction({ transfer, failure, onStart, onFailed, onShipped, onReload }) {
-  const [busy, setBusy] = useState(false);
-  // Khóa ngay trong lúc xử lý cú bấm; state chỉ khóa được nút sau lần vẽ kế tiếp
-  const locked = useRef(false);
-
-  async function ship() {
-    if (locked.current) return;
-    onStart();
-    if (transfer.lines.length === 0) {
-      onFailed(describeTransferError({ code: 'DOCUMENT_EMPTY' }));
-      return;
-    }
-    const question = [
-      `Xác nhận xuất phiếu ${transfer.code}?`,
-      `Tồn ở ${transfer.fromWarehouse.name} sẽ giảm theo ${transfer.lines.length} dòng hàng.`,
-      'Không hoàn tác được: phiếu đã xuất thì không sửa hay xóa được nữa.',
-    ];
-    if (!window.confirm(question.join('\n'))) return;
-
-    locked.current = true;
-    setBusy(true);
-    try {
-      onShipped(await shipTransfer(transfer.id, transfer.version));
-    } catch (err) {
-      onFailed(describeTransferError(err));
-      setBusy(false);
-    } finally {
-      locked.current = false;
-    }
-  }
-
-  return (
-    <>
-      <StepFailure failure={failure} onReload={onReload} />
-      <div className="form__actions document-actions">
-        <button type="button" className="btn btn--primary" disabled={busy} onClick={ship}>
-          {busy ? 'Đang xác nhận…' : 'Xác nhận xuất'}
-        </button>
-      </div>
-    </>
   );
 }
 
